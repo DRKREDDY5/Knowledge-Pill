@@ -1,236 +1,8 @@
 {
   "schema_version": 1,
   "task": "daily_pills_collection",
-  "updated_at": "2026-11-28T18:59:25.185649+00:00",
+  "updated_at": "2026-11-29T19:21:59.768902+00:00",
   "packets": [
-    {
-      "date": "2026-11-13",
-      "timezone": "America/New_York",
-      "created_at": "2026-11-13T18:33:23.031741+00:00",
-      "topic": "RAG",
-      "language": "en",
-      "concept": "Writing a useful retrieval query",
-      "news_window": "recent",
-      "source_warnings": [],
-      "router_engine": "TF-IDF + logistic regression",
-      "schema_version": 1,
-      "task": "daily_pills",
-      "status": "draft",
-      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
-      "generation_method": "fireworks",
-      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
-      "knowledge": {
-        "title": "Writing a Useful Retrieval Query",
-        "summary": "RAG systems combine a model's parametric knowledge with a retriever that fetches documents from an external index. The quality of what comes back depends heavily on the query you send: a vague or self-contained question returns vague, irrelevant passages, while a focused, information-dense query surfaces the evidence the generator actually needs.",
-        "story": "Imagine Priya, a librarian at a busy reference desk. A visitor walks up and says, 'Tell me about that thing with the bridge.' Priya has a million books behind her, but that sentence could mean the Golden Gate, a novel, a documentary, or a lawsuit. She guesses, pulls three books about famous bridges, and the visitor leaves frustrated. The next visitor says, 'I need the 1937 opening ceremony details of the Golden Gate Bridge, specifically the pedestrian day.' Now Priya knows exactly which shelf, which book, which chapter. Same librarian, same collection, completely different outcome — the difference was entirely in how the request was phrased. A week later, Priya notices something else: the best visitors don't just name the topic, they name the distinguishing details — dates, names, the kind of answer they want. And when a visitor asks something in two sentences of rambling context, the best ones distill it down to one sharp sentence before speaking.",
-        "connection": "Priya is the retriever; the visitors are your queries. In a RAG pipeline, the retriever searches a dense vector index of documents — in the original RAG paper, a Wikipedia index accessed with a pre-trained neural retriever — and hands the top passages to a seq2seq generator. The librarian never reads every book; she only sees the request. If the request is 'that thing with the bridge,' the nearest neighbors in embedding space will be generic bridge documents, and the generator will produce generic, possibly wrong answers.",
-        "explanation": "Both RAG (Lewis et al.) and REALM (Guu et al.) showed that attaching a differentiable, non-parametric memory to a language model improves knowledge-intensive tasks like open-domain question answering, with REALM reporting 4–16% absolute accuracy gains over prior methods. But the retrieval step is a bottleneck: the model can only condition on what the retriever returns. A useful retrieval query therefore tends to have three properties. First, it is self-contained: it doesn't rely on pronouns or context the retriever can't see ('their policy' becomes 'Acme Corp's 2024 refund policy'). Second, it is specific: it includes distinguishing entities, dates, or constraints rather than broad topic words. Third, it matches the granularity of the corpus: if your index holds paragraph chunks, a query asking about an entire book's theme will retrieve poorly matched chunks. In agentic settings this matters even more, because a poorly phrased query wastes a turn and the agent may never recover the right evidence.",
-        "application": "In practice, before sending a user question to your vector store, rewrite it as a standalone search query: strip conversational filler, resolve pronouns using conversation history, and add the key entities. If the question is multi-part, split it into one query per part and merge results. When building agents, prompt the model to generate the retrieval query explicitly rather than passing the raw user message — this single step often fixes most 'the retriever found nothing useful' failures.",
-        "exercise": "Take the last three questions a user asked your assistant (or invent three). For each, spend two minutes rewriting it as a standalone retrieval query: resolve every pronoun, add missing entities, and remove filler. Compare what search terms each version would match in your document store. Note which version would retrieve the right paragraph.",
-        "question": "Why is 'their refund policy' a poor retrieval query, and what makes a better one?",
-        "answer": "The retriever sees only the query, not your conversation, so 'their' is unresolvable and the query matches generic policy documents. A better query resolves the reference and adds specifics, e.g. 'Acme Corp 2024 refund policy for annual subscriptions.'",
-        "limits": "The librarian analogy breaks down in one important way: neural retrievers don't match keywords the way a librarian matches titles. They compare embedding vectors, so a query can be effective even without exact terms, and a keyword-perfect query can still miss if the phrasing is far from how the documents were written. Also, query quality cannot fix a bad corpus — if the answer isn't in the index, no phrasing will retrieve it. The papers cited describe research systems on Wikipedia-scale QA benchmarks, not your production corpus, so their gains don't transfer automatically.",
-        "source_ids": [
-          "paper-2005.11401",
-          "paper-2002.08909"
-        ]
-      },
-      "news": {
-        "title": "Recent Developments Relevant to RAG Practitioners",
-        "overview": "Two recent items from primary sources: Anthropic's research on how agents should organize and retrieve their own memory, and Google's expansion of its eighth-generation TPU lineup aimed at long-context and confidential inference workloads.",
-        "items": [
-          {
-            "headline": "Anthropic describes how Claude agents organize their own memory",
-            "what_happened": "An Anthropic research post (published November 6, 2026) explains a framework for agent memory: knowledge Claude gains from experience and retains between sessions as readable context. It describes 'dreaming' — using idle time to reflect on session logs, fix mistakes, and write memory notes — and evaluations on a database-answering benchmark (CL-Bench 1.0) and playing Pokémon Red. On the benchmark, newer Claude models progressively built better learning loops, with Claude Opus 5 described as the first to record validated rules plus how it knew they were true. In the Pokémon test, a model writing nine focused memory files progressed further than one writing 413 indiscriminate files, because much of the latter's content was redundant with the visible game state and kept going stale.",
-            "why_it_matters": "This is directly relevant to retrieval query writing: the post argues memory should hold what isn't readable elsewhere — tested rules, plans, warnings — rather than duplicating observable state. The same salience principle applies to your RAG index and queries: store and retrieve the distinguishing details, not generic restatements. A concrete use case is an agent that writes a 'confirmed facts' note after each verified lookup, so future sessions can retrieve it instead of re-deriving the answer. Analogy: it's like a chef's recipe notebook — you write down the technique you worked out, not what's already printed on the ingredient labels.",
-            "takeaway": "Anthropic's own tests showed that rigid prompting rules (e.g. 'record only failures') reduced the memory benefit for stronger models, and these are publisher claims from evaluations on their chosen benchmarks, not independent results. Before applying this, inspect what your agent actually writes to memory and whether it reads those notes back — the post notes older models often skipped reading memory entirely.",
-            "source_ids": [
-              "news-f0247d2be6d2"
-            ]
-          },
-          {
-            "headline": "Google adds TPU 8tx and 8i Max for confidential inference and long-context work",
-            "what_happened": "A Google Cloud blog post (November 9, 2026) announces two additions to its eighth-generation TPU portfolio. TPU 8tx targets secure and confidential inference, keeping data and model weights protected in hardware even while in active use, and also supports small-scale training. TPU 8i Max pairs two TPU 8i chips on one package to double compute, SRAM, and HBM bandwidth, aimed at massive context windows and higher compute density per rack. The post also highlights software efforts such as open-sourced TorchTPU so PyTorch code runs on TPUs, plus benchmark claims on InferenceX and AgentX.",
-            "why_it_matters": "For developers, the practical relevance is that long-context and retrieval-heavy agentic workloads are memory-bandwidth-bound, which is the bottleneck TPU 8i Max targets; and regulated-industry teams get a hardware path to run RAG over sensitive documents without unlocking plaintext in ordinary memory. Analogy: it's like upgrading from a shared office where anyone at the desk can read your files, to a desk with a built-in lock that only opens for the work being done.",
-            "takeaway": "Performance figures (such as the 80% inference price-performance claim for the prior 8i generation and the benchmark results) come from Google's own post and benchmarks, not independent measurement. Before trying these, inspect actual availability, pricing, and whether your serving stack — vLLM, SGLang, or PyTorch via TorchTPU — is supported for your specific models and context lengths.",
-            "source_ids": [
-              "news-e9950a58c892"
-            ]
-          }
-        ],
-        "exercise": "Spend two minutes on the Anthropic post's core test applied to your own system: list what your agent or pipeline currently stores or retrieves, and mark each item as 'readable elsewhere' (like the Pokémon game state) or 'only exists if written down' (like a tested rule). Anything in the first category is a candidate for removal from memory or your index.",
-        "question": "According to Anthropic's Pokémon evaluation, why did the model with far fewer memory files progress further?",
-        "answer": "Because it stored only information not available elsewhere — strategies, plans, and tested rules — while the other model duplicated constantly-changing observable state, so its bloated memory kept going stale and consumed time to maintain instead of playing the game."
-      },
-      "usage": {
-        "prompt_tokens": 5905,
-        "completion_tokens": 2043,
-        "total_tokens": 7948,
-        "prompt_tokens_details": {
-          "cached_tokens": 0
-        },
-        "completion_tokens_details": {
-          "accepted_prediction_tokens": null,
-          "reasoning_tokens": 23,
-          "rejected_prediction_tokens": null
-        }
-      },
-      "sources": [
-        {
-          "id": "paper-2005.11401",
-          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
-          "url": "https://arxiv.org/abs/2005.11401",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "paper-2002.08909",
-          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
-          "url": "https://arxiv.org/abs/2002.08909",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "news-f0247d2be6d2",
-          "title": "The components of agent memory",
-          "url": "https://www.anthropic.com/research/components-of-agent-memory",
-          "publisher": "www.anthropic.com",
-          "published_at": "2026-11-06T00:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "discussion_points": 189,
-          "discovery_channel": "Hacker News link to primary source",
-          "topic": "RAG"
-        },
-        {
-          "id": "news-e9950a58c892",
-          "title": "Our newest TPUs: 8tx and 8i Max, built for the agentic era",
-          "url": "https://blog.google/innovation-and-ai/infrastructure-and-cloud/global-network/tpu-8i-max-and-8tx/",
-          "publisher": "blog.google",
-          "published_at": "2026-11-09T00:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "discussion_points": 28,
-          "discovery_channel": "Hacker News link to primary source",
-          "topic": "Other"
-        }
-      ],
-      "id": "3c5b23b8871542ef"
-    },
-    {
-      "date": "2026-11-13",
-      "timezone": "America/New_York",
-      "created_at": "2026-11-13T18:33:23.031741+00:00",
-      "topic": "RAG",
-      "language": "te",
-      "concept": "Writing a useful retrieval query",
-      "news_window": "recent",
-      "source_warnings": [],
-      "router_engine": "TF-IDF + logistic regression",
-      "schema_version": 1,
-      "task": "daily_pills",
-      "status": "draft",
-      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
-      "generation_method": "fireworks",
-      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
-      "knowledge": {
-        "title": "RAGలో ఉపయోగకరమైన retrieval query రాయడం",
-        "summary": "Retrieval-Augmented Generation (RAG) అంటే భాషా మోడల్ తన parameters లో దాచుకున్న జ్ఞానంతో ఆగిపోకుండా, ఒక external index నుంచి documents ని వెతికి తెచ్చుకుని generation చేయడం. ఈ ప్రక్రియలో మొదటి అడుగు — retrieval query — చాలా తక్కువ శ్రద్ధ పడుతుంది, కానీ అదే ఫలితాన్ని నిర్ణయిస్తుంది. ఈ lesson లో query ఎలా ఆలోచించి రాయాలో ఒక కథ ద్వారా నేర్చుకుంటాం.",
-        "story": "ఊహించండి: లైబ్రరీలో పనిచేసే లైబ్రేరియన్ లక్ష్మి ఒక రోజు పెద్ద డిజిటల్ కేటలాగ్ ముందు కూర్చుంది. ఒక పాఠశాల పిల్లవాడు వచ్చి 'నాకు సమాచారం కావాలి' అన్నాడు. లక్ష్మి ఏం చేయాలి? అతని మాటల్లోనే search చేస్తే వేల పుస్తకాలు వస్తాయి — ఏవీ పనికిరావు. ఆరోజు సాయంత్రం మరో అమ్మాయి వచ్చింది: 'నా సైన్స్ ప్రాజెక్ట్ కోసం, మంచినీటి చుట్టాలు (water cycle) గురించి, పాఠశాల స్థాయిలో, చిత్రాలతో ఉన్న పుస్తకం కావాలి.' లక్ష్మి వెంటనే సరైన మూడు పుస్తకాలు ఇచ్చింది. తేడా ఏంటి? రెండో పిల్లాడు తన ప్రశ్నను — ఏ సమాచారం కావాలి, ఎందుకు కావాలి, ఏ రూపంలో కావాలి — ముందే ఆలోచించి చెప్పింది. లక్ష్మి అంటే retriever; కేటలాగ్ అంటే vector index; పిల్లలు ఇచ్చే వర్ణన అంటే మన query.",
-        "connection": "ఈ కథలోని భాగాలు RAG పైప్‌లైన్ కి ఇలా అనువదలవుతాయి: (1) పిల్లల ప్రశ్న = user query; (2) లక్ష్మి వెతకడం = dense retriever తో search; (3) కేటలాగ్ = document index (RAG paper లో Wikipedia యొక్క dense vector index వాడారు); (4) ఇచ్చిన పుస్తకాలు = retrieved passages; (5) వాటిని చదివి జవాబు రాయడం = seq2seq generator. ముఖ్యంగా, లక్ష్మి పుస్తకాలు ఇవ్వలేదు — పిల్లలు అడిగిన విధానమే పుస్తకాలను నిర్ణయించింది. అదే retrieval query యొక్క శక్తి.",
-        "explanation": "RAG మోడల్స్ parametric memory (మోడల్ weights) మరియు non-parametric memory (document index) రెండింటినీ కలుపుతాయి. మోడల్ ఎంత మంచిదైనా, retriever తప్పు documents తెచ్చిస్తే generation తప్పుగా లేదా అసంబద్ధంగా ఉంటుంది. మంచి query రాయడం అంటే: (1) ప్రశ్నలోని core concept ని స్పష్టంగా పేర్కొనడం — 'సమాచారం' కాదు, 'water cycle'; (2) user అడిగిన సంభాషణ భాషలో కాకుండా, documents లో ఉండే పదాలతో అడగడం (domain vocabulary); (3) ఒకే query లో అనేక ప్రశ్నలను కలపకపోవడం — పెద్ద ప్రశ్నను చిన్న, ఒక్కొక్కటి వెతకదగిన sub-queries గా విభజించడం; (4) అవసరమైన context (సంవత్సరం, ప్రాజెక్ట్, పరిమితులు) query కి జోడించడం. ఒక పరిమితి గుర్తుంచుకోండి: మోడల్ దగ్గర ఉన్న జ్ఞానం పరిమితం కావడమే RAG ఉనికికి కారణం — అంటే query అనేది మోడల్ తెలిసిన దానికీ, index లో ఉన్న దానికీ మధ్య వారధి.",
-        "application": "వాడుకరి అడిగిన ప్రశ్నను నేరుగా retriever కి పంపే బదులు, ఒక చిన్న pre-retrieval అడుగును జోడించండి: మోడల్ తో 'ఈ ప్రశ్నకు సంబంధించిన సమాచారం కోసం వెతకడానికి ఉపయోగించే ఒక స్పష్టమైన search query రాయండి, సంభాషణ సందర్భాన్ని కలిపి' అని చెప్పండి. ఉదాహరణకు వాడుకరి 'అది మళ్ళీ ఎందుకు జరిగింది?' అని అడిగితే, query 'payment webhook retry failure cause' లాంటి స్పష్టమైన రూపంలోకి మార్చాలి. ఇది multi-turn chatbots, internal docs assistants, support agents — అన్నింటిలో retrieval quality ని వెంటనే మెరుగుపరుస్తుంది.",
-        "exercise": "రెండు నిమిషాల వ్యాయామం: ఈ వాక్యాన్ని తీసుకోండి — 'మన యాప్ స్లో అవుతుంది, దీనికి కారణం ఏంటి?' దీన్ని మూడు వేర్వేరు retrieval queries గా రాయండి: ఒకటి performance profiling కోసం, ఒకటి ఇటీవలి deployment changes కోసం, ఒకటి database queries కోసం. ప్రతి query లో domain-specific పదాలు ఉన్నాయో లేదో చూడండి. మూల వాక్యంతో పోల్చితే ఏ query ఎక్కువ సమాచారం ఇస్తుందో ఆలోచించండి.",
-        "question": "RAG లో user అడిగిన ప్రశ్నను నేరుగా retriever కి పంపకుండా దాన్ని మెరుగైన search query గా మార్చడం ఎందుకు ముఖ్యం?",
-        "answer": "Retriever అనేది query లోని పదాలకు documents లోని పదాలకు మధ్య సారూప్యత వెతుకుతుంది. User ప్రశ్నలో సంభాషణ భాష, అస్పష్ట సూచనలు ('అది', 'మళ్ళీ'), లేదా బహుళ ప్రశ్నలు ఉంటే retriever తప్పు లేదా అసంబద్ధ documents తెస్తుంది. Query ని స్పష్టమైన, domain పదాలతో కూడిన, ఒక్క అంశంపై దృష్టి ఉన్న రూపంలోకి మార్చడం వల్ల సరైన passages తెచ్చే అవకాశం పెరుగుతుంది, దాంతో generation కూడా మెరుగవుతుంది.",
-        "limits": "ఈ analogy కి పరిమితులున్నాయి. లక్ష్మి అర్థం చేసుకుని పుస్తకాలు ఎంచుకుంటుంది; కానీ dense retriever అంత స్మార్ట్ కాదు — అది కేవలం vector similarity మీద ఆధారపడుతుంది, కాబట్టి అర్థవంతమైన query కూడా కొన్నిసార్లు తప్పు results ఇస్తుంది. అలాగే లైబ్రరీలో పుస్తకాలు స్థిరంగా ఉంటాయి, కానీ నిజమైన indexes ని నిరంతరం update చేయాలి. చివరగా, మంచి query అనేది ఒక్కటే పరిష్కారం కాదు — chunking, re-ranking, retriever fine-tuning లాంటి ఇతర అంశాలు కూడా ఫలితాన్ని ప్రభావితం చేస్తాయి.",
-        "source_ids": [
-          "paper-2005.11401",
-          "paper-2002.08909"
-        ]
-      },
-      "news": {
-        "title": "ఇటీవలి అభివృద్ధులు: agent memory, కొత్త TPUs",
-        "overview": "ఈ వారం రెండు ముఖ్యమైన అభివృద్ధులు: Anthropic agent memory పై పరిశోధన, Google యొక్క కొత్త TPU systems. రెండూ RAG/retrieval దృష్టితో సంబంధం ఉన్నవే — ఒకటి ఏ సమాచారాన్ని నిల్వ చేసి తిరిగి పొందాలో, రెండో పెద్ద context లు ఎలా serve చేయాలో చెబుతున్నాయి.",
-        "items": [
-          {
-            "headline": "Anthropic: AI agents కోసం memory components పై పరిశోధన",
-            "what_happened": "Anthropic వారి బ్లాగ్ పోస్ట్ (2026 నవంబర్ 6) లో AI agents తమ పనిని sessions మధ్య ఎలా గుర్తుంచుకోవాలో వివరించింది. మానవ మెదడులో నిద్రలో జ్ఞాపకాలు consolidate అయ్యే విధానాన్ని పోల్చి, agents idle సమయంలో తమ logs ని పునఃసంఘటితం చేసుకోవడాన్ని 'dreaming' అని పిలిచారు. CL-Bench 1.0 మరియు Pokémon Red పరీక్షల్లో, ఏ సమాచారం నిల్వ చేయాలో మోడల్ స్వయంగా నిర్ణయించుకోవడం (salience judgment) ముందుగా నిర్దిష్ట నియమాలు విధించడం కంటే మెరుగైన ఫలితాలు ఇచ్చిందని నివేదించారు. ఉదాహరణకు Pokémon పరీక్షలో ఒక మోడల్ 413 files రాసి ఒక badge మాత్రమే సాధించగా, మరో మోడల్ తొమ్మిది files రాసి నాలుగు badges సాధించింది.",
-            "why_it_matters": "ఇది retrieval query రాయడంతో నేరుగా ముడిపడి ఉంది: memory లేదా knowledge base లో ఏమి ఉంచాలో ఎంచుకోకపోతే, తర్వాత retrieval చేసేటప్పుడు అనవసరమైన సమాచారంలో మునిగిపోతారు. Developer కి అర్థం — మీ RAG system లో అన్నీ index చేయడం కంటే, ఏ సమాచారం భవిష్యత్తులో పనికొస్తుందో ఆలోచించి నిర్వహించడం ముఖ్యం. ఇది లైబ్రరీలో ప్రతి రోజు పేపర్ ఒకటి చేర్పించడం కంటే, సరైన పుస్తకాలను సులభంగా దొరికేలా పెట్టడం లాంటిది.",
-            "takeaway": "ఇది Anthropic వారి స్వంత evaluations పై ఆధారపడిన publisher క్లెయిమ్; బెంచ్‌మార్క్ ఫలితాలు మీ workload కి వర్తించకపోవచ్చు. ప్రయత్నించే ముందు పోస్ట్ లోని evaluation setups (CL-Bench task details, memory folder structures) ని చదివి, మీ agents కి memory అవసరమా లేదా అని ముందు అంచనా వేయండి.",
-            "source_ids": [
-              "news-f0247d2be6d2"
-            ]
-          },
-          {
-            "headline": "Google: TPU 8tx మరియు TPU 8i Max ప్రకటన",
-            "what_happened": "Google Cloud బ్లాగ్ (2026 నవంబర్ 9) ప్రకారం, ఎనిమిదో తరం TPU portfolio కి రెండు కొత్త systems చేర్చబడ్డాయి. TPU 8tx అనేది hardware-level confidential computing కోసం — data మరియు model weights processing సమయంలో కూడా protected గా ఉండేలా రూపొందించారు. TPU 8i Max అనేది రెండు TPU 8i chips ని ఒక package లో కలిపి, compute, SRAM, HBM bandwidth రెట్టించి — పెద్ద context windows ఉన్న agentic workloads కోసం memory bandwidth bottleneck ని తగ్గించడానికి ఉద్దేశించారు. PyTorch support, TorchTPU open-sourcing, vLLM/SGLang backends లాంటి software అభివృద్ధులను కూడా పేర్కొన్నారు.",
-            "why_it_matters": "RAG మరియు long-context agents కి infrastructure ఒక ప్రాయోగిక పరిమితి. మీ retrieval system పెద్ద documents ని తిరిగి ఇచ్చినప్పుడు లేదా agent చాలా context నిర్వహించాల్సివచ్చినప్పుడు, memory bandwidth ప్రధాన bottleneck అవుతుంది — ఇది లైబ్రరీలో లక్ష్మి చేతులు రెండు కాక ఒక్కటి మాత్రమే ఉండటం లాంటిది. Regulated industries లో పనిచేసే developers కి confidential inference hardware అంటే sensitive data తో RAG ని నడిపే కొత్త అవకాశం.",
-            "takeaway": "ఇవి Google వారి క్లెయిమ్స్; performance సంఖ్యలు (ఉదాహరణకు 8i తో అయిన పోలికలు) వారి స్వంత benchmarks పై ఆధారపడి ఉండవచ్చు. ప్రయత్నించే ముందు: మీ workload కి confidential computing లేదా massive context నిజంగా అవసరమా, pricing, మరియు మీ స్వంత models/stack తో actual throughput ని స్వతంత్రంగా పరీక్షించండి.",
-            "source_ids": [
-              "news-e9950a58c892"
-            ]
-          }
-        ],
-        "exercise": "రెండు నిమిషాల source-check వ్యాయామం: రెండు కథనాలను తెరిచి, ప్రతిదానిలో ఈ మూడు ప్రశ్నలకు సమాధానం వెతకండి — (1) ఈ క్లెయిమ్ కు ఆధారం ఏంటి: స్వంత evaluations లేదా స్వతంత్ర పరీక్షలు? (2) ఏ సంఖ్యలు publisher చెప్పినవి, ఏవి మూల పరిశోధనలో ఉన్నాయి? (3) ఈ product/research మీ ప్రస్తుత RAG లేదా agent project కి వర్తిస్తుందా? ఒక్కో కథనానికి ఒక్కో వాక్యంలో మీ తీర్పు రాయండి.",
-        "question": "Anthropic యొక్క Pokémon పరీక్షలో, ఎక్కువ memory files రాసిన మోడల్ కంటే తక్కువ files రాసిన మోడల్ ఎందుకు మెరుగైన ఫలితాలు చూపింది?",
-        "answer": "ఎక్కువ files రాసిన మోడల్ (Sonnet 3.7) గేమ్ screen పై ప్రతి టర్న్ చూడగలిగే సమాచారాన్ని (డబ్బు, map position) కూడా నిల్వ చేసింది — అది త్వరగా పాతదై, retrieval కి అనవసరమైన భారంగా మారింది. తక్కువ files రాసిన మోడల్ (Fable 5) గేమ్ చెప్పని సమాచారం — strategies, plans, tested rules — మాత్రమే నిల్వ చేసింది. ఫలితంగా దాని memory చిన్నదిగా, సంబంధితంగా ఉండి retrieval సులభమైంది. ఇది RAG లో కూడా వర్తిస్తుంది: index లో ఏది ఉంచాలో జాగ్రత్తగా ఎంచుకోవడం query quality అంతే ముఖ్యం."
-      },
-      "usage": {
-        "prompt_tokens": 5905,
-        "completion_tokens": 9849,
-        "total_tokens": 15754,
-        "prompt_tokens_details": {
-          "cached_tokens": 0
-        },
-        "completion_tokens_details": {
-          "accepted_prediction_tokens": null,
-          "reasoning_tokens": 28,
-          "rejected_prediction_tokens": null
-        }
-      },
-      "sources": [
-        {
-          "id": "paper-2005.11401",
-          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
-          "url": "https://arxiv.org/abs/2005.11401",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "paper-2002.08909",
-          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
-          "url": "https://arxiv.org/abs/2002.08909",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "news-f0247d2be6d2",
-          "title": "The components of agent memory",
-          "url": "https://www.anthropic.com/research/components-of-agent-memory",
-          "publisher": "www.anthropic.com",
-          "published_at": "2026-11-06T00:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "discussion_points": 189,
-          "discovery_channel": "Hacker News link to primary source",
-          "topic": "RAG"
-        },
-        {
-          "id": "news-e9950a58c892",
-          "title": "Our newest TPUs: 8tx and 8i Max, built for the agentic era",
-          "url": "https://blog.google/innovation-and-ai/infrastructure-and-cloud/global-network/tpu-8i-max-and-8tx/",
-          "publisher": "blog.google",
-          "published_at": "2026-11-09T00:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "discussion_points": 28,
-          "discovery_channel": "Hacker News link to primary source",
-          "topic": "Other"
-        }
-      ],
-      "id": "7976f0cd6fc2bf2d"
-    },
     {
       "date": "2026-11-14",
       "timezone": "America/New_York",
@@ -3663,6 +3435,226 @@
         }
       ],
       "id": "598ccdfb699ba1a1"
+    },
+    {
+      "date": "2026-11-29",
+      "timezone": "America/New_York",
+      "created_at": "2026-11-29T19:20:42.522967+00:00",
+      "topic": "RAG",
+      "language": "en",
+      "concept": "Writing a useful retrieval query",
+      "news_window": "recent",
+      "source_warnings": [],
+      "router_engine": "TF-IDF + logistic regression",
+      "schema_version": 1,
+      "task": "daily_pills",
+      "status": "draft",
+      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
+      "generation_method": "fireworks",
+      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
+      "knowledge": {
+        "title": "Writing a Useful Retrieval Query",
+        "summary": "RAG systems combine a model's parametric knowledge with a retriever that fetches documents from an external index, so the quality of what you get back depends heavily on the query you send. This pill teaches how to write retrieval queries that actually surface the right passages.",
+        "story": "Maya runs a small hardware store with a huge, badly labelled stockroom. When a customer asks for a 'part that stops a door from slamming', Maya's first instinct is to walk to the stockroom and shout 'door thing!'. She comes back with three doorbells and a hinge. Her colleague Sam instead thinks for a moment: the customer described a door closer, but the manufacturer's catalogue probably calls it a 'hydraulic door damper' or lists it under 'door control hardware'. Sam searches the catalogue with those terms, and returns in a minute with exactly the right part. The stockroom never changed — only the query did.",
+        "connection": "The stockroom is the non-parametric memory: a fixed index of documents that does not rewrite itself to match your phrasing. Maya's shout is a query that mirrors the user's words; Sam's search is a query rewritten in the vocabulary of the documents. In a RAG pipeline, the retriever fetches passages from a dense vector index (as in the RAG paper, where a pre-trained neural retriever queries a Wikipedia index), and the generator conditions its answer on those passages. If the passages are wrong, the model can only be as good as what it was given.",
+        "explanation": "A useful retrieval query usually differs from the raw user question in three ways. First, vocabulary alignment: the query should use terms likely to appear in the target documents, which may be more technical or more formal than the user's phrasing. Second, self-containment: a retriever sees one query at a time, so pronouns and conversational context ('what about the second one?') must be resolved into a standalone question. Third, focus: a broad query retrieves broad passages; splitting a multi-part question into focused sub-queries often works better than one long compound query. The underlying research supports why retrieval matters at all: the RAG paper (Lewis et al.) showed that combining a pre-trained seq2seq generator with a differentiable retriever over a dense vector index outperforms parametric-only models on knowledge-intensive tasks, and REALM (Guu et al.) showed that retrieving documents during pre-training, fine-tuning and inference improves open-domain QA by a wide margin while adding interpretability and modularity — you can inspect which documents were used. Both papers also note the flip side: the model's access to knowledge is only as good as the retrieval step, which is exactly where query quality lives.",
+        "application": "In practice, add a query-rewriting step before your retriever: use the LLM (or simple rules) to resolve pronouns, expand user slang into domain terminology, and split compound questions. Log the rewritten queries alongside the retrieved passage IDs so that when an answer is wrong you can tell whether the retriever missed the document or the generator ignored it. This modularity is one of the stated benefits of retrieval-augmented approaches over purely parametric memory.",
+        "exercise": "Take one real user question your product might receive (two minutes). Write three versions of the retrieval query for it: (1) the raw user phrasing, (2) a self-contained version with pronouns resolved, and (3) a version using vocabulary your documents probably contain. Note which version you would actually send to the retriever, and why.",
+        "question": "Why is a raw user question often a poor retrieval query, even when the answer exists in your index?",
+        "answer": "Because the retriever matches the query against document text, and users phrase questions in their own vocabulary, with conversational context and mixed intents. Rewriting the query to be self-contained, use document-like terminology, and focus on one intent dramatically improves the chance the right passage is retrieved.",
+        "limits": "The stockroom analogy makes retrieval look purely lexical and deliberate, but modern dense retrievers match on learned vector similarity, so exact vocabulary overlap is not always required — sometimes the raw question works fine. The analogy also hides that in research systems like RAG and REALM the retriever is trained end-to-end, so 'writing the query' is partly learned, not just hand-crafted. Finally, a perfect query cannot fix a bad index: if the document is missing or poorly chunked, no phrasing will retrieve it.",
+        "source_ids": [
+          "paper-2005.11401",
+          "paper-2002.08909"
+        ]
+      },
+      "news": {
+        "title": "Recent AI developments",
+        "overview": "Two recent items: an OpenAI story about amateur astronomers using Codex and Astra to find exoplanet candidates, and Google Research's open-sourced framework for evaluating how well LLM assistants reason about socially sensitive situations relayed through a user's subjective account.",
+        "items": [
+          {
+            "headline": "Amateur astronomers use Codex and Astra to surface exoplanet candidates",
+            "what_happened": "OpenAI published a story (November 24, 2026) describing two independent amateur efforts. Kevin Bond used Codex to build a search pipeline over Kepler observations of roughly 100,000 stars, combining published transit-detection methods and running one agent to scan light curves and another to vet flagged candidates; the search flagged over 200 signals, including 10 from previously confirmed planets, and two standout candidates that a SETI Institute astronomer independently found in the same data. Ethan Byrd used Astra to design and run two searches — one broad, one focused on habitable zones — over data from about 19 million stars from TESS and other public archives, producing 49 first-pass candidates, one of which is under review by TESS mission researchers. Publisher claims: both individuals found plausible candidates and handed them to professionals for independent assessment.",
+            "why_it_matters": "For developers, this is a concrete example of AI agents as coding collaborators for scientific data pipelines: the hard part was not the model but composing published methods into a testable program and validating it against known signals (the 10 confirmed planets served as a built-in sanity check). The analogy: it is like using an AI pair programmer to rebuild a well-documented search algorithm and then proving it works by recovering known answers before trusting new ones.",
+            "takeaway": "None of these candidates are confirmed planets — confirmation can take months or years, and dips can come from eclipsing binary stars or instrument effects. Before trying a similar pipeline, inspect whether the search was validated against known ground-truth signals and whether domain experts have independently reviewed the results, rather than taking the candidate count at face value.",
+            "source_ids": [
+              "news-7758c04a6293"
+            ]
+          },
+          {
+            "headline": "Google Research open-sources a framework for testing LLM social reasoning through user-mediated narratives",
+            "what_happened": "Google Research announced (November 25, 2026) an evaluation framework built on multi-agent social simulations. A simulated 'target' agent is given a hidden motive and interacts with other agents, including one representing the user; the user then recounts events to the evaluated assistant, which must infer the hidden motive — giving verifiable ground truth by construction. Testing 12 LLMs, they report an 'assistant-observer gap' (models do worse through the user's subjective account than as direct observers), sensitivity to user framing (models often adopt a biased user's assumptions), a need for more narrative detail than humans require, and a tendency to anchor to earlier conversation turns rather than use clarification questions effectively. The framework and a dataset of over 20K examples are open-sourced.",
+            "why_it_matters": "This matters for anyone building advice-giving or support assistants: the finding that models can amplify a user's one-sided framing maps directly to real failure modes, like an assistant dispensing harsh advice about a colleague who was actually being helpful. The framework gives teams a reproducible way to test whether their assistant pushes back on biased narratives instead of validating them.",
+            "takeaway": "These results come from simulated scenarios and an LLM-as-a-judge evaluation, so they measure behavior in a constructed setting, not guaranteed real-world performance. Before relying on the benchmark, inspect the open-sourced scenario categories and judging setup to see how well they match your product's actual user population and conversation patterns.",
+            "source_ids": [
+              "news-c232ab95006f"
+            ]
+          }
+        ],
+        "exercise": "Two minutes: pick one of the two items and find the primary source (the OpenAI article or the Google Research blog). Identify one claim that is the publisher's own characterization — such as 'promising candidates' or 'key findings' — and write down what evidence you would want to see before repeating that claim to a colleague.",
+        "question": "In the Google framework, why is the evaluated assistant's task harder than the same model judging events directly?",
+        "answer": "Because the assistant only sees the user's subjective, potentially biased retelling of events rather than the objective simulation itself — the reported 'assistant-observer gap' isolates exactly this cost of reasoning through a user-mediated lens, and models often adopt the user's framing instead of correcting for it."
+      },
+      "usage": {
+        "prompt_tokens": 5466,
+        "completion_tokens": 1964,
+        "total_tokens": 7430,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "reasoning_tokens": 22,
+          "rejected_prediction_tokens": null
+        }
+      },
+      "sources": [
+        {
+          "id": "paper-2005.11401",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "url": "https://arxiv.org/abs/2005.11401",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "paper-2002.08909",
+          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+          "url": "https://arxiv.org/abs/2002.08909",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "news-7758c04a6293",
+          "title": "Searching for distant planets with Astra",
+          "url": "https://openai.com/index/searching-for-distant-planets-with-astra",
+          "publisher": "OpenAI",
+          "published_at": "2026-11-24T11:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "topic": "RAG"
+        },
+        {
+          "id": "news-c232ab95006f",
+          "title": "Verifiable Social Reasoning for LLM Assistants",
+          "url": "https://research.google/blog/verifiable-social-reasoning-for-llm-assistants/",
+          "publisher": "Google Research",
+          "published_at": "2026-11-25T17:10:27+00:00",
+          "evidence_type": "article_excerpt",
+          "topic": "Other"
+        }
+      ],
+      "id": "deca4cd414c090d7"
+    },
+    {
+      "date": "2026-11-29",
+      "timezone": "America/New_York",
+      "created_at": "2026-11-29T19:20:42.522967+00:00",
+      "topic": "RAG",
+      "language": "te",
+      "concept": "Writing a useful retrieval query",
+      "news_window": "recent",
+      "source_warnings": [],
+      "router_engine": "TF-IDF + logistic regression",
+      "schema_version": 1,
+      "task": "daily_pills",
+      "status": "draft",
+      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
+      "generation_method": "fireworks",
+      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
+      "knowledge": {
+        "title": "ఉపయోగకరమైన retrieval query రాయడం",
+        "summary": "RAG వ్యవస్థల్లో మోడల్ నాణ్యత ఎంతగానీ, retrieval query బలహీనంగా ఉంటే ఫలితం బలహీనంగానే ఉంటుంది. ఈ పాఠంలో సరైన query ఎలా రూపొందించాలో ఒక కల్పిత కథ ద్వారా నేర్చుకుంటాం.",
+        "story": "కల్పిత కథ: లైబ్రరీ అసిస్టెంట్ లతా దగ్గరకు ఇద్దరు వచ్చారు. మొదటివాడు అంటాడు, \"ఏదైనా పుస్తకం ఇవ్వు.\" లత కలత చెంది ఏదో ఒక పుస్తకం ఇస్తుంది — అతనికి పనికిరాదు. రెండోవాడు అంటాడు, \"నేను తోటలో టమాటా పండిస్తున్నాను; ఇటీవలి ఆకులు పసుపు రంగులోకి మారుతున్నాయి. దీనికి కారణం, పరిష్కారం చెప్పే పుస్తకం కావాలి.\" లత వెంటనే సరైన పుస్తకం ఇస్తుంది. తేడా పుస్తకాల్లో కాదు — అడిగిన ప్రశ్నలో. మొదటి ప్రశ్నలో సందర్భం, ఉద్దేశం, కావాల్సిన వివరాలు లేవు; రెండోది సమస్యను, కావలసిన సమాధాన రకాన్నీ స్పష్టంగా చెబుతుంది.",
+        "connection": "RAG వ్యవస్థలో లత స్థానంలో retriever ఉంటుంది, లైబ్రరీ స్థానంలో vector index ఉంటుంది. మీరు ఇచ్చే query అనేది ఆ లైబ్రరీలో వెతికే ప్రశ్న. కథలోని మొదటి సందర్భం = మోడల్ అవుట్‌పుట్‌ను నేరుగా query గా పంపడం; రెండో సందర్భం = సందర్భం, కీలక పదాలు, కావలసిన సమాచార రకం కలిపిన స్పష్టమైన query.",
+        "explanation": "RAG అంటే retrieval-augmented generation: ముందుగా బాహ్య జ్ఞాన భాండాగారం నుంచి సంబంధిత passages వెతికి, ఆ తర్వాత వాటిని ఆధారంగా చేసుకుని టెక్స్ట్ జనరేట్ చేయడం. Lewis et al. (2020) ప్రతిపాదించిన RAG మోడల్స్‌లో రెండు భాగాలుంటాయి — parametric memory (pre-trained seq2seq మోడల్) మరియు non-parametric memory (Wikipedia వంటి corpus యొక్క dense vector index), దీన్ని pre-trained neural retriever తో యాక్సెస్ చేస్తారు. Guu et al. (2020) యొక్క REALM కూడా latent knowledge retriever తో భాషా మోడల్ ప్రీ-ట్రైనింగ్‌ను మెరుగుపరుస్తుంది. రెండు పేపర్ల ముఖ్యాంశం ఒకటే: మోడల్ పారామీటర్లలో నిలిచిన జ్ఞానం పరిమితం; ఖచ్చితమైన, అప్‌డేటబుల్, ప్రొవెనెన్స్ ఉన్న సమాచారం కోసం బాహ్య retrieval అవసరం. కానీ retriever అంత మంచిదైనా, మీరు ఇచ్చే query సందర్భం లేకుండా, మామూలు పదాలతో ఉంటే, dense index లో సరైన documents దొరకవు. ఉపయోగకరమైన query లో ఇవి ఉంటాయి: (1) సమస్య లేదా ప్రశ్న యొక్క సారాంశం, (2) కీలక పదాలు లేదా entities, (3) కావలసిన సమాచార రకం (నిర్వచనం, ప్రక్రియ, విశ్లేషణ), (4) అవసరమైతే సందర్భం. చాట్‌లో వినియోగదారు ప్రశ్నను నేరుగా query గా వాడకూడదు — సంభాషణ చరిత్రలోని సందర్భాన్ని కలిపి, స్వతంత్రంగా అర్థమయ్యే query గా మార్చాలి (query rewriting).",
+        "application": "ప్రాక్టికల్ అప్లికేషన్: మీ యాప్‌లో RAG chatbot ఉందనుకోండి. వినియోగదారు \"అది మళ్లీ ఎందుకు జరిగింది?\" అని అడిగారు. ఈ ప్రశ్నను నేరుగా retriever కి పంపితే అర్థం కాదు. బదులుగా సంభాషణ చరిత్రను చూసి, \"వినియోగదారు చేసిన API కాల్ 429 error తో విఫలమవడానికి కారణాలు, rate limiting పరిష్కారాలు\" అనే స్వతంత్ర query గా రీరైట్ చేయండి. ఇలా చేయడంతో retrieval ఖచ్చితత్వం గణనీయంగా మెరుగవుతుంది — ఎందుకంటే dense retriever అనేది query మరియు document embeddings మధ్య సారూప్యతపై ఆధారపడుతుంది.",
+        "exercise": "రెండు నిమిషాల వ్యాయామం: ఈ బలహీన query ను తీసుకోండి — \"ఎక్కడ తప్పు?\" — ఒక డెవలపర్ డిప్లాయ్‌మెంట్ విఫలమైన సందర్భం గురించి అడుగుతున్నారని ఊహించి, దీన్ని సందర్భం, కీలక పదాలు, కావలసిన సమాచార రకం కలిగిన ఒక స్వతంత్ర query గా రీరైట్ చేయండి. ఉదాహరణ ఆకారం: \"Kubernetes deployment CrashLoopBackOff error కారణాలు, పరిష్కార దశలు\". మీ రీరైట్‌లో మూడు అంశాలున్నాయో చెక్ చేయండి.",
+        "question": "వినియోగదారు అడిగిన ప్రశ్నను RAG retriever కి ఎప్పుడు నేరుగా పంపకూడదు, ఎందుకు?",
+        "answer": "ప్రశ్నలో సందర్భం (సంభాషణ చరిత్ర, ప్రస్తావించిన entities) పరోక్షంగా ఉన్నప్పుడు — ఉదా. \"అది మళ్లీ ఎందుకు జరిగింది?\" — అప్పుడు నేరుగా పంపకూడదు. Dense retriever query మరియు documents మధ్య సారూప్యతపై ఆధారపడటం వల్ల, సందర్భం లేని చిన్న ప్రశ్న సరైన documents తో సరిపోలక తప్పుగా లేదా ఖాళీగా retrieval జరుగుతుంది. కాబట్టి సందర్భాన్ని కలిపి స్వతంత్ర, వివరణాత్మక query గా రీరైట్ చేయాలి.",
+        "limits": "ఈ అనలాజీ పరిమితులు: లైబ్రరీ అసిస్టెంట్ మాట్లాడి సరైన పుస్తకం కనుగొనడం విలక్షణమైన అర్థం కలిగిన పని; కానీ dense retriever అనేది అర్థాన్ని కాదు, embedding సారూప్యతను మాత్రమే చూస్తుంది — కాబట్టి అద్భుతమైన query కూడా తప్పుగా rank చేయవచ్చు. అలాగే కథలో లత ఒకే పుస్తకం ఇస్తుంది, కానీ నిజమైన RAG లో అనేక passages వస్తాయి, వాటి నాణ్యత వేరుగా ఉండాలి. చివరగా, query rewriting అనేది ఒక భాగం మాత్రమే — chunking, index నాణ్యత, reranking వంటి అంశాలు కూడా ఫలితాన్ని నిర్ణయిస్తాయి.",
+        "source_ids": [
+          "paper-2005.11401",
+          "paper-2002.08909"
+        ]
+      },
+      "news": {
+        "title": "ఇటీవలి అభివృద్ధులు: AI-ఆధారిత శాస్త్రీయ శోధన, సోషల్ reasoning మూల్యాంకనం",
+        "overview": "గమనిక: ఈ వార్తలు అందించిన సోర్స్ ఎక్స్‌సెర్ప్ట్‌ల ఆధారంగా మాత్రమే రాయబడ్డాయి; పూర్తి కథనాలను నేను చదివినట్లు భావించకండి. పబ్లిషర్ చేసిన వాదనలు, నా వివరణ వేరు చేసి చూపిస్తాను.",
+        "items": [
+          {
+            "headline": "OpenAI: అమెచ్యూర్ ఖగోళ శాస్త్రవేత్తలు Codex, Astra తో ఎక్సోప్లానెట్ అభ్యర్థులను కనుగొన్నారు",
+            "what_happened": "OpenAI ప్రచురించిన కథనం ప్రకారం (2026 నవంబర్ 24), ఇద్దరు ఔత్సాహిక ఖగోళ శాస్త్రవేత్తలు ప్రజా టెలిస్కోప్ డేటాలో ఎక్సోప్లానెట్ సంకేతాల కోసం AI సాధనాలను వాడారు. Kevin Bond Codex తో Kepler టెలిస్కోప్ డేటాలో సుమారు 100,000 నక్షత్రాలను, Ethan Byrd Astra తో సుమారు 19 మిలియన్ నక్షత్రాల TESS డేటాను విశ్లేషించారు. వారి పైప్‌లైన్లు నక్షత్ర కాంతిలో ఆవర్తన డిప్‌లను (transits) వెతికాయి; Bond యొక్క శోధన 200కు పైగా సిగ్నల్స్‌ను గుర్తించింది, వాటిలో 10 ఇప్పటికే ధృవీకరించిన గ్రహాలవి — ఇది పైప్‌లైన్ పనిచేస్తుందనే సంకేతం. SETI Institute శాస్త్రవేత్త స్వతంత్ర శోధనలో Bond యొక్క రెండు సిగ్నల్స్‌ను కనుగొన్నారు; Byrd యొక్క ఒక బలీయమైన అభ్యర్థి TESS బృందం వద్ద విశ్లేషణ కోసం ఉంది. ఇది పబ్లిషర్ చేసిన వాదన; ఈ అభ్యర్థులు ఇంకా గ్రహాలుగా ధృవీకరించబడలేదు.",
+            "why_it_matters": "డెవలపర్లకు ఇది ముఖ్యమైన పాఠం: Bond తన పైప్‌లైన్‌ను ధృవీకరించిన గ్రహాల సిగ్నల్స్‌పై ముందుగా పరీక్షించాడు — ఇదే మేధోపరమైన గ్రౌండ్ ట్రూత్ చెక్. మీరు AI తో డేటా విశ్లేషణ పైప్‌లైన్ నిర్మించేటప్పుడు, సమాధానం తెలిసిన ఉదాహరణలపై దాన్ని ముందుగా పరీక్షించడం అనే అలవాటు చాలా పనికొస్తుంది. అనాలజీ: ఇది మీ కొత్త search ఫంక్షన్‌ను తెలిసిన కీవర్డ్‌లతో టెస్ట్ చేయడం లాంటిది — ఫలితాలు అందిన తర్వాత కాదు, ముందుగానే.",
+            "takeaway": "పరిమితి: డిప్ కనిపించడం అంటే గ్రహం ఉందని కాదు — ఇతర నక్షత్రాలు లేదా పరికర ఉష్ణోగ్రత మార్పులు కూడా ఇలాంటి డిప్‌లను కలిగిస్తాయి; ధృవీకరణానికి నెలలు-సంవత్సరాలు పడవచ్చు. ప్రయత్నించే ముందు చూడండి: పైప్‌లైన్ తెలిసిన సిగ్నల్స్‌పై ఎలా వాలిడేట్ చేయబడిందో, ఫలితాలు స్వతంత్ర శాస్త్రవేత్తల ద్వారా ధృవీకరణ కోసం పంపబడ్డాయో లేదా అని.",
+            "source_ids": [
+              "news-7758c04a6293"
+            ]
+          },
+          {
+            "headline": "Google Research: LLM అసిస్టెంట్ల సోషల్ reasoning కోసం ధృవీకరణీయ మూల్యాంకన ఫ్రేమ్‌వర్క్",
+            "what_happened": "Google Research (2026 నవంబర్ 25) బహుళ-ఏజెంట్ సోషల్ సిమ్యులేషన్ల ఆధారిత మూల్యాంకన ఫ్రేమ్‌వర్క్‌ను ప్రకటించింది. సిమ్యులేషన్‌లో ఒక ఏజెంట్‌కు దాగి ఉన్న ఉద్దేశం (hidden motive) ఇవ్వబడుతుంది; వినియోగదారు ఏజెంట్ ఆ సంఘటనలను పక్షపాతపూరితంగా అసిస్టెంట్‌కు చెబుతాడు, అసిస్టెంట్ ఆ ఉద్దేశాన్ని ఊహించాలి — దీనివల్ల నిర్మాణపరంగానే ధృవీకరణీయ ground truth లభిస్తుంది. 12 LLM లను పరీక్షించినప్పుడు: సంఘటనలను నేరుగా చూసినప్పుడు కంటే వినియోగదారు కథనం ద్వారా తెలుసుకున్నప్పుడు ఖచ్చితత్వం గణనీయంగా తగ్గుతుంది; మోడల్స్ వినియోగదారు framing కి సున్నితంగా ఉంటాయి; మరింత వివరాలు అవసరం లేకపోయినా మెరుగుపడతాయి; పొడవాటి సంభాషణలు ఎప్పుడూ సహాయపడవు. ఫ్రేమ్‌వర్క్, 20K కంటే ఎక్కువ ఉదాహరణల డేటాసెట్ ఓపెన్-సోర్స్ చేయబడ్డాయి.",
+            "why_it_matters": "డెవలపర్ కోణంలో: మీ అసిస్టెంట్ యాప్‌లో వినియోగదారు ఒక పక్షపాతపూరిత కథనం చెప్పినప్పుడు మోడల్ దాన్ని అమానతుగా నమ్మేస్తుంది — ఉదా. సహాయకురాలైన సహోద్యోగిపై కఠినమైన సలహా ఇవ్వడం. ఈ ఫ్రేమ్‌వర్క్ ఇలాంటి వైఫల్యాలను కొలవడానికి ఒక పద్ధతిని ఇస్తుంది. అనాలజీ: ఇది ఒకే వ్యక్తి చెప్పిన కథ ఆధారంగా తీర్పు ఇచ్చే న్యాయమూర్తి లాంటిది — రెండో పక్షం వినకుండానే. మీ అసిస్టెంట్ ప్రాంప్ట్‌లలో వినియోగదారు ప్రెమిస్‌ను ఎల్లప్పుడూ నిజంగా స్వీకరించకూడదనే సూచనలు ఉన్నాయో చూడటానికి ఇది ఉపయోగకరం.",
+            "takeaway": "పరిమితి: ఇది ఒక పరిశోధనా మూల్యాంకన ఫ్రేమ్‌వర్క్ మాత్రమే — సిమ్యులేటెడ సంభాషణలు నిజమైన మానవ సంబంధాల సంకీర్ణతను పూర్తిగా ప్రతిబింబించవు; LLM-as-a-judge వాడకం కూడా ఒక ఎంపిక. ప్రయత్నించే ముందు చూడండి: ఓపెన్-సోర్స్ డేటాసెట్‌లోని సన్నివేశాలు మీ యాప్ యొక్క వాడుక సందర్భాలతో ఎంత సరిపోతాయో, మరియు మీ మోడల్ యొక్క user-framing సున్నితత్వాన్ని మీరే చిన్న టెస్ట్ కేసులతో ధృవీకరించగలరో.",
+            "source_ids": [
+              "news-c232ab95006f"
+            ]
+          }
+        ],
+        "exercise": "రెండు నిమిషాల సోర్స్-చెక్ వ్యాయామం: రెండు కథనాల్లోనూ పబ్లిషర్ చేసిన వాదనలు, స్వతంత్ర ధృవీకరణ మధ్య తేడాను గుర్తించండి. OpenAI కథనంలో — ఏ ఫలితాలు SETI Institute లేదా TESS బృందం ద్వారా స్వతంత్రంగా ధృవీకరించబడ్డాయి, ఏవి ఇంకా కాలేదు? Google బ్లాగ్‌లో — 12 LLM ల ఫలితాలు ఎటువంటి ground truth పై ఆధారపడి ఉన్నాయి? ఒక్కో కథనానికి ఒక 'పబ్లిషర్ వాదన' మరియు ఒక 'స్వతంత్ర ధృవీకరణ' అంశాన్ని రాయండి.",
+        "question": "Bond యొక్క ఎక్సోప్లానెట్ శోధన ఫలితాలపై విశ్వాసం పెంచుకోవడానికి అతను వాడిన ధృవీకరణ పద్ధతి ఏమిటి, దాని పరిమితి ఏమిటి?",
+        "answer": "Bond తన పైప్‌లైన్‌ను ఇప్పటికే ధృవీకరించబడిన 10 గ్రహాల సిగ్నల్స్‌ను గుర్తించగలదో లేదో చూసి వాలిడేట్ చేశాడు — ఇది పైప్‌లైన్ పనిచేస్తుందనే సంకేతం. పరిమితి: ఇది కొత్త అభ్యర్థులు నిజమైన గ్రహాలేనని రుజువు కాదు; అవి ఇతర ఖగోళ/పరికర కారణాల వల్ల కూడా కావచ్చు, కాబట్టి SETI Institute వంటి స్వతంత్ర శోధన మరియు దీర్ఘకాలిక follow-up పరిశీలనలు అవసరం."
+      },
+      "usage": {
+        "prompt_tokens": 5466,
+        "completion_tokens": 12263,
+        "total_tokens": 17729,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "reasoning_tokens": 33,
+          "rejected_prediction_tokens": null
+        }
+      },
+      "sources": [
+        {
+          "id": "paper-2005.11401",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "url": "https://arxiv.org/abs/2005.11401",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "paper-2002.08909",
+          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+          "url": "https://arxiv.org/abs/2002.08909",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "news-7758c04a6293",
+          "title": "Searching for distant planets with Astra",
+          "url": "https://openai.com/index/searching-for-distant-planets-with-astra",
+          "publisher": "OpenAI",
+          "published_at": "2026-11-24T11:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "topic": "RAG"
+        },
+        {
+          "id": "news-c232ab95006f",
+          "title": "Verifiable Social Reasoning for LLM Assistants",
+          "url": "https://research.google/blog/verifiable-social-reasoning-for-llm-assistants/",
+          "publisher": "Google Research",
+          "published_at": "2026-11-25T17:10:27+00:00",
+          "evidence_type": "article_excerpt",
+          "topic": "Other"
+        }
+      ],
+      "id": "2a94baf996725b9d"
     }
   ]
 }
