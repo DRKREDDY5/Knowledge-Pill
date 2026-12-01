@@ -1,236 +1,8 @@
 {
   "schema_version": 1,
   "task": "daily_pills_collection",
-  "updated_at": "2026-11-29T19:21:59.768902+00:00",
+  "updated_at": "2026-12-01T00:08:39.871974+00:00",
   "packets": [
-    {
-      "date": "2026-11-14",
-      "timezone": "America/New_York",
-      "created_at": "2026-11-14T17:10:48.919881+00:00",
-      "topic": "RAG",
-      "language": "en",
-      "concept": "Comparing retrieved passages",
-      "news_window": "recent",
-      "source_warnings": [],
-      "router_engine": "TF-IDF + logistic regression",
-      "schema_version": 1,
-      "task": "daily_pills",
-      "status": "draft",
-      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
-      "generation_method": "fireworks",
-      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
-      "knowledge": {
-        "title": "Comparing Retrieved Passages: The RAG Skill of Choosing Between Candidates",
-        "summary": "Retrieval-augmented generation (RAG) systems fetch several candidate passages from an external index and must decide which ones actually answer the question. Comparing retrieved passages—weighing relevance, freshness, and agreement between candidates—is what turns a retrieval list into a trustworthy answer. This pill explains the skill through an everyday story, maps it to how RAG models condition on retrieved documents, and gives you a practical exercise.",
-        "story": "Imagine you are a librarian helping a visitor who asks, \"What are the rules for renewing a library card?\" You walk to the reference shelf and pull four documents: a city ordinance from 2011, a library brochure from last year, a sticky note someone left on the desk, and a printed FAQ. All four mention card renewal, but they disagree. The ordinance is authoritative but outdated—the library changed its policy since. The brochure is current and official. The sticky note is handwritten and might be a joke. The FAQ is generic and doesn't mention your city at all. A careless librarian would hand over the first document she touched. A good librarian reads all four, notices the conflict between the ordinance and the brochure, prefers the more recent official source, discards the sticky note, and tells the visitor: \"The current rule is X; note that an older ordinance says Y, but the policy changed.\" That act of reading several documents side by side, judging each one, and reconciling conflicts is exactly the skill we're studying.",
-        "connection": "In RAG, the librarian's shelf-pull is the retriever: a neural retriever searches a dense vector index of documents (in the original RAG paper, Wikipedia) and returns the top passages. The four documents on the desk are the retrieved candidates. The librarian's judgment is the generation step, where the language model reads the passages and writes an answer. The original RAG formulation even offers two ways to use the shelf: one version reads the same set of passages for the whole answer (like the librarian deciding up front which documents to trust), while another can consult different passages for different parts of the answer (like glancing back at the ordinance only when discussing history). REALM, a closely related system, showed that a model can learn to retrieve and attend over documents during pre-training itself, and that grounding answers in retrievable documents brings interpretability and modularity—you can inspect which documents were used.",
-        "explanation": "Comparing passages matters because retrieval is imperfect. A dense retriever returns passages that are semantically similar to the query, not necessarily correct or current. Two candidates may contradict each other; one may be authoritative, another SEO spam. Practical comparison heuristics include: (1) check each passage independently answers the question, not just that it shares keywords; (2) prefer sources that agree with each other, and flag conflicts rather than silently picking one; (3) weigh recency and source authority when they conflict; (4) notice when all candidates are off-topic—that's a signal to say \"I don't know\" instead of hallucinating. Systems that condition on multiple passages can generate more specific and factual language than parametric-only models, but only if the comparison step is done thoughtfully.",
-        "application": "In a production RAG pipeline, you can implement comparison at two levels. At retrieval time, fetch k passages (e.g., 5–10) instead of one, and optionally re-rank them with a cross-encoder that scores each passage against the query. At generation time, prompt the model to cite which passage supports each claim, and to state when passages disagree. Logging which passage was used for which answer gives you provenance, so when a user reports a wrong answer you can trace it to a specific stale or irrelevant document and fix your index.",
-        "exercise": "Take any question and manually retrieve three sources (e.g., three web pages or three documentation sections). For two minutes, write one line per source: does it directly answer the question, how current is it, and does it agree with the others? Then write your answer citing the best source and noting any conflict. This simulates exactly what a well-designed RAG generation step should do.",
-        "question": "Your RAG system retrieves two passages that give contradictory answers to the user's question. What should a well-designed system do, and why is silently picking one a problem?",
-        "answer": "It should surface the conflict—prefer the more authoritative or recent source while noting the disagreement, or ask the user for clarification. Silently picking one hides provenance: if the chosen passage is wrong or stale, neither the user nor the developer can tell that another candidate existed, making debugging and trust impossible.",
-        "limits": "The librarian analogy breaks down in an important way: a human librarian understands why a source is authoritative, while a language model compares passages based on learned patterns in text, not genuine understanding of authority. Also, the analogy suggests a careful, deliberate reading; in practice, models attend over passages in a single forward pass and can be distracted by plausible-but-wrong candidates. Comparison quality depends heavily on retriever and re-ranker quality—garbage candidates in, garbage comparisons out.",
-        "source_ids": [
-          "paper-2005.11401",
-          "paper-2002.08909"
-        ]
-      },
-      "news": {
-        "title": "Recent Developments Touching Retrieval and Agent Memory",
-        "overview": "Two recent items are relevant to developers thinking about retrieval and context: Anthropic's research on how agents should organize memory, and Google's announcement of new TPU systems aimed at agentic workloads. Both are publisher claims; treat benchmarks and performance figures as vendor-reported until independently verified.",
-        "items": [
-          {
-            "headline": "Anthropic describes how Claude agents organize and use memory, including offline \"dreaming\"",
-            "what_happened": "An Anthropic research post (published November 6, 2026) explains a framework for agent memory: knowledge an agent gains from experience and retains between sessions as readable context. It describes \"dreaming\"—using idle time to reflect on session logs, fix mistakes, and write memory notes—and reports evaluations including a CL-Bench database task, where newer Claude models reportedly closed a learning loop by writing validated rules to a memory directory, and a Pokémon Red test, where a model writing fewer, more strategic memory files progressed further than one that archived everything indiscriminately. Anthropic also reports that rigid prompting rules (like \"record only failures\") reduced the memory benefit for stronger models.",
-            "why_it_matters": "If you build agents that persist state across sessions, the salience lesson is directly applicable: memory that mirrors what's already visible in context is redundant and goes stale, while distilled rules, plans, and tested corrections are what pay off. Think of it like a team's wiki—a page per meeting transcript rots quickly, but a short page of verified on-call rules stays useful. For RAG developers, this reinforces the comparison skill: an agent must judge which stored notes still apply, much like judging which retrieved passage is current.",
-            "takeaway": "These are Anthropic's own evaluations on its own models; the reported performance differences are publisher claims, not independent results. Before applying the pattern, inspect the full post's evaluation setups (task definitions, baselines, and how memory directories were seeded) and test salience-driven memory on your own workload rather than assuming the gains transfer.",
-            "source_ids": [
-              "news-f0247d2be6d2"
-            ]
-          },
-          {
-            "headline": "Google announces TPU 8tx and 8i Max for confidential inference and large-context agentic workloads",
-            "what_happened": "A Google Cloud blog post (November 9, 2026) announces two additions to its eighth-generation TPU lineup: TPU 8tx, which adds hardware-level confidential computing so data and model weights stay protected even while in active use, and TPU 8i Max, which pairs two TPU 8i chips on one package to double compute, SRAM, and HBM bandwidth for very large context windows. Google also highlights software efforts such as open-sourced TorchTPU and claims state-of-the-art price-performance on its InferenceX and AgentX benchmarks.",
-            "why_it_matters": "For developers, the practical relevance is capacity for long-context and multi-agent workloads: when an agent must reason over a large codebase or long documents—effectively a large retrieved context—memory bandwidth becomes the bottleneck, which is the problem 8i Max targets. The analogy: it's like widening both the desk and the shelf so the librarian can spread out all candidate passages at once instead of fetching them in batches. The confidential-computing angle matters if you're building RAG over sensitive corporate documents where data must stay encrypted even during inference.",
-            "takeaway": "All performance and benchmark figures are Google's own claims, and availability, pricing, and real-world price-performance for your specific workload need verification. Before trying these, inspect the actual Cloud documentation for regional availability and quotas, and run your own retrieval-heavy workload against the published numbers rather than relying on vendor benchmarks.",
-            "source_ids": [
-              "news-e9950a58c892"
-            ]
-          }
-        ],
-        "exercise": "For two minutes, pick one news item and open the primary source. Identify one claim that is a vendor-reported benchmark number and one that is a design description. Note what you'd need to verify the benchmark claim independently (workload definition, baseline, hardware configuration).",
-        "question": "Why should you treat the Pokémon and CL-Bench results in Anthropic's post as observations rather than proof that memory \"dreaming\" will improve your agent?",
-        "answer": "They are the publisher's own evaluations on its own models, with task setups and baselines described only in the post itself; results on different tasks, models, and workloads may not transfer, so you should inspect the methodology and test the pattern on your own system."
-      },
-      "usage": {
-        "prompt_tokens": 5904,
-        "completion_tokens": 2091,
-        "total_tokens": 7995,
-        "prompt_tokens_details": {
-          "cached_tokens": 0
-        },
-        "completion_tokens_details": {
-          "accepted_prediction_tokens": null,
-          "reasoning_tokens": 19,
-          "rejected_prediction_tokens": null
-        }
-      },
-      "sources": [
-        {
-          "id": "paper-2005.11401",
-          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
-          "url": "https://arxiv.org/abs/2005.11401",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "paper-2002.08909",
-          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
-          "url": "https://arxiv.org/abs/2002.08909",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "news-f0247d2be6d2",
-          "title": "The components of agent memory",
-          "url": "https://www.anthropic.com/research/components-of-agent-memory",
-          "publisher": "www.anthropic.com",
-          "published_at": "2026-11-06T00:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "discussion_points": 189,
-          "discovery_channel": "Hacker News link to primary source",
-          "topic": "RAG"
-        },
-        {
-          "id": "news-e9950a58c892",
-          "title": "Our newest TPUs: 8tx and 8i Max, built for the agentic era",
-          "url": "https://blog.google/innovation-and-ai/infrastructure-and-cloud/global-network/tpu-8i-max-and-8tx/",
-          "publisher": "blog.google",
-          "published_at": "2026-11-09T00:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "discussion_points": 28,
-          "discovery_channel": "Hacker News link to primary source",
-          "topic": "Other"
-        }
-      ],
-      "id": "b8524f2c91ad113e"
-    },
-    {
-      "date": "2026-11-14",
-      "timezone": "America/New_York",
-      "created_at": "2026-11-14T17:10:48.919881+00:00",
-      "topic": "RAG",
-      "language": "te",
-      "concept": "Comparing retrieved passages",
-      "news_window": "recent",
-      "source_warnings": [],
-      "router_engine": "TF-IDF + logistic regression",
-      "schema_version": 1,
-      "task": "daily_pills",
-      "status": "draft",
-      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
-      "generation_method": "fireworks",
-      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
-      "knowledge": {
-        "title": "విడుదలైన passages ని పోల్చడం: RAG లో సమాచార ఎంపిక",
-        "summary": "RAG systems లో retriever ఒక్క passage మాత్రమే ఇవ్వదు — అనేక passages ని అందిస్తుంది. వాటిని ఎలా పోల్చి, ఏది నమ్మదగినదో ఎంచుకోవడం ఒక ముఖ్యమైన డెవలపర్ నైపుణ్యం. ఈ lesson లో ఒక ఊహాజనిత కథ ద్వారా ఈ భావనను నేర్చుకుంటాం.",
-        "story": "ఊహించండి: మీరు ఒక పట్టణంలో కొత్త ఇల్లు కోసం వెతుకుతున్నారు. మీరు ఒక రియల్ ఎస్టేట్ ఏజెంట్ (retriever) ని సంప్రదించారు. ఆయన మీకు మూడు ఇళ్ల వివరాలు ఇస్తాడు. మొదటి ఇల్లు చాలా అందంగా ఉంది, కానీ వివరాలు పాతవి — ధర రెండేళ్ల క్రితంది. రెండో ఇల్లు సరిగ్గా మీ అవసరాలకు సరిపోతుంది: మీరు అడిగిన ప్రతి విషయం — పాఠశాల దగ్గరగా ఉండటం, బడ్జెట్ లోపలి ధర — అన్నీ సమాధానం చేస్తుంది. మూడో ఇల్లు చాలా ప్రసిద్ధమైన ప్రకటనలో ఉంది, చాలా మంది చూశారు, కానీ మీ ప్రశ్నలకు సంబంధం తక్కువ. మీరు ఏమి చేస్తారు? మీరు మూడింటినీ పక్కపక్కన పెట్టి పోల్చుతారు: ఏ ఇల్లు మీ ప్రశ్నకు దగ్గరగా ఉంది? ఏ సమాచారం తాజాది? ఏది ఇతర వనరులతో ఒప్పుకుంటుంది? మీరు ఒక్క ఇల్లు మాత్రమే చూసి నిర్ణయం తీసుకుంటే, తప్పుడు ఎంపిక చేసే ప్రమాదం ఎక్కువ. మూడింటినీ పోల్చడం వల్ల మీకు సరైన ఎంపిక మాత్రమే కాకుండా, ఎందుకు ఎంచుకున్నారో అనే కారణం కూడా వస్తుంది.",
-        "connection": "ఈ కథలోని భాగాలు RAG లో ఇలా అమరుతాయి. మీ ప్రశ్న (ఇల్లు కావాలి అనే అవసరం) = user query. రియల్ ఎస్టేట్ ఏజెంట్ = retriever, ఇల్లు వివరాలు = retrieved passages. ఇళ్లను పోల్చడం = passage comparison. మొదటి ఇల్లు పాత సమాచారం = stale document. రెండో ఇల్లు = query కి ఎక్కువ relevance ఉన్న passage. మూడో ఇల్లు = ప్రసిద్ధం కానీ తక్కువ relevant అయిన passage — ఇది popularity లేదా surface-level similarity వల్ల వచ్చే భ్రమ. చివరి నిర్ణయం = generator model ఏ passage ఆధారంగా answer ఇస్తుందో అనేది.",
-        "explanation": "RAG (Retrieval-Augmented Generation) models లో, ఒక pre-trained seq2seq model (parametric memory) తో పాటు, ఒక dense vector index (non-parametric memory) ని pre-trained neural retriever తో access చేస్తారు. Lewis et al. యొక్క RAG paper ప్రకారం, రెండు formulations ఉన్నాయి: ఒకటి మొత్తం generated sequence అంతటా ఒకే set of retrieved passages పై ఆధారపడుతుంది (RAG-Sequence), రెండో ప్రతి token కి వేరు వేరు passages ని ఉపయోగించగలదు (RAG-Token). అంటే model ఒక్క passage పై ఆధారపడకుండా, అనేక passages మధ్య ఎలాంటి సమాచారం ఉందో పోల్చే అవకాశం కలిగి ఉంటుంది. REALM paper లో కూడా, model ఒక latent knowledge retriever తో Wikipedia లోని documents ని retrieve చేసి, వాటిపై attend చేస్తుంది. ఇది interpretability మరియు modularity అనే ప్రయోజనాలను అందిస్తుంది — అంటే model ఏ documents పై ఆధారపడిందో చూడవచ్చు. డెవలపర్ దృష్టిలో, ఇది ముఖ్యం: retriever ఇచ్చే top-k passages అన్నీ సమానంగా ఉపయోగకరం కావు. ఒక passage query కి సరిగ్గా సంబంధం ఉండవచ్చు, మరొకటి పాత సమాచారం కలిగి ఉండవచ్చు, మరొకటి పూర్తిగా వేరు విషయం గురించి ఉండవచ్చు. వీటిని పోల్చడం అంటే — relevance, freshness, consistency, coverage అనే కోణాల్లో చూడటం. ఒకే passage పై ఆధారపడితే hallucination లేదా పక్షపాతం వచ్చే అవకాశం పెరుగుతుంది; అనేక passages ని పోల్చితే, వాటి మధ్య విభేదాలు కనిపించి, ఎక్కువ నమ్మదగిన answer వస్తుంది.",
-        "application": "ప్రాయోగికంగా: మీరు ఒక RAG-based support chatbot ని నిర్మిస్తున్నారనుకోండి. Retriever top-5 passages ఇస్తుంది. మీరు చేయగలిగేవి: (1) ప్రతి passage కి relevance score ని లాగ్ చేసి, తక్కువ score passages ని filter చేయడం; (2) passages మధ్య విరుద్ధమైన సమాచారం ఉందో తనిఖీ చేయడం — ఉదాహరణకు రెండు passages వేరువేరు refund policies చెప్తే, model కి ఆ విభేదాన్ని గుర్తించమని prompt చేయడం; (3) ఏ passage ఆధారంగా answer వచ్చిందో user కి citations గా చూపడం — ఇది provenance అంటారు, RAG paper దీన్ని ఒక open research problem గా పేర్కొంది. ఇలా చేయడం వల్ల మీ chatbot ఒకే తప్పుడు document పై ఆధారపడకుండా, అనేక వనరులను సమతౌల్యంగా ఉపయోగిస్తుంది.",
-        "exercise": "రెండు నిమిషాల వ్యాయామం: మీరు రోజూ వాడే ఏదైనా search engine లో ఒక సాంకేతిక ప్రశ్న వెతకండి. మొదటి మూడు results తీసుకోండి. ఒక్కోదానికి ఈ మూడు ప్రశ్నలు అడగండి: (1) ఇది నా ప్రశ్నకు నేరుగా సమాధానమిస్తుందా? (2) ఇది ఎప్పుడు రాయబడింది — తాజాదా? (3) మిగతా రెండింటితో ఇది ఒప్పుకుంటుందా? మీ నిర్ణయాన్ని ఒక వాక్యంలో రాయండి. ఇదే ప్రక్రియనే RAG system లో passages పై చేస్తారు.",
-        "question": "RAG-Token formulation RAG-Sequence తో పోలిస్తే passages ని ఎలా ఉపయోగిస్తుంది?",
-        "answer": "RAG-Sequence మొత్తం generated sequence అంతటా ఒకే set of retrieved passages పై ఆధారపడుతుంది, కానీ RAG-Token ప్రతి token కి వేరు వేరు passages ని ఉపయోగించగలదు. అంటే generation లో భాగాన్ని బట్టి వివిధ passages మధ్య మారవచ్చు.",
-        "limits": "ఈ analogy కి పరిమితులు: ఇళ్లను పోల్చడం మానవుడు చేసే స్పష్టమైన, నెమ్మదైన ప్రక్రియ. కానీ RAG model లో ఈ పోలిక అంత స్పష్టంగా జరగదు — model లోపల attention mechanisms ద్వారా ఇది implicit గా జరుగుతుంది, మనం దాన్ని నేరుగా చూడలేం. రెండో పరిమితి: ఇల్లు ఎంపికలో ఒక్కటే ఎంచుకుంటారు, కానీ RAG లో అనేక passages ని కలిపి ఉపయోగించవచ్చు. మూడోది: relevance score ఎక్కువగా ఉండటం అంటే సమాచారం ఖచ్చితంగా ఉందని కాదు — retriever కేవలం similarity పై ఆధారపడుతుంది, truth పై కాదు.",
-        "source_ids": [
-          "paper-2005.11401",
-          "paper-2002.08909"
-        ]
-      },
-      "news": {
-        "title": "ఈ వారం AI వార్తలు: agent memory మరియు కొత్త TPU systems",
-        "overview": "ఈ రోజు ప్రచురించబడిన కొత్త వార్తలు లేవు, కానీ గత రెండు వారాల్లో రెండు ముఖ్యమైన అభివృద్ధులు నమోదయ్యాయి: Anthropic agent memory పై పరిశోధన, మరియు Google యొక్క కొత్త TPU systems. రెండు సందర్భాల్లోనూ publisher చేసిన claims ని, మన interpretation ని విడివిడిగా చూద్దాం.",
-        "items": [
-          {
-            "headline": "Anthropic: AI agents కోసం memory components పై పరిశోధన",
-            "what_happened": "Anthropic 2026 నవంబర్ 6న ఒక research post ప్రచురించింది. దీని ప్రకారం, AI agents తమ sessions మధ్య ఉంచే memory ని ఎలా నిర్వహించాలో వివరించారు. మానవ మెదడులో నిద్రలో జ్ఞాపకాలు consolidate అయ్యే విధానాన్ని పోల్చి, agents idle సమయంలో తమ logs ని పునఃపరిశీలించి 'dreaming' ద్వారా memory notes ని సరిచేయవచ్చని పేర్కొన్నారు. వారి evaluations లో — CL-Bench 1.0 database task మరియు Pokémon Red game — ఎక్కువ సామర్థ్యం ఉన్న models తక్కువ, ఎంపిక చేసిన memory files తో మెరుగైన ఫలితాలు సాధించాయి. ఉదాహరణకు, ఒక model 413 files రాసి ఒక badge సాధించగా, మరొక model 9 files తో నాలుగు badges సాధించింది. అలాగే, models కి 'ఏమి రాయాలో' ఖరారైన నియమాలు విధించడం కంటే, salience ని నిర్ణయించే స్వేచ్ఛ ఇవ్వడం మెరుగైన ఫలితాలను చూపింది.",
-            "why_it_matters": "డెవలపర్లకు ఇది ఒక స్పష్టమైన పాఠం: agent కి memory ఇచ్చేటప్పుడు, ఏది రాయాలో అనే నిర్ణయం ముఖ్యం — అన్నీ రాయడం వల్ల memory పాతదై, దాన్ని వెతకడానికే ఎక్కువ సమయం వెచ్చించే ప్రమాదం ఉంది. ఇది RAG తో సంబంధం కలిగి ఉంది: మీ knowledge base లో ఏ సమాచారం ఉంచాలో, ఎప్పుడు update చేయాలో ఆలోచించడం — ఇది మానవ జ్ఞాపకాలను పోల్చడం ద్వారా అర్థం చేసుకోవచ్చు. ఒక analogy: మీ డెస్క్ పై అన్ని పత్రాలను పేరుకుపేర్చడం కంటే, ముఖ్యమైన నియమాలను మాత్రమే ఒక నోట్ పై రాయడం మెరుగు. గమనిక: ఇది Anthropic చేసిన పరిశోధనపై వారి స్వంత నివేదిక; ఇది peer-reviewed కాదు, మరియు ఫలితాలు వారి ప్రత్యేక benchmarks పై ఆధారపడి ఉన్నాయి.",
-            "takeaway": "పరిమితి: ఈ ఫలితాలు Anthropic యొక్క స్వంత evaluations (CL-Bench, Pokémon) పై ఆధారపడినవి; ఇతర tasks లో అవి అలాగే పనిచేస్తాయని హామీ లేదు. దీన్ని ప్రయత్నించే ముందు: మీ agent యొక్క memory files ఎంత త్వరగా పాతదవుతున్నాయో, మరియు memory ని చదవడానికి వెచ్చించే సమయం vs పొందే లాభం ఏమిటో కొలవండి. పూర్తి post లో evaluations methodology ని చదవడం మంచిది — మేము excerpt మాత్రమే చూశాము.",
-            "source_ids": [
-              "news-f0247d2be6d2"
-            ]
-          },
-          {
-            "headline": "Google: కొత్త TPU 8tx మరియు TPU 8i Max systems",
-            "what_happened": "Google 2026 నవంబర్ 9న తన eighth-generation TPU portfolio లో రెండు కొత్త systems ని ప్రకటించింది. TPU 8tx — secure, confidential inference కోసం: data మరియు model weights processing సమయంలో కూడా hardware స్థాయిలో protected గా ఉండేలా రూపొందించారు. TPU 8i Max — massive context windows కోసం: రెండు TPU 8i chips ని ఒక package లో కలిపి, TPU 8i తో పోలిస్తే రెండు రెట్లు compute, SRAM మరియు HBM bandwidth అందిస్తుంది. Google ప్రకారం ఇది ఒక సంవత్సరంలో నాలుగు TPU systems ప్రకటించిన మొదటిసారి. వారు TorchTPU open-sourcing, vLLM మరియు SGLang కి backends, మరియు InferenceX/AgentX benchmarks పై price-performance claims కూడా చేశారు.",
-            "why_it_matters": "డెవలపర్ కోణంలో: పెద్ద context windows అంటే ఒక RAG system లో ఎక్కువ retrieved passages ని ఒకేసారి model కి ఇవ్వగలరు — అయితే అది memory bandwidth పై ఒత్తిడి తెస్తుంది, దీనికే Google 'memory wall' అని పేరు పెట్టింది. TPU 8i Max ఆ సమస్యను పరిష్కరించడానికి ప్రయత్నిస్తుంది. Confidential inference (8tx) అంటే — ఒక analogy తో చెప్పాలంటే — మీ ఇంటి తాళం చాలా బలంగా ఉండటం కానీ, లోపల ఉన్నప్పుడు కూడా వస్తువులు కప్పబడి ఉండటం: data సాధారణంగా storage/network లో encrypted ఉంటుంది కానీ processing సమయంలో unlock అవుతుంది; 8tx ఆ సమయంలో కూడా protection ఇవ్వడానికి ప్రయత్నిస్తుంది. గమనిక: performance claims (2x latency, 80% price-performance వంటివి) Google చేసిన vendor claims; వీటిని స్వతంత్రంగా ధృవీకరించలేదు.",
-            "takeaway": "పరిమితి: ఇవి Google యొక్క స్వంత benchmarks మరియు వారి స్వంత నిర్వచనాలపై ఆధారపడిన claims; ఇది ఒక product announcement, స్వతంత్ర మూల్యాంకనం కాదు. దీన్ని పరిగణించే ముందు: మీ workload కి నిజంగా confidential compute లేదా million-token context అవసరమా అని, మరియు మీ ప్రస్తుత infrastructure పై actual cost/latency ని benchmark చేసి, తర్వాతే నిర్ణయం తీసుకోండి. InferenceX/AgentX benchmark definitions ని కూడా చూడండి — 'industry-standard' అని చెప్పడం వేరు, వాటి methodology అర్థం చేసుకోవడం వేరు.",
-            "source_ids": [
-              "news-e9950a58c892"
-            ]
-          }
-        ],
-        "exercise": "రెండు నిమిషాల source-check వ్యాయామం: రెండు వార్తా items లోనూ, publisher చేసిన claim ఒకటి మరియు అది ఏ పరిమితిపై ఆధారపడిందో ఒకటి గుర్తించండి. ఉదాహరణకు: Anthropic యొక్క 'dreaming' claim — అది వారి స్వంత benchmarks పై ఆధారపడింది; Google యొక్క performance claims — అవి vendor benchmarks పై ఆధారపడింది. ఒక్కో item కి 'ఇది ఎవరు కొలిచారు?' అనే ప్రశ్న అడగండి. సమాధానం ఎక్కువగా 'publisher స్వయంగా' అయితే, ఆ claim ని జాగ్రత్తగా చదవాలి.",
-        "question": "Anthropic యొక్క agent memory పరిశోధనలో, models కి ఖరారైన నియమాలు విధించడం బదులు ఏమి చేయడం మెరుగైన ఫలితాలు చూపింది?",
-        "answer": "Stronger models కి memory లో ఏది ముఖ్యమో (salience) నిర్ణయించే స్వేచ్ఛ ఇవ్వడం మెరుగైన ఫలితాలు చూపింది. ఉదాహరణకు 'record only failures' అనే నియమం విధించినప్పుడు, Opus 5 మరియు Opus 4.7 models memory నుంచి పొందే ప్రయోజనాన్ని ఎక్కువగా కోల్పోయాయి. అయితే ఇది Anthropic యొక్క స్వంత evaluations లో గమనించిన ఫలితం — స్వతంత్ర ధృవీకరణ లేదు."
-      },
-      "usage": {
-        "prompt_tokens": 5904,
-        "completion_tokens": 11002,
-        "total_tokens": 16906,
-        "prompt_tokens_details": {
-          "cached_tokens": 0
-        },
-        "completion_tokens_details": {
-          "accepted_prediction_tokens": null,
-          "reasoning_tokens": 31,
-          "rejected_prediction_tokens": null
-        }
-      },
-      "sources": [
-        {
-          "id": "paper-2005.11401",
-          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
-          "url": "https://arxiv.org/abs/2005.11401",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "paper-2002.08909",
-          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
-          "url": "https://arxiv.org/abs/2002.08909",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "news-f0247d2be6d2",
-          "title": "The components of agent memory",
-          "url": "https://www.anthropic.com/research/components-of-agent-memory",
-          "publisher": "www.anthropic.com",
-          "published_at": "2026-11-06T00:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "discussion_points": 189,
-          "discovery_channel": "Hacker News link to primary source",
-          "topic": "RAG"
-        },
-        {
-          "id": "news-e9950a58c892",
-          "title": "Our newest TPUs: 8tx and 8i Max, built for the agentic era",
-          "url": "https://blog.google/innovation-and-ai/infrastructure-and-cloud/global-network/tpu-8i-max-and-8tx/",
-          "publisher": "blog.google",
-          "published_at": "2026-11-09T00:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "discussion_points": 28,
-          "discovery_channel": "Hacker News link to primary source",
-          "topic": "Other"
-        }
-      ],
-      "id": "dc87e08bdecf23f1"
-    },
     {
       "date": "2026-11-15",
       "timezone": "America/New_York",
@@ -3655,6 +3427,236 @@
         }
       ],
       "id": "2a94baf996725b9d"
+    },
+    {
+      "date": "2026-11-30",
+      "timezone": "America/New_York",
+      "created_at": "2026-12-01T00:07:20.588404+00:00",
+      "topic": "RAG",
+      "language": "en",
+      "concept": "Comparing retrieved passages",
+      "news_window": "recent",
+      "source_warnings": [
+        {
+          "publisher": "Google DeepMind",
+          "reason": "ParseError"
+        }
+      ],
+      "router_engine": "TF-IDF + logistic regression",
+      "schema_version": 1,
+      "task": "daily_pills",
+      "status": "draft",
+      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
+      "generation_method": "fireworks",
+      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
+      "knowledge": {
+        "title": "Comparing Retrieved Passages: Why RAG Models Weigh Evidence Instead of Trusting It",
+        "summary": "Retrieval-augmented generation (RAG) systems fetch multiple passages from an external index and a generator decides how to use them. A key skill for developers is comparing retrieved passages: judging which ones agree, which conflict, and which actually answer the question. Both RAG (Lewis et al.) and REALM (Guu et al.) show that models with a retriever over an explicit document index can outperform purely parametric models on knowledge-intensive tasks, and that retrieved documents give interpretability benefits — but only if the system handles disagreement among passages well.",
+        "story": "Imagine you are planning a weekend hike and ask three friends for advice. Friend A says the trail is open year-round. Friend B hiked it last month and says a bridge is out. Friend C read a blog from 2019 saying it is easy. All three are sincere, but the evidence is not equal: B has fresh first-hand experience, A may be repeating an official page, and C is citing stale information. A good decision requires you to notice the conflict, weigh recency and source reliability, and perhaps check the official trail website yourself. If you instead just obeyed whichever friend answered first, or blended all three claims into a mushy average, you might end up at a broken bridge. Comparing sources — not just collecting them — is what turns research into a correct answer.",
+        "connection": "This is exactly the situation of a RAG system. The retriever is like the friends: it returns several passages from a dense vector index (in the original RAG paper, a Wikipedia index accessed with a pre-trained neural retriever). The generator is like you at the kitchen table: it must read the passages, notice that one says the feature shipped in 2023 while another says 2024, decide which is more trustworthy, and produce an answer. The original RAG paper describes two formulations worth knowing: one conditions on the same retrieved passages for the whole generated sequence, while the other can attend to different passages per token — meaning the model effectively compares and switches between evidence as it writes. REALM goes further by training the retriever itself end-to-end, backpropagating through the retrieval step so the model learns which documents are actually useful, and reports both accuracy gains and qualitative benefits like interpretability and modularity.",
+        "explanation": "Comparing passages matters for three practical reasons. First, retrieval is imperfect: a dense retriever optimizes similarity, not truth, so top results can be outdated, off-topic, or mutually contradictory. Second, provenance: both papers motivate retrieval partly because parametric models cannot easily show where an answer came from; if your system cites passages, users can audit whether the cited passage really supports the claim. Third, knowledge updates: REALM emphasizes modularity — you can refresh the index without retraining the model, but then old and new documents coexist, and the system must prefer the current one. In practice, comparison happens at multiple levels: score-based (rerankers reorder candidates), content-based (does the passage entail the answer?), and generation-time (the decoder attends more strongly to supporting passages).",
+        "application": "In a production RAG pipeline, add an explicit comparison stage: retrieve top-k passages, then before generation, check for agreement. If passages conflict on a fact, either prefer the more authoritative or more recent source, or have the model state the uncertainty and cite both. Log which passage each generated claim was grounded in, so you can debug hallucinations by inspecting the evidence rather than guessing. When evaluating, test with queries where the corpus contains both old and new versions of a document — a common real-world failure mode.",
+        "exercise": "Set a two-minute timer. Take any question you might ask a RAG system (for example, about a library's current API). Write down three plausible sources: official docs, a blog post, and a Stack Overflow answer. For each, note one reason to trust it more and one reason to trust it less. This is the comparison your retrieval pipeline must automate.",
+        "question": "In the original RAG paper, what is the difference between the two RAG formulations described?",
+        "answer": "One formulation conditions on the same set of retrieved passages across the entire generated sequence, while the other can use different passages per token, allowing the generator to draw on different evidence at different points in the output.",
+        "limits": "The friends analogy understates the difficulty: humans weigh source credibility using background knowledge, while a generator only sees passage text and learned priors, so it can confidently prefer a plausible but wrong passage. The analogy also hides that retrieval scores are not credibility scores — a high similarity score says nothing about factual accuracy. Finally, both papers report results on research benchmarks; their interpretability benefits in production depend heavily on how citations and logging are actually implemented.",
+        "source_ids": [
+          "paper-2005.11401",
+          "paper-2002.08909"
+        ]
+      },
+      "news": {
+        "title": "Recent Developments: Agentic Web Experiences and Regional Climate Downscaling",
+        "overview": "Two recent items from vendor-published sources: an OpenAI customer story about Netomi's adaptive digital experience platform, and a Google Research blog about GenFocal, a probabilistic ML framework for downscaling climate projections. Both are publisher narratives, so treat performance and vision claims as claims, not independent findings.",
+        "items": [
+          {
+            "headline": "Netomi's ADX Studio uses OpenAI models to adapt enterprise websites in real time",
+            "what_happened": "OpenAI published a customer story (November 30, 2026) describing Netomi's Agentic Digital Experience (ADX) Studio, a platform that adapts a brand's website or app per visitor. It ingests signals such as purchase history, dwell time, and product availability, then adjusts content, offers, and layout using OpenAI models. Netomi describes three technical components: a stream-based architecture responding to continuous interaction events rather than discrete chat turns, a graph-structured 'digital world model' representing products, content, policies, and actions as nodes, and 'primed reasoning' that pre-computes how brand elements fit together before a visit so live reasoning focuses on what changed. It also uses GPT-Live for in-page voice interaction and includes an Experience Simulator for testing changes against synthetic audiences before deployment.",
+            "why_it_matters": "For developers building customer-facing digital products, this illustrates a shift from pre-designed journeys to runtime-adapted experiences. A concrete use case from the story: a shopper with a saved matte-finish preference viewing red lipsticks near a holiday could see a holiday look featuring matte shades available for pickup in time. The graph-structured world model is a useful analogy for knowledge organization — like a RAG index, it pre-structures context so live reasoning stays cheap — but here the 'retrieval' is over brand assets and policies rather than documents.",
+            "takeaway": "This is a vendor story: the 'three breakthroughs' framing and quotes are publisher claims, not independently verified results. Before trying anything similar, inspect what latency and cost figures are actually disclosed (the story asserts web constraints are met but gives no numbers), how brand governance and review of AI-rendered experiences work, and whether the observability and simulator tooling is available to you or only described. Note also that real-time personalization raises privacy and testing questions the story does not address.",
+            "source_ids": [
+              "news-c342853d324f"
+            ]
+          },
+          {
+            "headline": "Google Research open-sources GenFocal for fine-scale climate risk assessment",
+            "what_happened": "A Google Research blog (November 30, 2026) describes GenFocal, a probabilistic ML framework published in Nature Machine Intelligence that downscales coarse global climate simulations (~150 km grids) into 2-hourly regional weather on roughly 25-kilometer grids. It uses two stages: a rectified flow model that aligns the statistical distribution of climate-model output with historical ERA5 weather data without requiring matching calendar dates (necessary because chaotic climate simulations have their own internal weather timelines), and a conditional diffusion model that adds fine-scale spatial and temporal detail with sampled uncertainty. The blog reports that GenFocal reconstructs realistic tropical cyclone lifecycles from coarse inputs, reduces extreme heat-index bias by over 35% versus statistical baselines on US summer data, and is open-sourced on GitHub.",
+            "why_it_matters": "The unpaired-distribution problem is a broadly useful lesson: when your training data has no one-to-one correspondence (like climate simulations and observed weather), you cannot train a simple paired mapper, and statistical shortcuts can break physical relationships between variables like temperature, humidity, and wind. For developers, the analogy is aligning two datasets that describe the same underlying reality on different timelines — a common data-engineering problem. Infrastructure planners are the concrete beneficiaries: probabilities of hurricane-force winds or multi-day humid heatwaves at local scale.",
+            "takeaway": "The benchmarks and projections are the publisher's own evaluations; the blog notes comparisons against BCSD and STAR-ESDM, but independent replication matters, and the code being open-source makes that checkable. Before using it, inspect the GitHub repository for training data coverage, the regions and hazard types actually validated, and whether future-projection fidelity (the 2050s hurricane results) carries stated uncertainties. Also note the source warning flag on this pack: one related feed failed to parse, so verify details against the paper and repo directly.",
+            "source_ids": [
+              "news-1d9c27bcf31d"
+            ]
+          }
+        ],
+        "exercise": "Set a two-minute timer. For each item, list one claim that is a measured result and one that is a forward-looking vision statement. For GenFocal, check whether the GitHub repo is actually reachable and what the license is. This habit separates evidence from marketing in vendor-published sources.",
+        "question": "Why can't GenFocal be trained like an image-sharpening model on matched pairs of coarse and fine data?",
+        "answer": "Because free-running climate simulations have no day-by-day correspondence with historical weather — the chaotic butterfly effect means simulated storms fall on different calendar dates than observed ones — so GenFocal instead aligns statistical distributions using a rectified flow model before a diffusion model adds fine detail."
+      },
+      "usage": {
+        "prompt_tokens": 5334,
+        "completion_tokens": 2190,
+        "total_tokens": 7524,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "reasoning_tokens": 36,
+          "rejected_prediction_tokens": null
+        }
+      },
+      "sources": [
+        {
+          "id": "paper-2005.11401",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "url": "https://arxiv.org/abs/2005.11401",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "paper-2002.08909",
+          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+          "url": "https://arxiv.org/abs/2002.08909",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "news-c342853d324f",
+          "title": "Netomi unlocks the agentic web for the enterprise",
+          "url": "https://openai.com/business/customer-stories/netomi-2026",
+          "publisher": "OpenAI",
+          "published_at": "2026-11-30T08:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "topic": "RAG"
+        },
+        {
+          "id": "news-1d9c27bcf31d",
+          "title": "Bringing climate risk into focus with GenFocal",
+          "url": "https://research.google/blog/bringing-climate-risk-into-focus-with-genfocal/",
+          "publisher": "Google Research",
+          "published_at": "2026-11-30T19:25:53+00:00",
+          "evidence_type": "article_excerpt",
+          "topic": "Other"
+        }
+      ],
+      "id": "c0582f240747ccc8"
+    },
+    {
+      "date": "2026-11-30",
+      "timezone": "America/New_York",
+      "created_at": "2026-12-01T00:07:20.588404+00:00",
+      "topic": "RAG",
+      "language": "te",
+      "concept": "Comparing retrieved passages",
+      "news_window": "recent",
+      "source_warnings": [
+        {
+          "publisher": "Google DeepMind",
+          "reason": "ParseError"
+        }
+      ],
+      "router_engine": "TF-IDF + logistic regression",
+      "schema_version": 1,
+      "task": "daily_pills",
+      "status": "draft",
+      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
+      "generation_method": "fireworks",
+      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
+      "knowledge": {
+        "title": "రిట్రీవ్ చేసిన passages ని పోల్చడం: RAG లో ఎంపిక ఎలా జరుగుతుంది",
+        "summary": "RAG (Retrieval-Augmented Generation) systems లో model ఒక్క passage మాత్రమే చూడదు — retriever చాలా candidate passages ని తెస్తుంది, వాటిని పోల్చి ఏవి ఉపయోగించాలో నిర్ణయిస్తుంది. ఈ పోలికే సమాధానం యొక్క నాణ్యతను నిర్ణయిస్తుంది.",
+        "story": "ఊహించండి, మీరు ఒక లైబ్రరీ అసిస్టెంట్. ఒక పాఠకుడు వచ్చి 'భారతదేశంలో monsoon ఎప్పుడు వస్తుంది?' అని అడిగారు. మీరు catalog లో వెతికి ఐదు పుస్తకాలు తీసుకువస్తారు: ఒకటి geography textbook, ఒకటి పాత newspaper clipping, ఒకటి travel blog, ఒకటి weather department report, ఇంకోటి పూర్తిగా వేరే topic గురించి. మీరు అన్నింటినీ పక్కపక్కన పెట్టి పోలుస్తారు — ఏ పుస్తకం ప్రశ్నకు నేరుగా సంబంధించింది, ఏది తాజాది, ఏది నమ్మదగినది. చివరికి weather report మరియు textbook ఎంచుకుని వాటి ఆధారంగా సమాధానం చెప్తారు. మీరు అన్ని పుస్తకాలు చదవలేదు, కానీ వాటిని పోల్చి ఉత్తమమైనవి ఎంచుకున్నారు.",
+        "connection": "ఈ కథలో మీరు చేసిన పని అంటే 'comparing retrieved passages'. Retriever (catalog search) అనేక documents ని తిరిగి ఇస్తుంది — కొన్ని highly relevant, కొన్ని partially relevant, కొన్ని irrelevant. Model లేదా ranking step ఆ passages ని ఒకదానితో ఒకటి పోల్చి relevance, freshness, coverage ప్రకారం వడపోతాయి.",
+        "explanation": "RAG పేపర్ (Lewis et al., 2020) లో ఇదే ఆలోచన కనిపిస్తుంది: model కి parametric memory (training లో నేర్చుకున్న జ్ఞానం) మరియు non-parametric memory (Wikipedia లాంటి corpus యొక్క dense vector index) రెండూ ఉంటాయి. Pre-trained neural retriever ఆ index నుంచి passages ని తెస్తుంది. ఆ పేపర్ రెండు formulations పోల్చింది — ఒకటి మొత్తం generated sequence అంతటా ఒకే retrieved passages ని ఉపయోగిస్తుంది, రెండో ప్రతి token కి వేరు వేరు passages ని ఎంచుకోగలదు. అంటే 'ఏ passage ఎప్పుడు ఉపయోగించాలి' అనే పోలిక మరియు ఎంపిక generation లో అంతర్భాగం. REALM పేపర్ (Guu et al., 2020) కూడా ఇదే సూత్రాన్ని చూపిస్తుంది: retriever అనేక documents ని తెచ్చి, model వాటిపై attend చేస్తుంది — దీని వల్ల knowledge మరింత modular గా, interpretable గా ఉంటుంది, ఎందుకంటే ఏ documents సమాధానానికి దోహదపడ్డాయో చూడవచ్చు.",
+        "application": "ప్రాక్టికల్ గా, మీ RAG pipeline లో top-k passages ని నేరుగా model కి పంపే బదులు, ఒక comparison/reranking step పెట్టవచ్చు: ప్రతి passage కి query తో relevance score ఇచ్చి, overlapping లేదా contradictory passages ని గుర్తించి, విభిన్న సమాచారం ఇచ్చే వాటికి ప్రాధాన్యం ఇవ్వండి. ఇలా చేయడం వల్ల context window వృథా తగ్గుతుంది, ఒకే సమాచారం పలుమార్లు రావడం తగ్గుతుంది, సమాధానంలో provenance (ఏ source నుంచి వచ్చింది) చూపడం సులభమవుతుంది.",
+        "exercise": "రెండు నిమిషాల వ్యాయామం: ఏదైనా ప్రశ్న తీసుకోండి (ఉదా: 'మా API లో rate limits ఎంత?'). దానికి సంబంధించి మూడు కల్పిత passages రాయండి — ఒకటి ఖచ్చితమైన సమాధానం, ఒకటి సగం సంబంధిత, ఒకటి పూర్తిగా వేరే topic. ఇప్పుడు ప్రతి దానికి 1-5 relevance score ఇచ్చి, ఏవి model కి పంపుతారో ఒక్క వాక్యంలో రాయండి. ఇదే పని reranker చేస్తుంది.",
+        "question": "RAG పేపర్ లో పోల్చిన రెండు RAG formulations ఏమిటి, అవి passage ఎంపికలో ఎలా భిన్నంగా ఉంటాయి?",
+        "answer": "ఒక formulation మొత్తం generated sequence అంతటా ఒకే set మరియు ఒకే retrieved passages ని ఉపయోగిస్తుంది; రెండో formulation ప్రతి token కి వేరు వేరు passages ని ఎంచుకోగలదు. అంటే మొదటిది ఒక్కసారి ఎంపిక చేస్తే, రెండోది generation ప్రతి అడుగులో తిరిగి పోల్చి ఎంచుకుంటుంది.",
+        "limits": "ఈ analogy కి పరిమితులున్నాయి: లైబ్రరీ అసిస్టెంట్ లాగా కాకుండా, neural retriever లో పోలిక explicit మానవ తీర్పు కాదు — ఇది vector similarity మరియు attention ద్వారా implicit గా జరుగుతుంది. అందుకే retriever తప్పు passages తెచ్చినప్పుడు model వాటిని గుర్తించి తోసిపుచ్చడం ఎప్పుడూ సాధ్యం కాకపోవచ్చు. అలాగే 'relevance' అనేది query కి మాత్రమే కాదు, downstream task కి కూడా ఆధారపడుతుంది — అది ఈ కథలో లేదు.",
+        "source_ids": [
+          "paper-2005.11401",
+          "paper-2002.08909"
+        ]
+      },
+      "news": {
+        "title": "ఈ వారం RAG & AI వార్తలు",
+        "overview": "ఇటీవలి రోజుల్లో రెండు ముఖ్యమైన developments: Netomi యొక్క agentic digital experience platform, మరియు Google Research యొక్క GenFocal climate downscaling framework. రెండూ పెద్ద స్కేల్ లో సమాచారాన్ని పోల్చి, నిర్ణయాలు తీసుకునే systems ని చూపుతున్నాయి.",
+        "items": [
+          {
+            "headline": "Netomi, OpenAI models తో enterprise డిజిటల experiences ని real-time లో adapt చేసే ADX Studio ప్రకటించింది",
+            "what_happened": "OpenAI customer story ప్రకారం, Netomi తన Agentic Digital Experience (ADX) Studio ని OpenAI models పై నిర్మించింది. ఇది websites/apps లో కంటెంట్, offers, layout ని ప్రతి visitor కి అనుగుణంగా real-time లో మార్చేందుకు మూడు భాగాలను వివరిస్తుంది: stream-based AI architecture (కంటిన్యూస్ interaction events కి స్పందించడం), graph-structured digital world model (products, content, policies, actions ని nodes గా రిప్రెజెంట్ చేయడం), మరియు primed reasoning (customer రాకముందే OpenAI models తో reasoning చేసి ఫలితాలను నిల్వ చేయడం). GPT-Live voice support మరియు Experience Simulator లాంటి testing tools కూడా పేర్కొనబడ్డాయి.",
+            "why_it_matters": "Developers కి ఇది ఒక కాంక్రీట్ pattern: భారీ graph ఆకారంలో నిల్వ చేసిన brand context ని ముందుగా 'prime' చేసి, live సమయంలో మారిన విషయాలపై మాత్రమే ఖరీదైన reasoning నడపడం — ఇది RAG లో ముందుగా index చేసి, query సమయంలో relevant passages మాత్రమే తీసుకోవడం లాంటిది. Analogy గా: ముందుగా నోట్స్ తయారు చేసుకుని, పరీక్షలో కొత్త ప్రశ్నలకు మాత్రమే ఆలోచించడం.",
+            "takeaway": "ఇది OpenAI ప్రచురించిన customer story — publisher యొక్క కథనం, స్వతంత్ర verification కాదు; 'technical breakthroughs' అనే పదాలు company claims. దీన్ని ప్రయత్నించే ముందు primed reasoning ఎలా అప్‌డేట్ అవుతుందో, graph model ఎంత తాజాగా ఉంటుందో, ఖరీదు/latency constraints ఎలా నిర్వహించబడతాయో అడగండి.",
+            "source_ids": [
+              "news-c342853d324f"
+            ]
+          },
+          {
+            "headline": "Google Research, స్థానిక climate risk assessment కోసం GenFocal ని open-source చేసింది",
+            "what_happened": "Google Research blog (Nature Machine Intelligence లో ప్రచురించిన పేపర్ ఆధారంగా) ప్రకారం, GenFocal అనేది probabilistic ML framework — సుమారు 150 km coarse climate simulation outputs ని 2-hourly, సుమారు 25 km స్థానిక weather sequences గా మారుస్తుంది (downscaling). ఇందులో రెండు stages ఉన్నాయి: unpaired climate statistics ని align చేసే generative rectified flow model, మరియు fine-scale details జోడించే conditional diffusion model. Blog ప్రకారం ఇది hurricanes మరియు multi-day humid heatwaves లాంటి hazards ని పట్టుకోగలదని, కొన్ని benchmarks లో statistical baselines (BCSD, STAR-ESDM) కంటే bias తగ్గించిందని చెబుతోంది. Code GitHub లో open-source చేయబడింది.",
+            "why_it_matters": "ఇది RAG కి నేరుగా సంబంధించినది కాకపోయినా, ఒక ఉపయోగకరమైన సూత్రాన్ని చూపుతుంది: పెద్ద, ఖరీదైన source data (climate simulations) ని చవకైన ML తో sharp, లోకల్ outputs గా మార్చడం — RAG లో భారీ corpus నుంచి అవసరమైన passages మాత్రమే తీసుకోవడం లాంటి efficiency pattern. Planners కి ఇది స్థానిక flood/heat risks గురించి probabilities ఇవ్వగలదు.",
+            "takeaway": "ఇవి Google Research యొక్క benchmark claims — మీ environment లో అవే ఫలితాలు వస్తాయని హామీ లేదు. GenFocal స్వతహాగా climate simulation కాదు; అది ఇచ్చిన coarse projections పై ఆధారపడుతుంది. ప్రయత్నించే ముందు GitHub repo లో training data, license, మరియు మీ region/data కి దీని applicability తనిఖీ చేయండి.",
+            "source_ids": [
+              "news-1d9c27bcf31d"
+            ]
+          }
+        ],
+        "exercise": "రెండు నిమిషాల source-check వ్యాయామం: రెండు కథనాల్లోనూ 'breakthrough' లేదా benchmark numbers కనిపిస్తాయి. ప్రతి దానికి మూడు ప్రశ్నలు అడగండి — (1) ఈ claim ఎవరు చేసారు: company/research lab ఆ, స్వతంత్ర party ఆ? (2) benchmark ఏ data పై నడిచింది? (3) code లేదా paper అందుబాటులో ఉందా? GenFocal కి GitHub repo ఉంది; Netomi కథనం publisher-published customer story అని గుర్తించండి.",
+        "question": "GenFocal యొక్క రెండు stages ఏమిటి, అవి coarse climate data ని ఎలా స్థానిక weather గా మారుస్తాయి?",
+        "answer": "మొదటి stage: generative rectified flow model coarse climate outputs యొక్క statistical distribution ని historical weather (ERA5) తో align చేస్తుంది — matching dates అవసరం లేకుండా model biases తొలగిస్తుంది. రెండో stage: conditional diffusion model paired historical data పై trained చేసి, local terrain/coastlines ఆకారంలో fine-scale details జోడించి 2-hourly, ~25 km weather maps ని generate చేస్తుంది, uncertainty quantify చేయడానికి బహుళ realizations ని sample చేస్తుంది."
+      },
+      "usage": {
+        "prompt_tokens": 5334,
+        "completion_tokens": 7476,
+        "total_tokens": 12810,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "reasoning_tokens": 28,
+          "rejected_prediction_tokens": null
+        }
+      },
+      "sources": [
+        {
+          "id": "paper-2005.11401",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "url": "https://arxiv.org/abs/2005.11401",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "paper-2002.08909",
+          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+          "url": "https://arxiv.org/abs/2002.08909",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "news-c342853d324f",
+          "title": "Netomi unlocks the agentic web for the enterprise",
+          "url": "https://openai.com/business/customer-stories/netomi-2026",
+          "publisher": "OpenAI",
+          "published_at": "2026-11-30T08:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "topic": "RAG"
+        },
+        {
+          "id": "news-1d9c27bcf31d",
+          "title": "Bringing climate risk into focus with GenFocal",
+          "url": "https://research.google/blog/bringing-climate-risk-into-focus-with-genfocal/",
+          "publisher": "Google Research",
+          "published_at": "2026-11-30T19:25:53+00:00",
+          "evidence_type": "article_excerpt",
+          "topic": "Other"
+        }
+      ],
+      "id": "1e7e313345976e62"
     }
   ]
 }
