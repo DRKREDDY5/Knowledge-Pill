@@ -1,8 +1,29 @@
 {
   "schema_version": 1,
   "task": "ai_headlines",
-  "checked_at": "2026-12-01T00:07:20.588404+00:00",
+  "checked_at": "2026-12-02T09:04:32.058423+00:00",
   "items": [
+    {
+      "id": "news-44bff40c9fe9",
+      "title": "CellGemma: Predicting cell responses to help accelerate cancer research",
+      "url": "https://deepmind.google/blog/cellgemma-predicting-cell-responses-to-help-accelerate-cancer-research/",
+      "publisher": "Google DeepMind",
+      "published_at": "2026-12-01T17:01:46+00:00"
+    },
+    {
+      "id": "news-8865f1872d6a",
+      "title": "Accurate scientific data curation and citation verification with Google Antigravity",
+      "url": "https://deepmind.google/blog/scientific-data-curation-citation-verification-with-google-antigravity/",
+      "publisher": "Google DeepMind",
+      "published_at": "2026-12-01T16:58:29+00:00"
+    },
+    {
+      "id": "news-0578a492dd71",
+      "title": "OpenAI and AWS expand partnership at re:Invent",
+      "url": "https://openai.com/index/openai-aws-reinvent-2026",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-01T16:30:00+00:00"
+    },
     {
       "id": "news-1d9c27bcf31d",
       "title": "Bringing climate risk into focus with GenFocal",
@@ -60,32 +81,11 @@
       "published_at": "2026-11-25T00:00:00+00:00"
     },
     {
-      "id": "news-ac2f786b30f6",
-      "title": "GPT-6 models demonstrate intrinsic protein-design capabilities",
-      "url": "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities",
-      "publisher": "OpenAI",
-      "published_at": "2026-11-24T13:00:00+00:00"
-    },
-    {
-      "id": "news-7758c04a6293",
-      "title": "Searching for distant planets with Astra",
-      "url": "https://openai.com/index/searching-for-distant-planets-with-astra",
-      "publisher": "OpenAI",
-      "published_at": "2026-11-24T11:00:00+00:00"
-    },
-    {
-      "id": "news-7e14b56be674",
-      "title": "How Intentful uses dots to make more time for growth",
-      "url": "https://openai.com/business/customer-stories/intentful-dots",
-      "publisher": "OpenAI",
-      "published_at": "2026-11-24T00:00:00+00:00"
-    },
-    {
-      "id": "news-a3c9028eefd6",
-      "title": "Clay helps sales teams win with Codex and ChatGPT",
-      "url": "https://openai.com/business/customer-stories/clay-plugins-openai",
-      "publisher": "OpenAI",
-      "published_at": "2026-11-24T00:00:00+00:00"
+      "id": "news-10ef75306f1d",
+      "title": "From spectrum to structure: Identifying molecules with Mass Spec Skills for Google Antigravity",
+      "url": "https://deepmind.google/blog/interpreting-mass-spectra-with-google-antigravity/",
+      "publisher": "Google DeepMind",
+      "published_at": "2026-11-24T13:07:53+00:00"
     }
   ]
 }
