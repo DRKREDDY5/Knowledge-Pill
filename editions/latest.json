@@ -1,272 +1,8 @@
 {
   "schema_version": 1,
   "task": "daily_pills_collection",
-  "updated_at": "2026-12-02T09:05:33.992884+00:00",
+  "updated_at": "2026-12-03T13:33:09.170754+00:00",
   "packets": [
-    {
-      "date": "2026-11-16",
-      "timezone": "America/New_York",
-      "created_at": "2026-11-16T21:04:09.005513+00:00",
-      "topic": "RAG",
-      "language": "en",
-      "concept": "Why retrieve before answering?",
-      "news_window": "recent",
-      "source_warnings": [],
-      "router_engine": "TF-IDF + logistic regression",
-      "schema_version": 1,
-      "task": "daily_pills",
-      "status": "draft",
-      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
-      "generation_method": "fireworks",
-      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
-      "knowledge": {
-        "title": "Why Retrieve Before Answering?",
-        "summary": "Large language models store facts implicitly in their parameters, which limits how precisely they can access knowledge, how easily that knowledge can be updated, and whether answers can be traced to sources. Retrieval-augmented generation (RAG) addresses this by pairing a pre-trained generator with an explicit, searchable index of documents, retrieving relevant passages before or during generation. Research on RAG and REALM shows this combination outperforms parametric-only models on knowledge-intensive tasks like open-domain question answering, while also producing more specific, factual, and interpretable outputs.",
-        "story": "Imagine a brilliant barista named Maya who has read thousands of books and can answer almost any question from memory. Customers love her speed. One day, a customer asks about the opening hours of a small library in a distant town. Maya confidently gives an answer, but she is wrong: her memory of that detail is fuzzy, blended from many sources, and she cannot say where she learned it. Worse, when the library changes its hours, Maya's memory does not update itself. Now imagine Maya gets a small upgrade: a card catalog connected to the town's live records. Before answering, she looks up the relevant card, reads it, and answers from what it says. Her answers improve, she can point to the card she used, and when the record changes, the next lookup reflects it. She still uses her general knowledge to phrase the answer well, but the facts come from the catalog, not from her recollection.",
-        "connection": "Maya's memory is the parametric knowledge of a pre-trained model: vast, fast, but implicit and hard to verify or update. The card catalog is the non-parametric memory: an explicit document index that can be searched at question time. The lookup step is retrieval, and reading the card before answering is conditioning generation on retrieved passages. When the library changes its hours, only the record needs updating, not Maya herself, which mirrors how RAG separates updatable knowledge from fixed model weights.",
-        "explanation": "The RAG paper (Lewis et al.) frames this as combining parametric memory (a pre-trained seq2seq model) with non-parametric memory (a dense vector index of Wikipedia accessed by a pre-trained neural retriever). It compares two formulations: one that retrieves the same passages once and conditions the whole generated sequence on them, and one that can consult different passages per token. On knowledge-intensive tasks, RAG models set state-of-the-art results on three open-domain QA benchmarks, beating both parametric-only seq2seq models and task-specific retrieve-and-extract architectures, and they generate more specific, diverse, and factual language. The REALM paper tackles the same problem from the pre-training side: it adds a latent knowledge retriever to language model pre-training, trained unsupervised via masked language modeling with backpropagation through the retrieval step over millions of documents. REALM outperformed prior methods on three Open-QA benchmarks by 4-16% absolute accuracy, with interpretability and modularity as qualitative benefits. Both papers share the core insight: knowledge stored only in network weights requires ever-larger models to cover more facts, while an explicit retriever makes knowledge modular, inspectable, and refreshable.",
-        "application": "In practice, RAG is the standard pattern for building assistants over private or fast-changing data: index your documentation, tickets, or codebase into a vector store, retrieve the most relevant chunks for each user query, and pass them into the model's context before it answers. This lets a chatbot answer questions about last week's policy changes without retraining, and lets you show users the source documents behind each answer, which matters for trust and debugging. The retrieval step also narrows what the model must 'know,' so a smaller generator can compete on knowledge-heavy tasks.",
-        "exercise": "Set a two-minute timer. Pick a question a teammate might ask your application (for example, 'What is our refund window?'). Write down: (1) where the authoritative answer lives today, (2) what would happen if the model answered from its weights alone, and (3) one document you would want retrieved into the context to make the answer correct and citable. If you cannot name the document, you have found your first indexing task.",
-        "question": "In RAG, what plays the role of 'parametric memory' and what plays the role of 'non-parametric memory', and why does the split help with updating knowledge?",
-        "answer": "Parametric memory is the pre-trained seq2seq model whose weights encode general language ability and some facts; non-parametric memory is the explicit document index (in the original work, a dense vector index of Wikipedia) searched by a neural retriever. The split helps because updating knowledge means editing or re-indexing documents rather than retraining the model, and retrieved passages also give provenance for answers.",
-        "limits": "The barista analogy understates the difficulty of retrieval. Maya knows exactly which card to pull; a dense retriever can fetch plausible-looking but wrong or stale passages, and a generator can still override them with parametric habits. The analogy also hides cost: every query pays for an index lookup and longer prompts, and the original papers' gains were measured on specific QA and generation benchmarks, not guaranteed for every task. Retrieval adds provenance, but a retrieved document is not automatically true, so evaluation of the full pipeline remains necessary.",
-        "source_ids": [
-          "paper-2005.11401",
-          "paper-2002.08909"
-        ]
-      },
-      "news": {
-        "title": "Recent developments touching retrieval, memory, and infrastructure",
-        "overview": "Three recent items relevant to RAG practitioners: Anthropic's research on agent memory organization, Google's new TPU systems for agentic workloads, and OpenAI's expansion of free frontier-model access for academic researchers.",
-        "items": [
-          {
-            "headline": "Anthropic describes how Claude agents organize their own memory",
-            "what_happened": "An Anthropic research post explains a framework for agent memory: knowledge Claude gains from experience and retains between sessions as readable context, distinct from weight changes, in-context learning, and compaction. It describes 'dreaming,' where the model uses idle time to reflect on session logs, fix mistakes, and write memory notes, echoing how the hippocampus replays experiences during sleep. Evaluations on a Continual Learning Bench database task and a Pokémon Red game test show models differing in memory discipline: one model wrote 413 files and earned one badge, while another wrote nine files plus a dashboard and earned four badges. The post also reports that for stronger models, letting them judge what is salient beat imposing fixed rules like 'record only failures,' and that prompting an older model to read its memory before answering nearly doubled its benchmark score.",
-            "why_it_matters": "If you build agents over a retrieval store, this is a design lesson about what belongs in that store. Memory that duplicates what can be read fresh each turn (like current game state) goes stale and clogs retrieval; memory that captures tested rules and plans exists only if written down. The analogy: a well-curated index beats a hoarded archive, the same principle as curating a RAG corpus rather than dumping everything in.",
-            "takeaway": "Publisher claims about model performance come from Anthropic's own evaluations and cannot be independently verified here. Before applying 'dreaming' or memory-note patterns, inspect the post's evaluation setups (CL-Bench task, Pokémon runs) and consider whether your workload rewards selective, rule-like notes or simple transcripts.",
-            "source_ids": [
-              "news-f0247d2be6d2"
-            ]
-          },
-          {
-            "headline": "Google adds TPU 8tx and 8i Max for confidential inference and large context windows",
-            "what_happened": "A Google Cloud blog post announces two additions to its eighth-generation TPU portfolio: TPU 8tx, which keeps data and model weights protected and isolated at the hardware level even during active processing (data is normally unlocked in memory while being computed on), and TPU 8i Max, which pairs two TPU 8i chips on one package to double compute, SRAM, and HBM bandwidth for memory-bandwidth-heavy workloads like massive context windows. Google frames these as serving agentic workloads and notes PyTorch support, open-source serving tooling, and claimed state-of-the-art price-performance on the InferenceX and AgentX benchmarks.",
-            "why_it_matters": "For RAG systems, long context and retrieval both stress memory bandwidth, which is the bottleneck 8i Max targets; confidential inference matters if you retrieve sensitive private documents into prompts and cannot let plaintext sit unencrypted in memory. The analogy: 8i Max widens the librarian's desk so more open books fit at once, while 8tx adds a locked reading room for confidential files.",
-            "takeaway": "These are vendor claims from a marketing post; benchmark names and performance figures are Google's own and the full methodology is not in the excerpt. Before trying them, inspect actual availability, pricing, and whether your serving stack (vLLM, SGLang, TorchTPU) is mature for your models, and treat benchmark results as claims to reproduce, not guarantees.",
-            "source_ids": [
-              "news-e9950a58c892"
-            ]
-          },
-          {
-            "headline": "OpenAI expands free frontier-model access for academic researchers",
-            "what_happened": "An OpenAI announcement, published today (November 16, 2026), states that the ChatGPT for Academic Researchers program is expanding to offer 200,000 researchers worldwide free access to its frontier models. The available text is a short feed excerpt, so details about eligibility, duration, and which models are included are not visible here.",
-            "why_it_matters": "For researchers experimenting with RAG pipelines, free access to frontier models lowers the cost of prototyping retrieval-augmented baselines and running ablations on academic corpora. The concrete use case: a lab could compare retrieval-augmented versus parametric-only answering on a domain dataset without budgeting for API costs, echoing the kind of comparisons in the RAG literature.",
-            "takeaway": "This is a feed excerpt, not a full article, so treat specifics as unverified: check OpenAI's page for eligibility criteria, usage limits, and any data-use terms before relying on it for experiments involving sensitive research data.",
-            "source_ids": [
-              "news-2d7a5d6b20ff"
-            ]
-          }
-        ],
-        "exercise": "Set a two-minute timer. Pick one news item above and visit the primary source. Identify one claim that is a publisher's own measurement (a benchmark number, an internal evaluation, or a program benefit) and write down what evidence you would need to see to trust it, such as methodology, third-party replication, or terms of service.",
-        "question": "Why should Anthropic's Pokémon memory evaluation be treated as a design insight rather than proof that one model is generally better at memory?",
-        "answer": "Because it is a single-game, self-reported evaluation from the publisher: it shows how different models chose what to save in one setting, which is a useful design signal about selective, rule-like memory, but it does not establish general memory ability across tasks, and the results have not been independently verified."
-      },
-      "usage": {
-        "prompt_tokens": 6080,
-        "completion_tokens": 2346,
-        "total_tokens": 8426,
-        "prompt_tokens_details": {
-          "cached_tokens": 0
-        },
-        "completion_tokens_details": {
-          "accepted_prediction_tokens": null,
-          "reasoning_tokens": 0,
-          "rejected_prediction_tokens": null
-        }
-      },
-      "sources": [
-        {
-          "id": "paper-2005.11401",
-          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
-          "url": "https://arxiv.org/abs/2005.11401",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "paper-2002.08909",
-          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
-          "url": "https://arxiv.org/abs/2002.08909",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "news-f0247d2be6d2",
-          "title": "The components of agent memory",
-          "url": "https://www.anthropic.com/research/components-of-agent-memory",
-          "publisher": "www.anthropic.com",
-          "published_at": "2026-11-06T00:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "discussion_points": 189,
-          "discovery_channel": "Hacker News link to primary source",
-          "topic": "RAG"
-        },
-        {
-          "id": "news-e9950a58c892",
-          "title": "Our newest TPUs: 8tx and 8i Max, built for the agentic era",
-          "url": "https://blog.google/innovation-and-ai/infrastructure-and-cloud/global-network/tpu-8i-max-and-8tx/",
-          "publisher": "blog.google",
-          "published_at": "2026-11-09T00:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "discussion_points": 28,
-          "discovery_channel": "Hacker News link to primary source",
-          "topic": "Other"
-        },
-        {
-          "id": "news-2d7a5d6b20ff",
-          "title": "Broadening access to AI for scientists",
-          "url": "https://openai.com/index/expanding-chatgpt-for-academic-researchers",
-          "publisher": "OpenAI",
-          "published_at": "2026-11-16T17:00:00+00:00",
-          "evidence_type": "feed_excerpt",
-          "topic": "RAG"
-        }
-      ],
-      "id": "2da43644d4ca08ff"
-    },
-    {
-      "date": "2026-11-16",
-      "timezone": "America/New_York",
-      "created_at": "2026-11-16T21:04:09.005513+00:00",
-      "topic": "RAG",
-      "language": "te",
-      "concept": "Why retrieve before answering?",
-      "news_window": "recent",
-      "source_warnings": [],
-      "router_engine": "TF-IDF + logistic regression",
-      "schema_version": 1,
-      "task": "daily_pills",
-      "status": "draft",
-      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
-      "generation_method": "fireworks",
-      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
-      "knowledge": {
-        "title": "ముందు వెతకండి, తర్వాత సమాధానం చెప్పండి: RAG ఎందుకు పనిచేస్తుంది?",
-        "summary": "Retrieval-Augmented Generation (RAG) అంటే మోడల్ సమాధానం చెప్పే ముందు ఒక external knowledge source నుంచి సంబంధిత passages ని వెతికి retrieve చేసి, వాటిని ఆధారంగా తీసుకుని generation చేయడం. ఇది ఎందుకు అవసరం, ఎలా పనిచేస్తుందో ఒక కథ ద్వారా చూద్దాం.",
-        "story": "ఊహించండి, మీరు ఒక పెద్ద లైబ్రరీలో పనిచేసే సహాయకుడిని అని. ఒక రోజు ఒక విద్యార్థి వచ్చి, '2019లో జరిగిన ఒక పరిశోధన గురించి చెప్పండి' అని అడిగారు. మీరు ఆ వివరాలు గుర్తుపెట్టుకోలేదు, కానీ మీ దగ్గర ఒక పెద్ద catalog ఉంది. మీరు ఆ catalog లో వెతికి, సరైన పుస్తకాన్ని తీసుకుని, దానిలోని సంబంధిత పేజీలను చదివి, ఆ సమాచారం ఆధారంగా విద్యార్థికి సమాధానం చెప్పారు. మీరు అన్నీ గుర్తుంచుకోక్పోయినా, సరైన సమాచారాన్ని వెతికి చూపించగలిగారు. ఇప్పుడు ఆ catalog ని ఒక vector index గా, మీ వెతకడాన్ని retriever గా, మీ సమాధానం generation గా ఊహించండి — అదే RAG.",
-        "connection": "ఈ కథలోని ప్రతి భాగం RAG లోని ఒక భాగానికి అనుగుణంగా ఉంటుంది. విద్యార్థి ప్రశ్న = user query. Catalog లో వెతకడం = dense retriever తో search చేయడం. తీసుకున్న పేజీలు = retrieved passages. వాటిని చదివి సమాధానం చెప్పడం = seq2seq model తో generation. పుస్తకాలు ఉంచే లైబ్రరీ = non-parametric memory (Wikipedia యొక్క dense vector index). మోడల్ తన parameters లో నిలిచిన జ్ఞానం = parametric memory.",
-        "explanation": "పెద్ద pre-trained language models తమ parameters లో factual knowledge ని నిల్వ చేస్తాయి, కానీ ఆ జ్ఞానాన్ని ఖచ్చితంగా access చేయడం, manipulate చేయడం వాటికి కష్టం. Knowledge-intensive tasks లో ఇది వాటి performance ని తగ్గిస్తుంది. అలాగే వారి నిర్ణయాలకు provenance (ఎక్కడి నుంచి వచ్చిందో చెప్పడం) ఇవ్వడం, world knowledge ని update చేయడం open research problems గా ఉన్నాయి. RAG ఈ సమస్యలను పరిష్కరిస్తుంది: parametric memory (pre-trained seq2seq model) మరియు non-parametric memory (dense vector index, pre-trained neural retriever తో access చేయబడేది) రెండింటినీ కలిపి ఉపయోగిస్తుంది. Lewis et al. (2020) రెండు RAG formulations ను ప్రతిపాదించారు: ఒకటి మొత్తం generated sequence లో ఒకే retrieved passages ని ఉపయోగిస్తుంది (RAG-Sequence), మరొకటి ప్రతి token కి వేరు వేరు passages ని ఉపయోగించగలదు (RAG-Token). Open-domain QA tasks లో RAG models, parametric-only seq2seq models మరియు task-specific retrieve-and-extract architectures కంటే మెరుగ్గా పనిచేశాయి. Language generation tasks లో RAG models మరింత specific, diverse మరియు factual గా ఉండే language ని generate చేశాయి. ఇంకో ప్రధాన పని, REALM, language model pre-training లోనే ఒక latent knowledge retriever ని చేర్చింది. ఇది masked language modeling ని learning signal గా ఉపయోగించి, millions of documents లో retrieval step ద్వారా backpropagate చేస్తూ, retriever ని unsupervised గా pre-train చేయడం చూపించింది. Open-domain QA benchmarks లో ఇది గత methods కంటే 4-16% absolute accuracy తో మెరుగ్గా ఉంది, అలాగే interpretability మరియు modularity లాంటి ప్రయోజనాలను కూడా ఇచ్చింది.",
-        "application": "మీరు ఒక సంస్థ internal documentation పై ప్రశ్నలకు సమాధానం చెప్పే assistant ని నిర్మిస్తున్నారని ఊహించండి. మోడల్ తన parameters లో మీ documents గురించి ఏమీ తెలుసుకోలేదు. RAG approach లో: (1) మీ documents ని chunks గా విభజించి, ఒక dense vector index లో నిల్వ చేయండి. (2) వినియోగదారు ప్రశ్న వచ్చినప్పుడు, ఒక neural retriever ఆ ప్రశ్నకు సంబంధిత chunks ని వెతికి ఇవ్వండి. (3) ఆ retrieved passages ని ప్రశ్నతో కలిపి LLM కి context గా ఇవ్వండి, తద్వారా అది ఆ ఆధారాలపై ఆధారపడి సమాధానం ఇవ్వగలదు. దీని వల్ల మోడల్ తన జ్ఞానాన్ని తిరిగి train చేయకుండానే కొత్త సమాచారాన్ని ఉపయోగించగలదు, మరియు సమాధానానికి మూలాలను (citations) చూపించగలదు.",
-        "exercise": "రెండు నిమిషాల వ్యాయామం: ఒక చిన్న ప్రశ్నను తీసుకోండి, ఉదాహరణకు 'మా కంపెనీ leave policy ఏమిటి?'. ఇప్పుడు దీనిని RAG pipeline గా ఊహించండి: (1) ఈ ప్రశ్నకు సంబంధిత document ఏమిటి? (2) దానిలో ఏ passage సరిగ్గా సమాధానం ఇస్తుంది? (3) ఆ passage లేకుంటే మోడల్ ఏం చేస్తుంది? మూడు అంచెలను ఒక చిన్న diagram గా గానీ, bullet points గా గానీ రాయండి. ఇది మీకు retrieval మరియు generation మధ్య విభజనను అర్థం చేసుకోవడంలో సహాయపడుతుంది.",
-        "question": "RAG లో parametric memory మరియు non-parametric memory అంటే ఏమిటి? ఎవరు ఏ పాత్ర పోషిస్తారు?",
-        "answer": "Parametric memory అంటే pre-trained seq2seq model యొక్క parameters లో నిల్వ చేయబడిన జ్ఞానం — ఇది training సమయంలో నేర్చుకున్నది. Non-parametric memory అంటే external knowledge source, ఉదాహరణకు Wikipedia యొక్క dense vector index — ఇది ఒక pre-trained neural retriever ద్వారా access చేయబడుతుంది. RAG లో, retriever ప్రశ్నకు సంబంధిత passages ని వెతికి ఇస్తుంది, seq2seq model ఆ passages ని ఆధారంగా తీసుకుని సమాధానాన్ని generate చేస్తుంది.",
-        "limits": "ఈ లైబ్రరీ కథకు ఒక పరిమితి ఉంది: కథలో సహాయకుడు ఒక్కసారి వెతికి సరైన పుస్తకాన్ని కనుగొంటాడు, కానీ నిజమైన RAG లో retrieval ఎప్పుడూ perfect కాదు. Retriever తప్పు లేదా సంబంధం లేని passages ని ఇవ్వవచ్చు, అప్పుడు generation కూడా తప్పుగా ఉంటుంది. అలాగే, కథలో catalog ఒక static వస్తువు లాగా కనిపిస్తుంది, కానీ నిజమైన vector index ని నిర్వహించడం, update చేయడం, chunking strategies ఎంచుకోవడం వంటి engineering పనులు చాలా ఉంటాయి. చివరగా, RAG అన్ని సమస్యలకు పరిష్కారం కాదు — కొన్ని tasks లో task-specific architectures ఇప్పటికీ పోటీగా ఉండవచ్చు.",
-        "source_ids": [
-          "paper-2005.11401",
-          "paper-2002.08909"
-        ]
-      },
-      "news": {
-        "title": "ఇటీవలి అభివృద్ధులు: agent memory, TPU hardware, మరియు academic access",
-        "overview": "ఈ వారం RAG మరియు AI infrastructure చుట్టూ మూడు ముఖ్యమైన అభివృద్ధులు జరిగాయి: Anthropic agent memory components పై పరిశోధన, Google యొక్క కొత్త TPU systems, మరియు OpenAI యొక్క academic researchers కోసం ఉచిత access విస్తరణ.",
-        "items": [
-          {
-            "headline": "Anthropic: AI agents కోసం memory components పై పరిశోధన",
-            "what_happened": "Anthropic వారి agent memory ఎలా పనిచేస్తుందో వివరిస్తూ ఒక blog post ప్రచురించింది. ఇందులో ప్రధాన ఆలోచన: మానవ మెదడులో hippocampus అనుభవాలను త్వరగా capture చేసి, నిద్ర లేదా విశ్రాంతి సమయంలో వాటిని long-term knowledge గా consolidate చేస్తుంది. ఇదే విధమైన division of labor ని agent memory లో ఉపయోగించవచ్చు. Agents తమ పనిని logs లో capture చేస్తాయి, మరియు idle సమయంలో (Letta మరియు UC Berkeley పరిశోధకులు ప్రతిపాదించిన 'sleep-time compute' ఆలోచన ద్వారా) ఆ logs ని పునఃపరిశీలించి తప్పులను సరిదిద్దడం, కొత్త notes లేదా representations ని సృష్టించడం చేయవచ్చు. Anthropic దీనిని 'dreaming' అని పిలుస్తుంది. వారు Continual Learning Bench (CL-Bench) 1.0 మరియు Pokémon Red game వంటి evaluations ద్వారా దీనిని పరీక్షించారు. Pokémon test లో, Claude Sonnet 3.7 అన్నీ memory లో రాయడం వల్ల 413 files సృష్టించి ఒక్క badge మాత్రమే సాధించింది, అయితే Claude Fable 5 తక్కువ files తో (9 files, 2 folders) salient సమాచారాన్ని మాత్రమే నిల్వ చేసి 4 badges సాధించింది. వారు CL-Bench లో కొన్ని Claude models క్రమంగా memory ద్వారా learning loops ని మూసివేయడం నేర్చుకున్నాయని కూడా గమనించారు.",
-            "why_it_matters": "ఇది RAG కి దగ్గరి సంబంధం కలిగి ఉంది ఎందుకంటే agent memory కూడా ఒక రకమైన retrieval సమస్యే: భవిష్యత్తు session లో ఏ సమాచారం అవసరమవుతుందో ఊహించి, దానిని వెతకడానికి వీలుగా నిల్వ చేయడం. ఒక developer గా, మీరు ఒక coding agent ని నిర్మిస్తున్నప్పుడు, ఈ పరిశోధన ఒక ముఖ్యమైన పాఠం నేర్పిస్తుంది: memory లో అన్నీ రాయడం కంటే, ఏది salient అని మోడల్ స్వయంగా నిర్ణయించడానికి ఇవ్వడం మెరుగైన ఫలితాలను ఇచ్చింది. ఒక analogy గా: మీ డెస్క్ పై ప్రతి చిన్న నోట్ ని పేరుకుపెట్టడం వల్ల ముఖ్యమైన నోట్ దొరకడం కష్టమవుతుంది; కొన్ని ముఖ్యమైన నోట్స్ మాత్రమే ఉంచడం వల్ల పని సులభమవుతుంది.",
-            "takeaway": "ఇది Anthropic వారి స్వంత evaluations ఆధారంగా ఇచ్చిన వివరణ; ఇది ఒక universal breakthrough కాదు. ఈ post ఒక article excerpt నుంచి వచ్చింది కాబట్టి, మేము పూర్తి article ని చదవలేదు. దీన్ని try చేసే ముందు: evaluations ఎలా రూపొందించబడ్డాయో, ఏ models పరీక్షించబడ్డాయో, మరియు 'dreaming' కు అయ్యే compute cost ఎంతో మీరే సమీక్షించండి.",
-            "source_ids": [
-              "news-f0247d2be6d2"
-            ]
-          },
-          {
-            "headline": "Google: కొత్త TPU 8tx మరియు TPU 8i Max systems",
-            "what_happened": "Google Cloud blog లో వారి eighth-generation TPU portfolio ని విస్తరిస్తూ, రెండు కొత్త systems ని ప్రకటించింది: TPU 8tx మరియు TPU 8i Max. TPU 8tx secure మరియు confidential inference కోసం optimize చేయబడింది — సాధారణంగా data ని processing సమయంలో memory లో unlock చేయాల్సి వస్తే, ఇది hardware layer లోనే security ని నిర్మించి, sensitive data మరియు model weights ని active use లో ఉన్నప్పటికీ protected గా ఉంచుతుంది. TPU 8i Max massive context windows మరియు highest compute density per rack కోసం రూపొందించబడింది — రెండు TPU 8i chips ని ఒకే package లో కలిపి, TPU 8i తో పోల్చితే double compute, double SRAM, double HBM bandwidth ఇస్తుంది. Google ప్రకారం ఇది ఒక సంవత్సరంలో నాలుగు TPU systems ని పరిచయం చేసిన మొదటిసారి. వారు PyTorch support, open-source TorchTPU, vLLM మరియు SGLang వంటి inference engines కు backends, మరియు InferenceX, AgentX benchmarks లో state-of-the-art price-performance claims చేశారు.",
-            "why_it_matters": "RAG మరియు agentic workloads కు ఇది ఎలా సంబంధం ఉందంటే: massive context windows అంటే మోడల్ ఒకేసారి చాలా documents ని చదవగలదు, ఇది retrieval-augmented systems లో ఎక్కువ context అవసరమయ్యే workloads కు ఉపయోగకరంగా ఉంటుంది. Confidential computing అనేది regulated industries లో sensitive data పై models ని అమలు చేయాల్సిన అవసరం ఉన్న teams కు ముఖ్యం. Analogy గా: మీ ఇంటి తలుపులకు తాళాలు వేయడం (data at rest/in transit encryption) సరిపోదు, ఇంట్లో ఉన్నప్పుడు కూడా రక్షణ కావాలి — TPU 8tx ఆ 'ఇంట్లో ఉన్నప్పుడు కూడా రక్షణ' ని hardware స్థాయిలో ఇవ్వడానికి ప్రయత్నిస్తుంది.",
-            "takeaway": "ఇవి Google యొక్క publisher claims; performance numbers (2.7x training performance, 80% inference price-performance వంటివి గత generation తో పోల్చినవి) వారి స్వంత benchmarks నుంచి వచ్చాయి. ఇది ఒక product announcement, universal breakthrough కాదు. Try చేసే ముందు: మీ workload కు ఈ systems availability, pricing, మరియు InferenceX/AgentX benchmark methodologies ని స్వయంగా పరిశీలించండి.",
-            "source_ids": [
-              "news-e9950a58c892"
-            ]
-          },
-          {
-            "headline": "OpenAI: academic researchers కు frontier models కు ఉచిత access విస్తరణ",
-            "what_happened": "OpenAI తమ ChatGPT for Academic Researchers program ని విస్తరిస్తూ, ప్రపంచవ్యాప్తంగా 200,000 researchers కు వారి frontier models కు ఉచిత access ని అందిస్తున్నట్లు ప్రకటించింది. ఇది ఒక feed excerpt నుంచి వచ్చిన సమాచారం; అందుబాటులో ఉన్న వివరాలు పరిమితం.",
-            "why_it_matters": "Academic researchers కు frontier models కు access ఇవ్వడం వల్ల RAG systems, evaluation methods, మరియు knowledge-intensive NLP tasks పై పరిశోధన వేగవంతం కావచ్చు. ఒక developer లేదా researcher గా, మీరు ఈ వంటి programs ద్వారా ఖరీదైన API costs లేకుండా కొత్త retrieval లేదా generation techniques ని experiment చేయగలరు.",
-            "takeaway": "ఇది feed excerpt ఆధారంగా ఇవ్వబడింది; మేము పూర్తి announcement ని చదవలేదు, కాబట్టి eligibility criteria, ఏ models చేర్చబడ్డాయి, మరియు ఏ షరతులు వర్తిస్తాయో ముందుగా OpenAI యొక్క పూర్తి announcement ని చూడండి.",
-            "source_ids": [
-              "news-2d7a5d6b20ff"
-            ]
-          }
-        ],
-        "exercise": "రెండు నిమిషాల source-check వ్యాయామం: పై మూడు items లో ఏది publisher claim, ఏది మా interpretation అనేది గుర్తించండి. ఉదాహరణకు, Google యొక్క performance numbers publisher claims; వాటిని మీ workload కు వర్తింపచేయడం మా interpretation. ఒక item ని ఎంచుకుని, దాని primary source ని తెరిచి, మొదటి రెండు paragraphs లో claims మరియు evidence మధ్య వ్యత్యాసాన్ని గుర్తించండి.",
-        "question": "Anthropic యొక్క Pokémon evaluation లో, Claude Sonnet 3.7 మరియు Claude Fable 5 మధ్య ప్రధాన వ్యత్యాసం ఏమిటి, మరియు అది ఫలితాలను ఎలా ప్రభావితం చేసింది?",
-        "answer": "Sonnet 3.7 అన్నీ memory లో రాయడం వల్ల 413 files సృష్టించింది, ఇవి త్వరగా outdated అయ్యాయి మరియు వాటిని వెతకడానికి ఎక్కువ సమయం పట్టింది; అది ఒక్క badge మాత్రమే సాధించింది. Fable 5, మరోవైపు, game screen పై ప్రతి turn లో చదవగలిగే సమాచారాన్ని నిల్వ చేయకుండా, strategy, plans, tested rules వంటి salient సమాచారాన్ని మాత్రమే 9 files లో నిల్వ చేసింది; ఇది 4 badges సాధించడంలో సహాయపడింది."
-      },
-      "usage": {
-        "prompt_tokens": 6080,
-        "completion_tokens": 11232,
-        "total_tokens": 17312,
-        "prompt_tokens_details": {
-          "cached_tokens": 0
-        },
-        "completion_tokens_details": {
-          "accepted_prediction_tokens": null,
-          "reasoning_tokens": 0,
-          "rejected_prediction_tokens": null
-        }
-      },
-      "sources": [
-        {
-          "id": "paper-2005.11401",
-          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
-          "url": "https://arxiv.org/abs/2005.11401",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "paper-2002.08909",
-          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
-          "url": "https://arxiv.org/abs/2002.08909",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "news-f0247d2be6d2",
-          "title": "The components of agent memory",
-          "url": "https://www.anthropic.com/research/components-of-agent-memory",
-          "publisher": "www.anthropic.com",
-          "published_at": "2026-11-06T00:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "discussion_points": 189,
-          "discovery_channel": "Hacker News link to primary source",
-          "topic": "RAG"
-        },
-        {
-          "id": "news-e9950a58c892",
-          "title": "Our newest TPUs: 8tx and 8i Max, built for the agentic era",
-          "url": "https://blog.google/innovation-and-ai/infrastructure-and-cloud/global-network/tpu-8i-max-and-8tx/",
-          "publisher": "blog.google",
-          "published_at": "2026-11-09T00:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "discussion_points": 28,
-          "discovery_channel": "Hacker News link to primary source",
-          "topic": "Other"
-        },
-        {
-          "id": "news-2d7a5d6b20ff",
-          "title": "Broadening access to AI for scientists",
-          "url": "https://openai.com/index/expanding-chatgpt-for-academic-researchers",
-          "publisher": "OpenAI",
-          "published_at": "2026-11-16T17:00:00+00:00",
-          "evidence_type": "feed_excerpt",
-          "topic": "RAG"
-        }
-      ],
-      "id": "13103b6b9cb6caf9"
-    },
     {
       "date": "2026-11-17",
       "timezone": "America/New_York",
@@ -3602,6 +3338,190 @@
         }
       ],
       "id": "70bb99b55d4c0723"
+    },
+    {
+      "date": "2026-12-03",
+      "timezone": "America/New_York",
+      "created_at": "2026-12-03T13:31:52.590220+00:00",
+      "topic": "RAG",
+      "language": "en",
+      "concept": "What makes a source relevant?",
+      "news_window": "recent",
+      "source_warnings": [],
+      "router_engine": "TF-IDF + logistic regression",
+      "schema_version": 1,
+      "task": "daily_pills",
+      "status": "draft",
+      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
+      "generation_method": "fireworks",
+      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
+      "knowledge": {
+        "title": "What Makes a Source Relevant? Relevance in Retrieval-Augmented Generation",
+        "summary": "Retrieval-augmented generation (RAG) improves language models by fetching documents from an external index at generation time. But retrieval only helps if the fetched sources are actually relevant. This pill explains what relevance means in RAG, how dense retrievers judge it, and why relevance is a learned, task-dependent signal rather than a simple keyword match.",
+        "story": "Imagine a librarian named Priya. A visitor asks, \"How do I fix a leaky faucet?\" Priya doesn't hand over every plumbing book. She considers what the visitor actually needs: a practical repair guide, not the history of plumbing. One day a visitor asks a trickier question: \"Why did faucet designs change in the 1950s?\" The same shelf now contains a different relevant book. Priya's skill is matching the intent behind the question to the content of a document, not just matching words. When she guesses wrong, the visitor gets an answer built on the wrong source, and the answer sounds confident anyway.",
+        "connection": "In RAG, the retriever plays Priya's role. The RAG paper describes a system where a pre-trained seq2seq model (parametric memory) is paired with a dense vector index of Wikipedia accessed by a pre-trained neural retriever (non-parametric memory). The retriever's job is to find passages relevant to the query so the generator can condition on them. REALM takes a related approach, adding a latent knowledge retriever to language model pre-training so the model can retrieve and attend over documents from a large corpus during pre-training, fine-tuning, and inference.",
+        "explanation": "Relevance here is not keyword overlap. Dense retrievers embed queries and documents into a shared vector space, where relevance becomes geometric proximity: documents whose embeddings sit close to the query embedding are considered relevant. Crucially, this notion of relevance is learned. REALM shows the retriever can be trained in an unsupervised way, using masked language modeling as the learning signal and backpropagating through a retrieval step over millions of documents. In other words, a source is relevant if attending to it helps the model produce better output. Relevance is also task-dependent: the RAG paper evaluates on knowledge-intensive tasks like open-domain QA, where precise factual grounding matters, and finds that retrieved passages let models generate more specific, diverse, and factual language than a parametric-only baseline. The same retriever scoring would need rethinking for, say, code search or legal documents, because what counts as helpful context differs.",
+        "application": "When building a RAG system, treat relevance as a measurable property, not an assumption. Build a small evaluation set of real queries with known good source documents, then measure how often your retriever ranks the right document in the top k. If recall is poor, the fix is usually in the retrieval layer: better chunking, domain-tuned embeddings, or hybrid retrieval that combines dense vectors with keyword matching. This matters because the generator will confidently use whatever it is given; a relevant-source miss produces fluent but unsupported answers. The RAG paper's two formulations, conditioning on the same passages for the whole sequence versus different passages per token, are a reminder that even how retrieved context is consumed affects which sources matter.",
+        "exercise": "Take any question you might ask a RAG assistant (for example, about a product you use). Write down the one document that would be the ideal source, then write three distractor documents that share vocabulary but answer a different question. Spend two minutes noting which surface features (shared words, similar phrasing) might fool a keyword matcher but not an intent-based retriever, and vice versa.",
+        "question": "In a dense retrieval system, what does it mean for a document to be 'relevant' to a query, and why is that notion task-dependent?",
+        "answer": "A document is relevant if its embedding is close to the query's embedding in a learned vector space, meaning the model was trained to expect that attending to it improves output quality. It is task-dependent because the training signal defines what 'helps': open-domain QA rewards precise factual passages, while other tasks may reward different kinds of context, so a retriever tuned for one corpus or objective may rank sources poorly for another.",
+        "limits": "The librarian analogy understates the failure modes. Priya knows when she is unsure; a dense retriever simply returns top-k documents with scores, and a poorly matched document can still score highly if it resembles relevant documents in embedding space. The analogy also hides that relevance is judged before the generator sees the document, so retrieval errors propagate silently. Finally, both papers evaluate on research benchmarks; real-world corpora are messier than Wikipedia, and the abstracts do not tell us how these retrievers behave on them.",
+        "source_ids": [
+          "paper-2005.11401",
+          "paper-2002.08909"
+        ]
+      },
+      "news": {
+        "title": "Recent RAG-adjacent news: Netomi's agentic digital experiences",
+        "overview": "One recent item was supplied: an OpenAI customer story about Netomi, published November 30, 2026. It is vendor-published, so treat claims as the company's own framing rather than independent evaluation.",
+        "items": [
+          {
+            "headline": "Netomi builds Agentic Digital Experience Studio using OpenAI models",
+            "what_happened": "OpenAI's customer story describes Netomi's ADX Studio, a platform that adapts a brand's website or app in real time for each visitor. It combines three components the company describes: a stream-based architecture that responds to a continuous flow of interaction events rather than discrete chat turns; a graph-structured digital world model representing products, content, policies, and actions as nodes and connections; and primed reasoning, where OpenAI models pre-reason about how brand elements fit together before a visit, so live reasoning focuses only on what changed. During a visit, the system ingests signals like purchase history, dwell time, and inventory changes, and can adapt layout, offers, and content, including inline conversational prompts it calls micro-elicits. It also uses GPT-Live for spoken exchanges and includes an Experience Simulator for testing changes against synthetic audiences before deployment.",
+            "why_it_matters": "For developers, the interesting pattern is primed reasoning: doing expensive reasoning offline and storing conclusions in a structured model so runtime systems only reason over deltas. That is conceptually similar to precomputing an index in RAG, where you pay an upfront cost so per-query retrieval stays fast and cheap. A concrete use case is any latency- or cost-sensitive system that needs model reasoning over a large, mostly static knowledge base, such as product discovery or support tooling. Analogy: it is like a chef prepping ingredients before service, so during the dinner rush only assembly happens live.",
+            "takeaway": "This is a vendor-published story, not an independent evaluation, and phrases like 'technical breakthroughs' are the companies' own claims. Before trying anything similar, inspect what is actually available to you (the page points to OpenAI's API and startup programs, not to Netomi's internals), what latency and cost the stream-based runtime really requires at your traffic levels, and how the system's personalization decisions are audited, since the article itself notes enterprises must direct and constrain what the system may do. Evidence here is an article excerpt; the full product behavior is not verified.",
+            "source_ids": [
+              "news-c342853d324f"
+            ]
+          }
+        ],
+        "exercise": "Spend two minutes re-reading the Netomi item and listing which claims are measurable (for example, real-time adaptation within latency constraints) versus aspirational (for example, future real-time generation without advance review). Note which claims you would need a demo or benchmark to verify.",
+        "question": "How does Netomi's 'primed reasoning' resemble the indexing step in RAG, and what is one thing you should verify before trusting the article's claims?",
+        "answer": "Both move expensive reasoning ahead of time: RAG precomputes a dense vector index so retrieval at query time is fast, while Netomi pre-reasons about brand structure and stores conclusions in a graph model so live reasoning handles only changes. Before trusting the claims, verify independently what the product actually does, its latency and cost at scale, and how its decisions are controlled and audited, since the source is a vendor-published customer story."
+      },
+      "usage": {
+        "prompt_tokens": 3173,
+        "completion_tokens": 1764,
+        "total_tokens": 4937,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": null
+        }
+      },
+      "sources": [
+        {
+          "id": "paper-2005.11401",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "url": "https://arxiv.org/abs/2005.11401",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "paper-2002.08909",
+          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+          "url": "https://arxiv.org/abs/2002.08909",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "news-c342853d324f",
+          "title": "Netomi unlocks the agentic web for the enterprise",
+          "url": "https://openai.com/business/customer-stories/netomi-2026",
+          "publisher": "OpenAI",
+          "published_at": "2026-11-30T08:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "topic": "RAG"
+        }
+      ],
+      "id": "23a82bc9dbf6fa2c"
+    },
+    {
+      "date": "2026-12-03",
+      "timezone": "America/New_York",
+      "created_at": "2026-12-03T13:31:52.590220+00:00",
+      "topic": "RAG",
+      "language": "te",
+      "concept": "What makes a source relevant?",
+      "news_window": "recent",
+      "source_warnings": [],
+      "router_engine": "TF-IDF + logistic regression",
+      "schema_version": 1,
+      "task": "daily_pills",
+      "status": "draft",
+      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
+      "generation_method": "fireworks",
+      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
+      "knowledge": {
+        "title": "సోర్స్ రిలవెన్స్ అంటే ఏమిటి? — RAGలో సరైన డాక్యుమెంట్‌ను ఎలా గుర్తిస్తారు",
+        "summary": "RAG (Retrieval-Augmented Generation) సిస్టమ్‌లో మోడల్ సమాధానం ఇవ్వడానికి ముందు ఒక ఇండెక్స్ నుంచి డాక్యుమెంట్లను వెతికి తెస్తుంది. 'రిలవెన్స్' అంటే — ఆ డాక్యుమెంట్ ప్రశ్నకు సమాధానం ఇవ్వడానికి ఎంతగా ఉపయోగపడుతుంది అనేది. ఈ పాఠంలో రిలవెన్స్‌ను ఒక కథ ద్వారా అర్థం చేసుకుని, దాన్ని dense retrievers, neural retrievers వంటి నిజమైన భాగాలతో మ్యాప్ చేస్తాము.",
+        "story": "ఊహించండి: మీరు ఒక పెద్ద లైబ్రరీలో లైబ్రేరియన్‌ను అడుగుతున్నారు — 'హైడ్రోపోనిక్స్‌తో టమాటా పండించడం ఎలా?' లైబ్రేరియన్ ముందు షెల్ఫ్‌లో మూడు పుస్తకాలు చూస్తారు. ఒకటి టమాటా వంటకాల పుస్తకం — 'టమాటా' అనే పదం చాలా సార్లు ఉంది కానీ పండించడం గురించి ఏమీ లేదు. రెండోది సాధారణ తోటపని గైడ్ — కొంచెం సంబంధం ఉంది కానీ హైడ్రోపోనిక్స్ ప్రస్తావన లేదు. మూడోది ఇంటీరియర్ తోటపని పుస్తకం — పేర్లు తక్కువగా మ్యాచ్ అయినా, నీటి ఆధారిత వ్యవసాయంలో టమాటా గురించి ఒక అధ్యాయం ఉంది. లైబ్రేరియన్ మూడో పుస్తకాన్ని ఇస్తారు, ఎందుకంటే రిలవెన్స్ అంటే పదాలు మ్యాచ్ కావడం కాదు — ప్రశ్న అడిగే 'అర్థం' (intent) డాక్యుమెంట్ కంటెంట్‌తో సరిపోవడం.",
+        "connection": "ఈ కథలోని భాగాలు RAG భాగాలకు ఇలా మ్యాప్ అవుతాయి: మీ ప్రశ్న = user query; లైబ్రేరియన్ = retriever; లైబ్రరీ = non-parametric memory (డాక్యుమెంట్ ఇండెక్స్); 'పదాలు మ్యాచ్ కావడం' = keyword/lexical matching; 'అర్థం సరిపోవడం' = semantic similarity, ఇది dense vector representations తో కొలవబడుతుంది; లైబ్రేరియన్ ఇచ్చిన పుస్తకం = retrieved passage, దీనిపై జనరేషన్ మాడెల్ ఆధారపడి సమాధానం ఇస్తుంది.",
+        "explanation": "RAG పేపర్ (Lewis et al.) ప్రకారం, RAG మోడల్స్ రెండు రకాల మెమరీని కలుపుతాయి: pre-trained seq2seq మోడల్ (parametric memory) మరియు Wikipedia వంటి కార్పస్‌కి చేసిన dense vector index (non-parametric memory), దీన్ని ఒక pre-trained neural retriever యాక్సెస్ చేస్తుంది. అంటే రిలవెన్స్‌ను నిర్ణయించేది ఆ neural retriever — ప్రశ్నను, డాక్యుమెంట్‌ను dense vectorsగా మార్చి, వెక్టర్ స్పేస్‌లో దగ్గరగా ఉన్నవాటిని ఎంచుకుంటుంది. REALM పేపర్ ఇంకో అంశం చూపిస్తుంది: retriever‌ను స్వయంగా unsupervised గా pre-train చేయవచ్చు — masked language modeling‌ను learning signal‌గా వాడి, మిలియన్ల డాక్యుమెంట్లలోకి retrieval step ద్వారా backpropagate చేస్తూ. అంటే 'ఏ డాక్యుమెంట్ రిలవెంట్' అనే నిర్వచనం కూడా నేర్చుకోబడుతుంది. రెండు పేపర్లూ ఇదే సూత్రాన్ని సమర్థిస్తాయి: జ్ఞానాన్ని పారామీటర్లలో మాత్రమే నిల్వ చేయకుండా, explicit డాక్యుమెంట్లను రిట్రీవ్ చేసుకోవడం వల్ల knowledge-intensive tasks లో మెరుగుపడతారు, interpretability మరియు modularity వంటి ప్రయోజనాలు వస్తాయి.",
+        "application": "ప్రాక్టికల్‌గా: మీరు ఒక కంపెనీ docs chatbot నిర్మిస్తున్నారనుకోండి. రిలవెన్స్‌ను మెరుగుపరచడానికి — (1) డాక్యుమెంట్లను చిన్న, ఒకే అంశం ఉన్న chunks గా విభజించండి, ఎందుకంటే పెద్ద పేజీలో రిలవెంట్ భాగం చాలా తక్కువ ఉంటే దాని vector signal కరిగిపోతుంది; (2) hybrid retrieval పరిగణించండి — keyword matching + dense vectors రెండూ, ఎందుకంటే ఖచ్చితమైన పేర్లు, error codes వంటివి lexical matching లో బాగా పనిచేస్తాయి; (3) retrieved passages ని వినియోగదారుకు చూపండి — ఇది provenance ఇస్తుంది, RAG పేపర్ గుర్తించిన ఒక ముఖ్య ప్రయోజనం.",
+        "exercise": "రెండు నిమిషాల వ్యాయామం: మీ ఫోన్‌లో ఒక సాధారణ ప్రశ్న ఎన్నుకోండి (ఉదా: 'పాత ల్యాప్‌టాప్ బ్యాటరీ జీవితం పెంచడం ఎలా?'). ఇప్పుడు మూడు విభిన్న వెబ్ పేజీలను ఊహించి — ఒకటి ల్యాప్‌టాప్ కొనుగోలు గైడ్, ఒకటి బ్యాటరీ కెమిస్ట్రీ వికీపీడియా పేజీ, ఒకటి బ్యాటరీ సేవింగ్ టిప్స్ ఆర్టికల్. ప్రతి ఒక్కటి ప్రశ్న యొక్క intent‌కు ఎంత సరిపోతుందో ఒక్కొక్కటిగా రాయండి. ఏ పేజీలో పదాలు ఎక్కువగా మ్యాచ్ అయినా అది రిలవెంట్ కాకపోవచ్చు — ఇదే dense retrieval నేర్చుకునే పాఠం.",
+        "question": "ఒక డాక్యుమెంట్‌లో ప్రశ్నలోని పదాలు చాలా ఉన్నా అది రిలవెంట్ కాకపోవచ్చు — ఎందుకు? Dense retrieval ఈ సమస్యను ఎలా తగ్గిస్తుంది?",
+        "answer": "పదాల మ్యాచింగ్ (lexical overlap) ప్రశ్న యొక్క ఉద్దేశాన్ని పట్టుకోదు — ఒక వంట పుస్తకంలో 'టమాటా' అనే పదం ఎన్నిసార్లు ఉన్నా అది పంట సాగు ప్రశ్నకు సమాధానం ఇవ్వదు. Dense retrieval ప్రశ్నను, డాక్యుమెంట్‌ను అర్థాన్ని ప్రతిబింబించే dense vectorsగా మార్చి, వెక్టర్ స్పేస్‌లో semantic దగ్గరి సంబంధం ఉన్న డాక్యుమెంట్లను రిట్రీవ్ చేస్తుంది; REALM చూపినట్టుగా ఈ రిట్రీవల్ ప్రవర్తనను pre-training ద్వారా నేర్పించవచ్చు.",
+        "limits": "ఈ లైబ్రరీ కథానిక పరిమితులు: లైబ్రేరియన్ పూర్తి పుస్తకాలను చదివి తీర్పు ఇస్తారు, కానీ retriever సాధారణంగా chunks మధ్య సిమిలారిటీ మాత్రమే కొలుస్తుంది — డాక్యుమెంట్ నిజంగా సరైన సమాధానం కలిగి ఉందో లేదో హామీ ఇవ్వదు. అలాగే కథలో లైబ్రేరియన్ ఒకే ఒక్క సరైన పుస్తకం ఇస్తారు, కానీ నిజమైన సిస్టమ్స్‌లో రిలవెన్స్ ఒక స్కోర్ మాత్రమే — తప్పుగా ర్యాంక్ అయిన డాక్యుమెంట్లు తప్పుడు సమాధానాలకు దారితీయవచ్చు. వెక్టర్ దగ్గరగా ఉండటం = నిజమైన సత్యత అని ఊహించకూడదు.",
+        "source_ids": [
+          "paper-2005.11401",
+          "paper-2002.08909"
+        ]
+      },
+      "news": {
+        "title": "Netomi యొక్క ADX Studio: ఎంటర్‌ప్రైజ్ డిజిటల్ అనుభవాలకు agentic AI",
+        "overview": "ఈ వారం ఒక వార్తా ఐటమ్ ఉంది: OpenAI ప్రచురించిన కస్టమర్ స్టోరీ — Netomi అనే స్టార్టప్ OpenAI మోడల్స్‌పై నిర్మించిన Agentic Digital Experience (ADX) Studio గురించి. ఇది publisher కథనం; స్వతంత్ర ధృవీకరణ లేదు.",
+        "items": [
+          {
+            "headline": "Netomi, OpenAI మోడల్స్‌తో వెబ్‌సైట్లను రియల్-టైమ్‌లో అనుసరించే ADX Studio ని పరిచయం చేసింది",
+            "what_happened": "OpenAI ప్రచురించిన కస్టమర్ స్టోరీ ప్రకారం, Netomi అనే స్టార్టప్ తన Agentic Digital Experience (ADX) Studio ని OpenAI మోడల్స్‌పై నిర్మించింది. ఇది చాట్‌బాట్ లాగా కాకుండా, కస్టమర్ వెబ్‌సైట్ లేదా యాప్‌లో నడిచేటప్పుడు ఆ డిజిటల్ అనుభవాన్ని మొత్తంగా ఆకృతి చేస్తుంది — కంటెంట్, ఆఫర్లు, లేఅవుట్‌ను కలిపి అనుసరిస్తుంది. కథనం ప్రకారం మూడు సాంకేతిక భాగాలు ఉన్నాయి: (1) stream-based AI architecture — turn-by-turn సంభాషణకు బదులు నిరంతర interaction events ప్రవాహానికి స్పందించడం; (2) graph-structured digital world model — బ్రాండ్ ఉత్పత్తులు, కంటెంట్, పాలసీలను nodes మరియు connections గా రిప్రజెంట్ చేయడం; (3) primed reasoning — కస్టమర్ రాకముందే బ్రాండ్ సందర్భాన్ని ముందుగా reason చేసి నిల్వ చేసి, విజిట్ సమయంలో మారిన దానిపై మాత్రమే live reasoning చేయడం. ఇందులో GPT‑Live ద్వారా వాయిస్ ఇంటరాక్షన్లు, Experience Simulator వంటి టెస్టింగ్ టూల్స్, Cortex అనే natural-language ఇంటర్ఫేస్ కూడా ఉన్నాయని కథనం పేర్కొంది.",
+            "why_it_matters": "డెవలపర్ దృష్టితో చూస్తే, ఇక్కడ ఆసక్తికరమైన భాగం primed reasoning + graph-structured world model — ఇది మనం చర్చించిన retrieval ఆలోచనతో సమానంగా ఉంది. ఒక స్పష్టమైన analogy: ఇది RAG లోని non-parametric memory వంటిదే — మోడల్ పారామీటర్లలో జ్ఞానం నిల్వ చేయకుండా, ఒక explicit, structured ఇండెక్స్ (ఇక్కడ బ్రాండ్ గ్రాఫ్) నుంచి సందర్భాన్ని తీసుకుని reasoning చేయడం. రోజువారీ యూస్ కేస్: మీరు ఒక ఇ-కామర్స్ సైట్ నిర్మిస్తే, ప్రతి వినియోగదారుకు పేజీలను ముందుగా డిజైన్ చేయకుండా, ఒక structured బ్రాండ్ మోడల్ + లైవ్ signals ఆధారంగా అనుభవాన్ని అనుసరించవచ్చు. అలాగే 'ముందుగా reason చేసి నిల్వ చేయడం, లైవ్‌లో మార్పులపై మాత్రమే ఖరీదైన reasoning చేయడం' — ఇది latency, cost నియంత్రణకు వర్తించే సాధారణ నమూనా.",
+            "takeaway": "ముఖ్యమైన పరిమితి: ఇది OpenAI ప్రచురించిన vendor కథనం — పనితీవు, ఖర్చు, ఫలితాలపై స్వతంత్ర డేటా లేదు; 'మూడు technical breakthroughs' అనేది కంపెనీ చేసిన ప్రకటన, మా విశ్లేషణ కాదు. దీన్ని ప్రయత్నించే ముందు తనిఖీ చేయండి: ప్రైవసీ పాలసీలు మరియు బ్రాండ్ పాలసీలు ఎలా enforce అవుతాయి (కథనం ప్రకారం real-time generation కి అనుమతి ఇవ్వడం భవిష్యత్తు ఆలోచన), Experience Simulator ఫలితాలు నిజమైన వినియోగదారులకు ఎలా సరిపోతాయి, మరియు బిలియన్ల visits పైన latency/cost నిజంగా స్థిరంగా ఉంటుందో మీ స్వంత workload తో పరీక్షించండి.",
+            "source_ids": [
+              "news-c342853d324f"
+            ]
+          }
+        ],
+        "exercise": "రెండు నిమిషాల source-check వ్యాయామం: పై కథనాన్ని తిరిగి చదివి, ఈ క్రింది వాటిని వేరు చేయండి — (1) కంపెనీ చేసిన claims (ఉదా: 'మూడు technical breakthroughs', 'billions of visits' వద్ద పనిచేస్తుంది), (2) OpenAI ఉద్యోగుల ఉద్ధరణలు, (3) కథనం వివరించే యాంత్రిక వివరణలు (ఉదా: primed reasoning ఎలా పనిచేస్తుంది). ఒక్కో దానికి ఒక ఉదాహరణ గుర్తించండి. ఇది మీకు vendor కథనాలను చదివేటప్పుడు claims vs. mechanisms వేరు చేయడం నేర్పిస్తుంది.",
+        "question": "Netomi యొక్క 'primed reasoning' అనే భావన RAG లోని ఏ భాగాన్ని పోలి ఉంటుంది, ఎందుకు?",
+        "answer": "ఇది RAG లోని non-parametric memory / retrieval భాగాన్ని పోలి ఉంటుంది: జ్ఞానాన్ని మోడల్ పారామీటర్లలో మాత్రమే నిల్వ చేయకుండా, ఒక explicit ఇండెక్స్ (ఇక్కడ graph-structured digital world model) లో ముందుగా సిద్ధం చేసి, అవసరమైనప్పుడు దాని నుంచి సందర్భాన్ని తీసుకుని reasoning చేయడం. రెండూ మోడల్ వెలుపల ఉన్న structured జ్ఞానాన్ని రిట్రీవ్ చేసి వాడే నమూనాను అనుసరిస్తాయి — అయితే ఇది ఒక analogy మాత్రమే; Netomi వివరణలు vendor కథనం ఆధారితమే."
+      },
+      "usage": {
+        "prompt_tokens": 3173,
+        "completion_tokens": 10403,
+        "total_tokens": 13576,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "reasoning_tokens": 40,
+          "rejected_prediction_tokens": null
+        }
+      },
+      "sources": [
+        {
+          "id": "paper-2005.11401",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "url": "https://arxiv.org/abs/2005.11401",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "paper-2002.08909",
+          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+          "url": "https://arxiv.org/abs/2002.08909",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "news-c342853d324f",
+          "title": "Netomi unlocks the agentic web for the enterprise",
+          "url": "https://openai.com/business/customer-stories/netomi-2026",
+          "publisher": "OpenAI",
+          "published_at": "2026-11-30T08:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "topic": "RAG"
+        }
+      ],
+      "id": "cd010d96787b7271"
     }
   ]
 }
