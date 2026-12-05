@@ -1,8 +1,22 @@
 {
   "schema_version": 1,
   "task": "ai_headlines",
-  "checked_at": "2026-12-04T19:44:29.615910+00:00",
+  "checked_at": "2026-12-05T19:19:56.028854+00:00",
   "items": [
+    {
+      "id": "news-a01aee818330",
+      "title": "Measuring model capabilities for pacing the frontier",
+      "url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
+      "publisher": "www.anthropic.com",
+      "published_at": "2026-12-04T00:00:00+00:00"
+    },
+    {
+      "id": "news-4f74d0be6288",
+      "title": "Joint statement from OpenAI and Anthropic on recent advances in cryptography",
+      "url": "https://openai.com/index/joint-statement-recent-advances-cryptography",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-05T09:00:00+00:00"
+    },
     {
       "id": "news-e7551dee97c1",
       "title": "Commitment tuning: Training reasoning models without annotated rationales",
@@ -22,6 +36,13 @@
       "title": "Welcome Qwen 4: Cutting-edge intelligence on-device",
       "url": "https://huggingface.co/blog/qwen4",
       "publisher": "Hugging Face",
+      "published_at": "2026-12-04T00:00:00+00:00"
+    },
+    {
+      "id": "news-d5586bff1aad",
+      "title": "Sierra completes 3 months of work in 2 days with Codex",
+      "url": "https://openai.com/business/customer-stories/sierra-internal-ai-codex",
+      "publisher": "OpenAI",
       "published_at": "2026-12-04T00:00:00+00:00"
     },
     {
@@ -65,27 +86,6 @@
       "url": "https://openai.com/business/customer-stories/leave-a-nest",
       "publisher": "OpenAI",
       "published_at": "2026-12-02T20:00:00+00:00"
-    },
-    {
-      "id": "news-5bd1befd09e0",
-      "title": "Joint statement on transition to post-quantum cryptography",
-      "url": "https://openai.com/index/joint-statement-post-quantum-cryptography",
-      "publisher": "OpenAI",
-      "published_at": "2026-12-02T08:00:00+00:00"
-    },
-    {
-      "id": "news-1e64b36b869d",
-      "title": "OpenAI and Salesforce expand partnership to bring Salesforce workflows to ChatGPT and dots",
-      "url": "https://openai.com/index/expanding-our-salesforce-partnership",
-      "publisher": "OpenAI",
-      "published_at": "2026-12-02T01:05:00+00:00"
-    },
-    {
-      "id": "news-8fe571ad384e",
-      "title": "Voice Code Bench joins the Open ASR Leaderboard",
-      "url": "https://huggingface.co/blog/voice-code-bench",
-      "publisher": "Hugging Face",
-      "published_at": "2026-12-02T00:00:00+00:00"
     }
   ]
 }
