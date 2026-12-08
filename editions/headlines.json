@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "task": "ai_headlines",
-  "checked_at": "2026-12-06T19:20:14.512249+00:00",
+  "checked_at": "2026-12-08T00:33:13.303823+00:00",
   "items": [
     {
       "id": "news-a01aee818330",
@@ -9,6 +9,13 @@
       "url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
       "publisher": "www.anthropic.com",
       "published_at": "2026-12-04T00:00:00+00:00"
+    },
+    {
+      "id": "news-d46886757902",
+      "title": "Harness Adapters for All, Now!",
+      "url": "https://huggingface.co/blog/harness-adapters-for-all",
+      "publisher": "Hugging Face",
+      "published_at": "2026-12-07T00:00:00+00:00"
     },
     {
       "id": "news-4f74d0be6288",
@@ -77,13 +84,6 @@
       "id": "news-b29cd02dde08",
       "title": "The demand for frontier intelligence",
       "url": "https://openai.com/index/the-demand-for-frontier-intelligence",
-      "publisher": "OpenAI",
-      "published_at": "2026-12-02T20:00:00+00:00"
-    },
-    {
-      "id": "news-cb268dfcb2ff",
-      "title": "How Leave a Nest’s CIO caught an outdated slide with his dot",
-      "url": "https://openai.com/business/customer-stories/leave-a-nest",
       "publisher": "OpenAI",
       "published_at": "2026-12-02T20:00:00+00:00"
     }
