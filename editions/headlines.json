@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "task": "ai_headlines",
-  "checked_at": "2026-12-08T22:26:50.172921+00:00",
+  "checked_at": "2026-12-10T01:32:01.502976+00:00",
   "items": [
     {
       "id": "news-a01aee818330",
@@ -9,6 +9,41 @@
       "url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
       "publisher": "www.anthropic.com",
       "published_at": "2026-12-04T00:00:00+00:00"
+    },
+    {
+      "id": "news-9aaa3714ce73",
+      "title": "OpenAI and Moonshot partner to introduce earlier interventions to help prevent violence-related harm",
+      "url": "https://openai.com/index/violence-interventions-in-chatgpt",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-09T18:00:00+00:00"
+    },
+    {
+      "id": "news-8e6b1c07d0ac",
+      "title": "How Mazda and OpenAI are rethinking automotive design with Astra",
+      "url": "https://openai.com/index/mazda-openai-automotive-design-astra",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-09T16:00:00+00:00"
+    },
+    {
+      "id": "news-d07834eb3d56",
+      "title": "How much water and electricity does AI use?",
+      "url": "https://openai.com/index/how-much-water-and-electricity-does-ai-use",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-09T09:00:00+00:00"
+    },
+    {
+      "id": "news-39b148bd8d8c",
+      "title": "Can Your Agent's Memory Find the Answer? Introducing recall-eval",
+      "url": "https://huggingface.co/blog/recall-eval",
+      "publisher": "Hugging Face",
+      "published_at": "2026-12-09T00:00:00+00:00"
+    },
+    {
+      "id": "news-ca5273349a79",
+      "title": "Global models, local rivers: our flood forecasting pilot with the WMO",
+      "url": "https://research.google/blog/global-models-local-rivers-our-flood-forecasting-pilot-with-the-wmo/",
+      "publisher": "Google Research",
+      "published_at": "2026-12-08T22:34:04+00:00"
     },
     {
       "id": "news-ed1489c8631c",
@@ -51,41 +86,6 @@
       "url": "https://openai.com/index/joint-statement-recent-advances-cryptography",
       "publisher": "OpenAI",
       "published_at": "2026-12-05T09:00:00+00:00"
-    },
-    {
-      "id": "news-e7551dee97c1",
-      "title": "Commitment tuning: Training reasoning models without annotated rationales",
-      "url": "https://research.google/blog/commitment-tuning-training-reasoning-models-without-annotated-rationales/",
-      "publisher": "Google Research",
-      "published_at": "2026-12-04T16:05:12+00:00"
-    },
-    {
-      "id": "news-7dd96501f27b",
-      "title": "Expanding AI access for California’s public servants",
-      "url": "https://openai.com/index/expanding-ai-access-california-government",
-      "publisher": "OpenAI",
-      "published_at": "2026-12-04T16:00:00+00:00"
-    },
-    {
-      "id": "news-5eca8860eaeb",
-      "title": "Welcome Qwen 4: Cutting-edge intelligence on-device",
-      "url": "https://huggingface.co/blog/qwen4",
-      "publisher": "Hugging Face",
-      "published_at": "2026-12-04T00:00:00+00:00"
-    },
-    {
-      "id": "news-d5586bff1aad",
-      "title": "Sierra completes 3 months of work in 2 days with Codex",
-      "url": "https://openai.com/business/customer-stories/sierra-internal-ai-codex",
-      "publisher": "OpenAI",
-      "published_at": "2026-12-04T00:00:00+00:00"
-    },
-    {
-      "id": "news-22baa50f955c",
-      "title": "Introducing MedGemma 2: Our most capable open model for health AI developers",
-      "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
-      "publisher": "Google Research",
-      "published_at": "2026-12-03T17:11:00+00:00"
     }
   ]
 }

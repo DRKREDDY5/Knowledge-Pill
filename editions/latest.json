@@ -1,278 +1,8 @@
 {
   "schema_version": 1,
   "task": "daily_pills_collection",
-  "updated_at": "2026-12-08T22:27:43.053337+00:00",
+  "updated_at": "2026-12-10T01:33:22.457113+00:00",
   "packets": [
-    {
-      "date": "2026-11-22",
-      "timezone": "America/New_York",
-      "created_at": "2026-11-22T18:33:12.896344+00:00",
-      "topic": "RAG",
-      "language": "en",
-      "concept": "Comparing retrieved passages",
-      "news_window": "recent",
-      "source_warnings": [
-        {
-          "publisher": "Google DeepMind",
-          "reason": "ParseError"
-        }
-      ],
-      "router_engine": "TF-IDF + logistic regression",
-      "schema_version": 1,
-      "task": "daily_pills",
-      "status": "draft",
-      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
-      "generation_method": "fireworks",
-      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
-      "knowledge": {
-        "title": "Comparing Retrieved Passages: How a RAG System Picks Its Evidence",
-        "summary": "Retrieval-augmented generation (RAG) systems fetch multiple candidate passages from an external index and must compare them to decide which ones actually answer the query. This pill explains what comparing retrieved passages means, why it matters, and how to reason about it in practice.",
-        "story": "Imagine you ask three librarians the same question: 'What did the city council decide about the new bike lanes?' The first hands you a page from the council's official minutes. The second hands you a local news article about the meeting. The third hands you a blog post that mentions bike lanes but is really about parking. If you read only the blog post, you'd walk away with a confident but wrong answer. If you read all three side by side, you'd notice the minutes and the news article agree on the decision, while the blog post never actually addresses it. Comparing the passages — checking which one is on-topic, which ones corroborate each other, and which one is merely keyword-adjacent — is what turns a pile of documents into an answer you can trust.",
-        "connection": "That librarian scenario maps directly onto a RAG pipeline. The user's question is the query. The library is a dense vector index over a document corpus — in the original RAG paper, a dense index of Wikipedia accessed with a pre-trained neural retriever. The librarians are the retriever returning several top-scoring passages, and the reader deciding which pages to trust is the generator, a pre-trained seq2seq model that conditions on the retrieved text while producing its answer.",
-        "explanation": "In a RAG system, the retriever typically returns multiple passages ranked by similarity to the query, and the generator compares and weighs them. The original RAG formulation (Lewis et al.) comes in two variants: one conditions on the same set of retrieved passages for the entire generated sequence, while the other can consult different passages for different tokens of the output. Either way, the model is implicitly doing the work our reader did at the library: noticing which passage is actually responsive, which passages agree, and which are distractors that matched keywords without matching intent. Earlier work such as REALM showed why this matters — by retrieving and attending over documents during pre-training, fine-tuning, and inference, a model gains modular, interpretable access to knowledge instead of storing every fact in its parameters, and improved open-domain QA accuracy as a result. Comparing passages is also your main defense against retrieval failure: a single top-ranked passage can be stale, off-topic, or contradictory, but agreement across independent passages is a much stronger signal than any one score.",
-        "application": "In practice, you can apply this by never trusting rank #1 blindly. Retrieve several passages, inspect them for topical overlap and corroboration, and design your prompt so the generator cites which passage supports each claim. If two retrieved passages disagree, surface the conflict rather than letting the model silently pick one. Logging which passages were retrieved for which queries also gives you a concrete debugging tool: when answers go wrong, the first question is usually 'what did the retriever actually return?'",
-        "exercise": "Take a question you care about and run it through any retrieval tool (a search engine or a RAG demo). Collect the top three results. For two minutes, score each one: on-topic or keyword-only match? Do any two agree on the key fact? Note which single passage you would have trusted if you'd only read the top result, and whether comparing changed your conclusion.",
-        "question": "In RAG, why is comparing multiple retrieved passages more reliable than trusting only the top-ranked one?",
-        "answer": "Because retrieval scores measure similarity, not truth or relevance. The top passage can be stale, off-topic, or contradictory while still ranking first. Comparing several passages lets you (and the generator) check corroboration, spot distractors that matched keywords without matching intent, and surface conflicts instead of silently committing to one possibly wrong source.",
-        "limits": "The library analogy breaks down in an important way: our reader consciously evaluates each document, while a RAG generator weighs passages implicitly inside a neural network, and we cannot fully inspect that weighing. Also, multiple passages agreeing is not proof of correctness — retrieval indexes can contain duplicated or correlated errors, so agreement may just reflect a shared bad source rather than independent confirmation.",
-        "source_ids": [
-          "paper-2005.11401",
-          "paper-2002.08909"
-        ]
-      },
-      "news": {
-        "title": "Recent AI Developments: New TPUs, Researcher Access, and Agentic Phone Calls",
-        "overview": "Three recent items from the past two weeks: Google expands its eighth-generation TPU lineup, OpenAI broadens free ChatGPT access for academic researchers, and Google Research describes how Duplex evolved into Gemini-powered phone calls. Each is summarized from the publisher's own announcement, with claims attributed and limits flagged.",
-        "items": [
-          {
-            "headline": "Google adds TPU 8tx and 8i Max to its eighth-generation lineup",
-            "what_happened": "In a November 9, 2026 blog post, Google announced two new TPU systems. TPU 8tx targets secure, confidential inference: data and model weights stay protected and isolated in hardware even while being processed, which Google says suits regulated enterprises fine-tuning models on private data. TPU 8i Max pairs two TPU 8i chips on one package to double compute, SRAM, and HBM bandwidth, aimed at massive context windows and higher compute density per rack. Google also highlights PyTorch support via the open-sourced TorchTPU and open-source serving tools. These are the publisher's claims; the excerpt does not include independent benchmarks.",
-            "why_it_matters": "For developers, the practical relevance is workload fit: if you serve long-context or agentic applications, memory bandwidth is often the bottleneck, and 8i Max is pitched exactly at that problem. A useful analogy: instead of one fast cashier, the store put two cashiers and doubled the shelf space right behind them, so nobody waits for restocking. Confidential-compute hardware like 8tx could let teams run inference on sensitive data without building separate isolated clusters.",
-            "takeaway": "Performance figures such as 'up to 2x lower latency' are vendor-reported and workload-dependent. Before trying either system, inspect the published benchmark methodology, confirm which of your actual workloads (training, inference, long context) each system targets, and check regional availability and pricing on Google Cloud rather than assuming the headline numbers apply to you.",
-            "source_ids": [
-              "news-e9950a58c892"
-            ]
-          },
-          {
-            "headline": "OpenAI expands free ChatGPT access for academic researchers",
-            "what_happened": "On November 16, 2026, OpenAI announced it is expanding its ChatGPT for Academic Researchers program, aiming to reach up to 200,000 researchers worldwide. Applications for the next round open November 23, awarding 50,000 new grants first-come, first-served; each grant covers the recipient plus up to two collaborators with free ChatGPT Plus access. OpenAI reports 20,000 researchers in 33 countries joined the July pilot, and says that by default it does not use program data to train its models. It also moved from lottery-based to first-come selection after finding most pilot users stayed within Plus limits.",
-            "why_it_matters": "For academics and their collaborators, this is a low-cost way to test whether frontier chat models genuinely help with literature review, data wrangling, or drafting — the kind of everyday use case where a free Plus subscription removes the trial barrier. OpenAI's own survey suggesting work would have taken 'nearly twice as long' without AI is a self-reported participant estimate, not a controlled measurement, so treat it as anecdote rather than evidence.",
-            "takeaway": "Free access does not mean the tool is validated for your research domain, and eligibility terms, data-use defaults, and usage limits can change between rounds. Before applying, inspect the program's eligibility requirements and data-handling policy on OpenAI's page, and check whether your institution's rules permit sharing research data with third-party AI services.",
-            "source_ids": [
-              "news-2d7a5d6b20ff"
-            ]
-          },
-          {
-            "headline": "Google Research traces Duplex's evolution into Gemini-powered calling",
-            "what_happened": "A November 20, 2026 Google Research post describes how the Duplex voice-calling system, introduced in 2018, evolved through three architecture eras — narrow task-specific recurrent models, hybrid stacks pairing early generative models with deterministic state tracking, and a current unified stack built on Gemini that handles free-text task descriptions. The post says Duplex now powers Tasks in Gemini, calling businesses on a user's behalf, and cites design choices including AI disclosure at the start of every call and merchant opt-out. Google also states business information from Duplex calls has been shown in Search and Maps over one trillion times, a figure it shared in 2023.",
-            "why_it_matters": "For developers building voice or agentic systems, the post is a useful case study in grounding: web pre-training alone does not teach a model phone pragmatics like polite refusals, sub-second turn-taking, or noisy audio, so the stack layers custom acoustic and cadence models on top of the foundation model. The lesson generalizes: domain-specific latency and context handling often matter more than raw model capability.",
-            "takeaway": "This is a publisher's retrospective, not an independent evaluation — reliability rates, failure modes, and how often calls succeed are not disclosed. If you are considering similar agentic calling features, inspect the disclosure and opt-out mechanics, and test behavior with your own task types before assuming the described capabilities transfer.",
-            "source_ids": [
-              "news-536d4386c711"
-            ]
-          }
-        ],
-        "exercise": "Pick one of the three items and spend two minutes opening the primary source. Identify one claim that is a vendor or publisher measurement (for example, a latency or accuracy figure), and one design detail you could verify independently. Write down what evidence you would need to see before relying on the claim in your own work.",
-        "question": "The TPU 8i Max 'double the HBM bandwidth' figure and the researcher-survey time estimate are both publisher claims. What distinguishes how you should treat them?",
-        "answer": "Both are self-reported, but they differ in kind: the TPU figure is a hardware specification that can in principle be benchmarked independently, while the survey estimate is a subjective participant recollection with no control group. For the TPU, look for benchmark methodology and workload details; for the survey, treat it as anecdotal motivation, not measured productivity evidence."
-      },
-      "usage": {
-        "prompt_tokens": 6914,
-        "completion_tokens": 2297,
-        "total_tokens": 9211,
-        "prompt_tokens_details": {
-          "cached_tokens": 0
-        },
-        "completion_tokens_details": {
-          "accepted_prediction_tokens": null,
-          "reasoning_tokens": 42,
-          "rejected_prediction_tokens": null
-        }
-      },
-      "sources": [
-        {
-          "id": "paper-2005.11401",
-          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
-          "url": "https://arxiv.org/abs/2005.11401",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "paper-2002.08909",
-          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
-          "url": "https://arxiv.org/abs/2002.08909",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "news-e9950a58c892",
-          "title": "Our newest TPUs: 8tx and 8i Max, built for the agentic era",
-          "url": "https://blog.google/innovation-and-ai/infrastructure-and-cloud/global-network/tpu-8i-max-and-8tx/",
-          "publisher": "blog.google",
-          "published_at": "2026-11-09T00:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "discussion_points": 29,
-          "discovery_channel": "Hacker News link to primary source",
-          "topic": "Other"
-        },
-        {
-          "id": "news-2d7a5d6b20ff",
-          "title": "Broadening access to AI for scientists",
-          "url": "https://openai.com/index/expanding-chatgpt-for-academic-researchers",
-          "publisher": "OpenAI",
-          "published_at": "2026-11-16T17:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "topic": "RAG"
-        },
-        {
-          "id": "news-536d4386c711",
-          "title": "How Google Duplex evolved to also call businesses for you in Gemini",
-          "url": "https://research.google/blog/how-google-duplex-evolved-to-also-call-businesses-for-you-in-gemini/",
-          "publisher": "Google Research",
-          "published_at": "2026-11-20T23:30:30+00:00",
-          "evidence_type": "article_excerpt",
-          "topic": "Other"
-        }
-      ],
-      "id": "85a483d9432dacd4"
-    },
-    {
-      "date": "2026-11-22",
-      "timezone": "America/New_York",
-      "created_at": "2026-11-22T18:33:12.896344+00:00",
-      "topic": "RAG",
-      "language": "te",
-      "concept": "Comparing retrieved passages",
-      "news_window": "recent",
-      "source_warnings": [
-        {
-          "publisher": "Google DeepMind",
-          "reason": "ParseError"
-        }
-      ],
-      "router_engine": "TF-IDF + logistic regression",
-      "schema_version": 1,
-      "task": "daily_pills",
-      "status": "draft",
-      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
-      "generation_method": "fireworks",
-      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
-      "knowledge": {
-        "title": "RAGలో వెలికితీసిన passages పోల్చడం",
-        "summary": "Retrieval-Augmented Generation (RAG) మోడల్ ఒక ప్రశ్నకు సమాధానం ఇవ్వడానికి ముందు బాహ్య corpus నుంచి అనేక passages ని వెలికితీస్తుంది. ఈ పాఠంలో ఆ passages మధ్య వ్యత్యాసాలను పోల్చి చూడడం ఎందుకు ముఖ్యమో నేర్చుకుంటాం.",
-        "story": "లక్ష్మి ఒక చిన్న పట్టణంలో లైబ్రరీ అసిస్టెంట్. ఒక రోజు ఒక విద్యార్థి వచ్చి 'ఈ గ్రహం ఎంత దూరంలో ఉంది?' అని అడిగాడు. లక్ష్మి మూడు పుస్తకాలు తీసుకొచ్చింది — ఒకటి పాత ఎన్‌సైక్లోపీడియా, ఒకటి ఇటీవలి సైన్స్ పుస్తకం, మరొకటి ఒక మ్యాగజైన్ ఆర్టికల్. మూడింటిలో సంఖ్యలు కొద్దిగా భిన్నంగా ఉన్నాయి. లక్ష్మి మూడింటినీ పక్కపక్కన పెట్టి, ఏది అత్యంత ఇటీవలిది, ఏది విశ్వసనీయమైన మూలం, ఏ రెండు ఒకే విషయం చెబుతున్నాయి అని పోల్చింది. ఆ పోలిక ఆమెకు విద్యార్థికి నమ్మకమైన సమాధానం ఇవ్వడానికి, ఏ మూలం నుంచి వచ్చిందో చెప్పడానికి సహాయపడింది.",
-        "connection": "లక్ష్మి చేసిన పనే RAG మోడల్ లోపల జరిగే ప్రక్రియకు సారూపం. విద్యార్థి ప్రశ్న = user query; మూడు పుస్తకాలు = retriever వెలికితీసే బహుళ passages; పోలిక = మోడల్ ఆ passages మీద ఎటువంటి శ్రద్ధ (attention) పెట్టాలో నిర్ణయించడం; తుది సమాధానం = generated answer.",
-        "explanation": "RAG మోడల్స్ parametric memory (మోడల్ వెయిట్స్‌లో నిలిచిన జ్ఞానం) మరియు non-parametric memory (dense vector index రూపంలో ఉన్న బాహ్య corpus) రెండింటినీ కలిపి ఉపయోగిస్తాయి. Lewis et al. ప్రతిపాదించిన RAG నమూనాల్లో రెండు రకాలున్నాయి: ఒకటి మొత్తం generation అంతటా ఒకే set of retrieved passages పై ఆధారపడుతుంది; రెండో ప్రతి token కు వేరు వేరు passages ను ఉపయోగించగలదు. అంటే మోడల్ passages మధ్య నిరంతరం పోలిక చేస్తూ, ఏ passage లో ఏ భాగం ప్రస్తుత అవుట్‌పుట్‌కు ఉపయోగకరమో నిర్ణయిస్తుంది. REALM పేపర్ కూడా ఇదే సూత్రాన్ని చూపుతుంది: retriever ద్వారా వచ్చిన documents పై మోడల్ attend చేయడం వల్ల జ్ఞానం modular గా, interpretable గా లభిస్తుంది — మోడల్ ఏ document నుంచి ఏ విషయం తీసుకుందో చూడవచ్చు. పోలిక అంటే కేవలం స్కోర్లు చూడడం మాత్రమే కాదు: రెండు passages ఒకే విషయం చెప్తున్నాయా, విరుద్ధంగా ఉన్నాయా, ఒకటి ఇతరదానికి అనుబంధ సమాచారమిస్తున్నదా — ఇవన్నీ గుర్తించడం. ఇలా చేయడం వల్ల ఒకే తప్పుడు passage పై మోడల్ ఆధారపడే ప్రమాదం తగ్గుతుంది, సమాధానాలు ఎక్కువ నిర్దిష్టంగా, వాస్తవాధారంగా ఉండటానికి దోహదపడతాయని RAG పేపర్ నివేదిస్తుంది.",
-        "application": "డెవలపర్‌గా మీరు ఒక కంపెనీ knowledge-base chatbot నిర్మిస్తున్నారనుకోండి. Retriever టాప్-5 passages ఇచ్చినప్పుడు, వాటిని కేవలం క్రమంలో జోడించి మోడల్‌కు ఇవ్వకూడదు. బదులుగా: (1) passages మధ్య వైరుధ్యాలు ఉన్నాయో లేదో తనిఖీ చేయండి — ఉదాహరణకు రిఫండ్ విధానం రెండు డాక్యుమెంట్లలో భిన్నంగా ఉంటే దాన్ని గుర్తించండి; (2) ఏ passage లు ఒకే మూలం నుంచి వచ్చాయో, ఏవి ఇటీవలివి అనే metadata ని ప్రాంప్ట్‌లో చేర్చండి; (3) సమాధానంలో ఏ passage నుంచి ఏ భాగం వచ్చిందో citations గా చూపించండి. ఇది provenance అందించడానికి సహాయపడుతుంది — RAG పేపర్ గుర్తించిన ముఖ్య ప్రయోజనం.",
-        "exercise": "రెండు నిమిషాల వ్యాయామం: ఏదైనా ఒక ప్రశ్న తీసుకోండి (ఉదా: 'మా కంపెనీ వేడికల విధానం ఏమిటి?'). దానికి సంబంధించి రెండు భిన్న మూలాలను (రెండు డాక్యుమెంట్లు లేదా వెబ్ పేజీలు) చదవండి. ఇప్పుడు మూడు వరుసల పట్టిక రాయండి: (1) రెండూ అంగీకరించే అంశం, (2) వైరుధ్యం ఉన్న అంశం, (3) ఏది ఎక్కువ నమ్మదగినది మరియు ఎందుకు. ఇదే పోలిక ప్రక్రియను ఒక RAG పైప్‌లైన్‌లో మోడల్ లేదా reranker ద్వారా అమలు చేయవచ్చు.",
-        "question": "RAG లో ఒకే set of passages ని మొత్తం generation అంతటా ఉపయోగించే నమూనా, ప్రతి token కు వేరు passages ఉపయోగించే నమూనా మధ్య తేడా ఏమిటి?",
-        "answer": "మొదటి నమూనా (one formulation) ప్రశ్నకు వెలికితీసిన ఒకే set of passages పై మొత్తం సమాధానం అంతటా ఆధారపడుతుంది. రెండో నమూనా ప్రతి token ని ఉత్పత్తి చేసేటప్పుడు వేరు వేరు passages ను ఎంచుకోగలదు, దీనివల్ల సమాధానంలోని ప్రతి భాగానికి అత్యంత సంబంధిత passage నుంచి సమాచారం రావచ్చు.",
-        "limits": "ఈ సారూపం పరిమితులు: లక్ష్మి లాగా మోడల్ నిజంగా 'అర్థం చేసుకుని' పోల్చదు — అది attention స్కోర్ల ద్వారా గణితపరంగా బరువులు పెడుతుంది, కాబట్టి వైరుధ్యాలను ఎప్పుడూ గుర్తించదు. అలాగే retriever తప్పుడు లేదా అసంబంధిత passages ఇస్తే, పోలిక ఎంత మంచిదైనా ఫలితం పరిమితం. పైగా పేపర్లలోని ఫలితాలు నిర్దిష్ట benchmark లపై నివేదికలే; మీ డేటాపై అవే ప్రయోజనాలు రావని హామీ లేదు.",
-        "source_ids": [
-          "paper-2005.11401",
-          "paper-2002.08909"
-        ]
-      },
-      "news": {
-        "title": "ఈ వారం AI వార్తలు",
-        "overview": "ఇటీవలి రోజుల్లో మూడు ముఖ్యమైన అభివృద్ధులు: Google కొత్త TPU సిస్టమ్స్, OpenAI పరిశోధకులకు ChatGPT యాక్సెస్ విస్తరణ, Google Duplex నుంచి Gemini Tasks వరకు పరిణామం.",
-        "items": [
-          {
-            "headline": "Google కొత్త TPU 8tx, 8i Max సిస్టమ్స్ ప్రకటించింది",
-            "what_happened": "Google బ్లాగ్ (నవంబర్ 9, 2026) ప్రకారం, ఎనిమిదో తరం TPU పోర్ట్‌ఫోలియోలో రెండు కొత్త సిస్టమ్స్ చేర్చింది. TPU 8tx సున్నితమైన డేటా కోసం hardware-level confidential inference అందిస్తుంది — డేటా ప్రాసెసింగ్ సమయంలో కూడా రక్షితంగా ఉంటుంది. TPU 8i Max రెండు 8i చిప్‌లను ఒకే ప్యాకేజీలో కలిపి, massive context windows కోసం డబుల్ compute, SRAM, HBM bandwidth అందిస్తుంది.",
-            "why_it_matters": "డెవలపర్లకు దీని అర్థం: రెగ్యులేటెడ్ పరిశ్రమల్లో (ఆరోగ్యం, ఆర్థిక వ్యవస్థ) సున్నితమైన డేటాతో మోడల్స్ నడపడానికి, ప్రైవేట్ fine-tuning చేయడానికి 8tx ఉపయోగపడుతుంది; పెద్ద codebase లు లేదా సుదీర్ఘ డాక్యుమెంట్లను ఒకేసారి అనలైజ్ చేసే agentic వర్క్‌లోడ్లకు 8i Max ఉపకరిస్తుంది. సారూపం: 8tx ఒక తాళం వేసిన గది లాంటిది — పని జరుగుతున్నా తలుపు తీయదు; 8i Max ఒకే టేబుల్ పై ఎక్కువ పుస్తకాలు పరచగలిగే పెద్ద డెస్క్ లాంటిది.",
-            "takeaway": "ఇవి publisher చేసిన ప్రకటనలే; పేర్కొన్న benchmark ఫలితాలు (InferenceX, AgentX) Google ప్రచురించినవే. ప్రయత్నించే ముందు మీ వర్క్‌లోడ్ కు ఏ సిస్టమ్ సరిపోతుందో, ధర-పనితీరు వివరాలు, PyTorch/vLLM మద్దతు పరిస్థితి Google Cloud డాక్యుమెంటేషన్‌లో స్వయంగా సరిచూడండి.",
-            "source_ids": [
-              "news-e9950a58c892"
-            ]
-          },
-          {
-            "headline": "OpenAI పరిశోధకులకు ChatGPT ఉచిత యాక్సెస్ కార్యక్రమం విస్తరణ",
-            "what_happened": "OpenAI (నవంబర్ 16, 2026) తన ChatGPT for Academic Researchers కార్యక్రమాన్ని విస్తరిస్తూ, ప్రపంచవ్యాప్తంగా 2,00,000 మంది పరిశోధకులకు లక్ష్యంగా 50,000 కొత్త grants ప్రకటించింది. ప్రతి grant లో అర్జిదారుకు, ఇద్దరు సహకారులకు ChatGPT Plus ఉచితం. అర్జీలు నవంబర్ 23 నుంచి first-come, first-served ప్రాతిపదికన తెరుచుకుంటాయి. జూలైలో ప్రారంభమైన పైలట్‌లో 33 దేశాల 20,000 మంది చేరారు.",
-            "why_it_matters": "పరిశోధనా రంగంలో పనిచేసే డెవలపర్లు లేదా అకాడెమిక్ జట్లకు ఇది frontier మోడల్స్ ని ఖర్చు లేకుండా ప్రయోగించే అవకాశం. ఉదాహరణకు, మ్యూజియం సేకరణల ఫోటోలను searchable databases గా మార్చడం వంటి పనుల్లో పాల్గొన్నవారి ఉదాహరణలు OpenAI పేర్కొంది. డిఫాల్ట్‌గా ఈ కార్యక్రమంలో పంచుకున్న డేటా model training కి ఉపయోగించబడదని కూడా తెలిపారు.",
-            "takeaway": "ఇది OpenAI స్వంత ప్రకటన; 'పరిశోధన వేగం రెట్టింపు' వంటి అంచనాలు పాల్గొన్నవారి స్వీయ-నివేదికలపై ఆధారపడి ఉన్నాయి. అర్జీ చేసే ముందు eligibility నియమాలు, Plus usage limits, డేటా గోప్యతా నిబంధనలను అధికారిక పేజీలో సరిచూడండి.",
-            "source_ids": [
-              "news-2d7a5d6b20ff"
-            ]
-          },
-          {
-            "headline": "Google Duplex నుంచి Gemini Tasks వరకు: ఏకదశాబ్దపు పరిణామం",
-            "what_happened": "Google Research బ్లాగ్ (నవంబర్ 20, 2026) Duplex ఆర్కిటెక్చర్ పరిణామాన్ని వివరించింది: 2018లో పరిమిత రంగాల (restaurant bookings వంటివి) కోసం custom RNN మోడల్స్‌తో ప్రారంభమై, 2022లో LaMDA వంటి generative మోడల్స్‌తో hybrid stacks గా మారి, ఇప్పుడు Gemini ఆధారిత ఏకీకృత stack గా రూపుదిద్దుకుంది. ఈ వారం Tasks in Gemini లో లాంచ్ అయిన ఈ సామర్థ్యం వినియోగదారు తరపున వ్యాపారాలకు ఫోన్ చేసి బుకింగ్స్, సమాచారం కోసం ప్రయత్నిస్తుంది. ప్రతి కాల్ ప్రారంభంలో AI అని స్పష్టంగా చెప్పడం, వ్యాపారులకు opt-out అవకాశం వంటి నిబంధనలు కూడా వివరించారు.",
-            "why_it_matters": "ఇది agentic AI యొక్క ఆచరణాత్మక ఉదాహరణ: ఆన్‌లైన్ booking form లేని చిన్న వ్యాపారంతో సంభాషణ ద్వారా పని నిర్వహించడం. డెవలపర్ దృష్టికోణం నుంచి, ప్రారంభంలో ప్రతి పనికి ప్రత్యేక మోడల్స్ నిర్మించడం నుంచి free-text prompts తో కొత్త పనులకు generalize చేయగల ఏకీకృత సిస్టమ్ వరకు మారడం ఒక ముఖ్యమైన ఆర్కిటెక్చర్ పాఠం.",
-            "takeaway": "ఇది Google స్వంత కథనం; సబ్-సెకండ్ latency, noisy environments లో పనితీరు వంటి వాదనలు స్వతంత్రంగా ధృవీకరించబడలేదు. ఈ ఫీచర్‌ను ఉపయోగించే ముందు మీ ప్రాంతంలో అందుబాటులో ఉందో, ఏ పనులకు మద్దతు ఉందో, వ్యాపారుల opt-out ఎంపికలు ఎలా పనిచేస్తాయో Gemini సహాయ డాక్యుమెంటేషన్‌లో తనిఖీ చేయండి.",
-            "source_ids": [
-              "news-536d4386c711"
-            ]
-          }
-        ],
-        "exercise": "రెండు నిమిషాల సోర్స్-చెక్ వ్యాయామం: పై మూడు వార్తల్లో ఒకదాన్ని ఎంచుకోండి. అసలు మూలాన్ని తెరిచి, ఈ మూడు ప్రశ్నలకు సమాధానం రాయండి: (1) ఈ సమాచారం publisher చేసిన వాదనా, లేదా స్వతంత్ర ధృవీకరణా? (2) ఏ benchmark లేదా గణాంకాలు పేర్కొన్నారు, వాటిని ఎవరు కొలిచారు? (3) మీరు దీన్ని ఉపయోగించే ముందు ఏ పరిమితిని తప్పనిసరిగా తనిఖీ చేయాలి?",
-        "question": "TPU 8tx, TPU 8i Max ల మధ్య ప్రధాన వ్యత్యాసం ఏమిటి?",
-        "answer": "TPU 8tx సున్నితమైన డేటా కోసం hardware-level confidential inference (ప్రాసెసింగ్ సమయంలో కూడా డేటా రక్షణ) పై దృష్టి పెడుతుంది; TPU 8i Max massive context windows మరియు అధిక compute density కోసం రెండు చిప్‌లను ఒకే ప్యాకేజీలో కలిపి డబుల్ compute, SRAM, HBM bandwidth అందిస్తుంది."
-      },
-      "usage": {
-        "prompt_tokens": 6914,
-        "completion_tokens": 11051,
-        "total_tokens": 17965,
-        "prompt_tokens_details": {
-          "cached_tokens": 0
-        },
-        "completion_tokens_details": {
-          "accepted_prediction_tokens": null,
-          "reasoning_tokens": 42,
-          "rejected_prediction_tokens": null
-        }
-      },
-      "sources": [
-        {
-          "id": "paper-2005.11401",
-          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
-          "url": "https://arxiv.org/abs/2005.11401",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "paper-2002.08909",
-          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
-          "url": "https://arxiv.org/abs/2002.08909",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "news-e9950a58c892",
-          "title": "Our newest TPUs: 8tx and 8i Max, built for the agentic era",
-          "url": "https://blog.google/innovation-and-ai/infrastructure-and-cloud/global-network/tpu-8i-max-and-8tx/",
-          "publisher": "blog.google",
-          "published_at": "2026-11-09T00:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "discussion_points": 29,
-          "discovery_channel": "Hacker News link to primary source",
-          "topic": "Other"
-        },
-        {
-          "id": "news-2d7a5d6b20ff",
-          "title": "Broadening access to AI for scientists",
-          "url": "https://openai.com/index/expanding-chatgpt-for-academic-researchers",
-          "publisher": "OpenAI",
-          "published_at": "2026-11-16T17:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "topic": "RAG"
-        },
-        {
-          "id": "news-536d4386c711",
-          "title": "How Google Duplex evolved to also call businesses for you in Gemini",
-          "url": "https://research.google/blog/how-google-duplex-evolved-to-also-call-businesses-for-you-in-gemini/",
-          "publisher": "Google Research",
-          "published_at": "2026-11-20T23:30:30+00:00",
-          "evidence_type": "article_excerpt",
-          "topic": "Other"
-        }
-      ],
-      "id": "3a7e704746f147d6"
-    },
     {
       "date": "2026-11-24",
       "timezone": "America/New_York",
@@ -3392,6 +3122,240 @@
         }
       ],
       "id": "33ebe5080bb56d92"
+    },
+    {
+      "date": "2026-12-09",
+      "timezone": "America/New_York",
+      "created_at": "2026-12-10T01:32:01.502976+00:00",
+      "topic": "RAG",
+      "language": "en",
+      "concept": "Knowing when evidence is missing",
+      "news_window": "recent",
+      "source_warnings": [
+        {
+          "publisher": "Google DeepMind",
+          "reason": "ParseError"
+        }
+      ],
+      "router_engine": "TF-IDF + logistic regression",
+      "schema_version": 1,
+      "task": "daily_pills",
+      "status": "draft",
+      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
+      "generation_method": "fireworks",
+      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
+      "knowledge": {
+        "title": "Knowing When Evidence Is Missing: The RAG Skill Nobody Teaches",
+        "summary": "Retrieval-augmented generation (RAG) grounds a language model in documents fetched at query time, but the real skill is recognizing when the retrieved evidence is absent, irrelevant, or insufficient — and having the system say so instead of guessing.",
+        "story": "Imagine a librarian named Priya. A visitor asks, \"What was the attendance at the Riverside town meeting last March?\" Priya searches the archive. She finds a folder on Riverside town meetings, but the March minutes are missing — someone borrowed them and never returned them. A careless librarian might hand over the nearest-looking document anyway, or worse, answer from memory of similar towns. A good librarian says: \"I found the folder, but the specific record you need isn't here. I can tell you about February and April, or help you contact the town clerk.\" The difference between these two librarians is not search skill — it is the honesty to distinguish \"I found the answer\" from \"I found something nearby.\"",
+        "connection": "That distinction maps directly onto RAG systems. The retriever is Priya searching the archive: it fetches passages from an index. The generator is the librarian speaking to the visitor: it composes an answer. The RAG paradigm, introduced for knowledge-intensive NLP tasks, combines a pre-trained seq2seq model (parametric memory) with a dense vector index accessed by a neural retriever (non-parametric memory), and was shown to produce more specific and factual generation than a parametric-only baseline. REALM took a similar approach, adding a latent knowledge retriever to language model pre-training and noting benefits like interpretability and modularity. But neither paper eliminates the core failure mode: the retriever always returns something, because it is built to rank and fetch, not to declare emptiness. The March minutes problem — the query's answer simply not existing in the corpus — is invisible unless the system is explicitly designed to detect it.",
+        "explanation": "In a RAG pipeline, \"evidence is missing\" can mean several distinct things. First, the corpus genuinely lacks the fact (the minutes were never filed). Second, the retriever failed to surface the right document even though it exists — dense retrieval is approximate, and a semantically similar but wrong passage can outrank the correct one. Third, the evidence exists but is insufficient: it partially addresses the question or conflicts with other passages. Each case demands a different response, from expanding the corpus to tuning the retriever to abstaining. Systems that conflate them produce confident-sounding answers built on thin or absent grounding, which is precisely the failure RAG was meant to prevent.",
+        "application": "In practice, build an explicit evidence-sufficiency check into your pipeline. Set a retrieval score threshold below which the system abstains or asks a clarifying question. Prompt the generator to cite which retrieved passages support each claim, and flag answers where no passage directly supports the core assertion. Log queries that trigger abstentions — they are your corpus gap report, telling you what documents to add. For a customer-support bot, this is the difference between \"I don't have that policy detail, let me connect you to a human\" and a confidently invented refund rule.",
+        "exercise": "Take any RAG demo you have access to (or imagine one over a small document set). Spend two minutes writing down three test questions: one the corpus can answer, one it partially answers, and one it cannot answer at all. Run or trace them mentally and note where the pipeline would break — does the retriever return low scores, or does the generator paper over the gap with plausible text? Write one sentence describing how your system should behave differently in each case.",
+        "question": "A RAG system's retriever returns three passages with low similarity scores for a query. Why is returning them anyway often worse than returning nothing, and what should the system do instead?",
+        "answer": "Because the generator will likely weave the weak passages into a confident answer even though they do not actually support it, producing an ungrounded response that looks grounded. The system should treat low scores as a signal of missing evidence and abstain, ask for clarification, or escalate — and log the query as a corpus gap.",
+        "limits": "The librarian analogy understates the difficulty of the real problem. Priya knows when a folder is empty; a retriever's similarity scores are continuous and noisy, with no clean boundary between \"weak evidence\" and \"no evidence.\" Thresholds are corpus- and embedding-dependent, and a passage can score highly while being subtly wrong. The analogy also hides that the generator itself has parametric knowledge that can leak into answers regardless of retrieval quality — the original RAG paper's motivation was precisely that parametric memory alone is limited, but it never disappears.",
+        "source_ids": [
+          "paper-2005.11401",
+          "paper-2002.08909"
+        ]
+      },
+      "news": {
+        "title": "Recent Developments: Capability Metrics and AI-Assisted Vulnerability Response",
+        "overview": "Two recent items from AI labs: one on using pretraining loss as a frontier-pacing metric, and one on using coding agents to coordinate responses to critical software vulnerabilities. Both are publisher accounts of their own work, so treat claims as self-reported.",
+        "items": [
+          {
+            "headline": "Anthropic publishes pretraining loss curves and argues loss alone cannot pace AI progress",
+            "what_happened": "In a December 4, 2026 article, Anthropic's Jared Kaplan responds to OpenAI's chief scientist sharing pretraining loss trends, and publishes Anthropic's own loss curve. Pretraining loss measures how well a raw pretrained model compresses text, before the reinforcement learning stage. Kaplan argues loss is useful for forecasting but has three drawbacks as a safety limit: it misses capability gains from RL, it can be gamed, and limiting only pretraining would push labs to scale RL instead. He points to examples where models with near-identical losses scored differently on a capability index, and notes most frontier Claude models this year were reportedly trained with less than 1e26 FLOPs.",
+            "why_it_matters": "For developers, this is a reminder that a single training metric rarely tells you how a model will behave on your task. Two models with similar pretraining loss can differ meaningfully after post-training — so benchmark on your own workload rather than inferring capability from training statistics. Analogy: judging a chef only by how fast they chop vegetables ignores everything that happens in the oven.",
+            "takeaway": "This is a lab's own argument about its own measurements; loss scales are not comparable across labs because datasets and codebases differ. Before citing these numbers, read the full article for how the capability index was constructed and which comparisons the authors themselves flag as not like-for-like.",
+            "source_ids": [
+              "news-a01aee818330"
+            ]
+          },
+          {
+            "headline": "OpenAI describes using Codex to trace and coordinate response to a .NET vulnerability",
+            "what_happened": "A December 8, 2026 OpenAI post describes working with Searchlight Cyber after a researcher found a vulnerability chain, named NemesIIS, in .NET software shared by Microsoft Exchange Server and SharePoint Server. OpenAI says Codex was used to analyze binaries for both products, that findings were independently verified in controlled environments on systems OpenAI owned, and that the impact differed: unauthenticated remote code execution on the tested Exchange server, but authenticated access required on the tested SharePoint server. Findings were reported to Microsoft and CISA, and Microsoft has released a security update that OpenAI says indicates the issue extends beyond those two products.",
+            "why_it_matters": "The concrete value for security teams is triage speed: the same underlying flaw can affect products differently depending on configuration, and AI assistance may shorten the work of determining which of your servers are exposed and in what way. For a small organization, the practical action is the same as ever — apply the vendor's security update and check where affected .NET Framework versions are installed.",
+            "takeaway": "This is a vendor's account of its own tooling in its own lab; the verification claims are OpenAI's, not independently audited here. Before relying on AI-assisted vulnerability analysis, confirm the official Microsoft advisory and patch guidance, and note that AI-discovered flaws also lower the barrier for attackers, which OpenAI itself acknowledges.",
+            "source_ids": [
+              "news-ed1489c8631c"
+            ]
+          }
+        ],
+        "exercise": "Pick either article and spend two minutes locating the primary source yourself. Identify one claim that is the publisher's own report (for example, internal test results or loss measurements) and one externally checkable fact (such as a public security advisory). Note which claims you could verify independently today.",
+        "question": "Why should you treat a lab's published loss curve or internal vulnerability testing differently from an independently verified result?",
+        "answer": "Both are self-reported by the party with the strongest incentive to look good, and key details — datasets, test environments, methodology — are not fully auditable from outside. They are useful signals and starting points, but conclusions should be checked against independent evidence such as public advisories, reproducible benchmarks, or third-party analysis before being relied on."
+      },
+      "usage": {
+        "prompt_tokens": 5158,
+        "completion_tokens": 1985,
+        "total_tokens": 7143,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "reasoning_tokens": 62,
+          "rejected_prediction_tokens": null
+        }
+      },
+      "sources": [
+        {
+          "id": "paper-2005.11401",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "url": "https://arxiv.org/abs/2005.11401",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "paper-2002.08909",
+          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+          "url": "https://arxiv.org/abs/2002.08909",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "news-a01aee818330",
+          "title": "Measuring model capabilities for pacing the frontier",
+          "url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
+          "publisher": "www.anthropic.com",
+          "published_at": "2026-12-04T00:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "discussion_points": 186,
+          "discovery_channel": "Hacker News link to primary source",
+          "topic": "Agents"
+        },
+        {
+          "id": "news-ed1489c8631c",
+          "title": "Scaling a coordinated response to critical vulnerabilities",
+          "url": "https://openai.com/index/vulnerability-response-with-ai",
+          "publisher": "OpenAI",
+          "published_at": "2026-12-08T18:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "topic": "RAG"
+        }
+      ],
+      "id": "5693b0d9e0cc559e"
+    },
+    {
+      "date": "2026-12-09",
+      "timezone": "America/New_York",
+      "created_at": "2026-12-10T01:32:01.502976+00:00",
+      "topic": "RAG",
+      "language": "te",
+      "concept": "Knowing when evidence is missing",
+      "news_window": "recent",
+      "source_warnings": [
+        {
+          "publisher": "Google DeepMind",
+          "reason": "ParseError"
+        }
+      ],
+      "router_engine": "TF-IDF + logistic regression",
+      "schema_version": 1,
+      "task": "daily_pills",
+      "status": "draft",
+      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
+      "generation_method": "fireworks",
+      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
+      "knowledge": {
+        "title": "RAGలో సాక్ష్యం లేనప్పుడు గుర్తించడం",
+        "summary": "Retrieval-Augmented Generation (RAG) వ్యవస్థల్లో మోడల్ వద్ద ఉన్న పరామితిపరమైన (parametric) జ్ఞానంతో పాటు, బాహ్య ఇండెక్స్ నుంచి డాక్యుమెంట్లను వెలికితీసి (retrieve) ఉపయోగించుకుంటారు. కానీ రిట్రీవర్ ఎప్పుడైనా సరైన సాక్ష్యాన్ని తెస్తాడనే హామీ లేదు. సాక్ష్యం లేని సందర్భాల్లో వ్యవస్థ నిశ్చయాత్మకంగా 'తెలియదు' అని చెప్పేలా డిజైన్ చేయడం, దానిని ఎలా పరీక్షించడం అనేదే ఈ పాఠం యొక్క కేంద్ర ఆలోచన.",
+        "story": "ఒక ఊరిలో లైబ్రరీ అసిస్టెంట్ అయిన లత పని చేస్తుంది. పాఠశాల పిల్లలు ప్రశ్నలు తీసుకువస్తే, ఆమె అరల్లో పుస్తకాలు వెతికి సమాధానం చెబుతుంది. ఒకరోజు ఒక విద్యార్థి 'మా గ్రామంలో 1972లో ఎన్ని కుటుంబాలు ఉండేవి?' అని అడిగాడు. లత అరల్లో వెతికింది — దగ్గరగా అనిపించే పుస్తకాలు దొరికాయి, కానీ అందులో ఆ సంఖ్య లేదు. ఇదిగో అన్నట్టు తన అంచనాను సమాధానంగా చెబితే? చెప్పకూడదు. ఆమె చేసిన సరైన పని: 'ఈ పుస్తకాల్లో ఆ సమాచారం లేదు, జనగణన కార్యాలయం చూడు' అని చెప్పడం. మరోసారి మరో విద్యార్థి రసాయన శాస్త్రం ప్రశ్న అడిగాడు; లతకు ఆ ప్రశ్న అర్థం కాలేదు, కానీ పక్కనున్న పుస్తకం పేరు చూసి దాన్నే ఇచ్చింది — అది తప్పు పని. సాక్ష్యం లేదని గుర్తించడం, దొరికిన దానిలో సమాధానం లేదని గుర్తించడం — ఇవి రెండు వేర్వేరు నైపుణ్యాలు.",
+        "connection": "ఈ కథలో లత రిట్రీవర్ + జనరేటర్ కాంబినేషన్ లాంటిది. అరలు = డాక్యుమెంట్ ఇండెక్స్ (non-parametric memory). ఆమె తల్లిదండ్రుల నుంచి విన్న పాత కథలు = మోడల్ పరామితుల్లో దాగిన జ్ఞానం (parametric memory). 'పుస్తకం దొరికింది కానీ సమాధానం లేదు' అనే పరిస్థితి = retrieved contextలో సమాధానం లేకపోవడం. 'అర్థం కాకపోయినా పుస్తకం ఇచ్చేసింది' = సంబంధం లేని passages మీద hallucination చేయడం.",
+        "explanation": "RAG పరిశోధన ప్రకారం, పెద్ద భాషా మోడల్స్ వాస్తవాలను పరామితుల్లో నిల్వ చేస్తాయి కానీ ఆ జ్ఞానాన్ని ఖచ్చితంగా యాక్సెస్ చేయడంలో, అప్‌డేట్ చేయడంలో, మూలాలు (provenance) చూపడంలో పరిమితులు ఉన్నాయి. అందుకే Lewis తదితరుల RAG పనిలో pre-trained seq2seq మోడల్ (parametric memory) తో పాటు dense vector index (Wikipedia లాంటి కార్పస్) ను neural retriever తో యాక్సెస్ చేసే నాన్-పరామితిపరమైన మెమరీ కలుపబడింది. REALM కూడా latent knowledge retriever ద్వారా పెద్ద కార్పస్ నుంచి డాక్యుమెంట్లను retrieve చేసి attend చేస్తుంది; దీని వల్ల interpretability, modularity లాంటి ప్రయోజనాలు వస్తాయి. కానీ రెండు విధానాల్లోనూ రిట్రీవర్ సరైన డాక్యుమెంట్ తెచ్చాడో లేదో చూసే మెకానిజం అవసరం. సాక్ష్యం లేనప్పుడు గుర్తించడం అంటే మూడు చెక్‌లు: (1) retrieval స్కోర్లు — అన్ని passages తక్కువ similarity తో ఉన్నాయా, (2) grounding check — జనరేట్ చేసిన వాక్యంలోని వాదనలు retrieved context లో నిజంగా ఉన్నాయా, (3) abstention path — రెండూ విఫలమైతే 'తెలియదు' అని చెప్పే స్పష్టమైన మార్గం.",
+        "application": "మీ టీమ్ internal docs మీద Q&A బాట్ నిర్మిస్తుంటే: retrieval తర్వాత top-k passages యొక్క similarity scores ఒక threshold కంటే తక్కువ ఉంటే జనరేటర్‌కు వెళ్ళకుండా 'సంబంధిత డాక్యుమెంట్ కనబడలేదు' అని రిటర్న్ చేయండి. జవాబు వచ్చాక, ప్రతి ముఖ్య వాదనకు source citation ఉందో లేదో తనిఖీ చేసే సాధారణ grounding check జోడించండి. ఇలా చేస్తే ఇండెక్స్‌లో లేని విషయాల గురించి బాట్ విశ్వసనీయంగా అనిపించే కల్పిత సమాధానాలు ఇవ్వడం తగ్గుతుంది.",
+        "exercise": "రెండు నిమిషాల వ్యాయామం: మీ కంప్యూటర్ ముందు కూర్చొని, మీ RAG సిస్టమ్ (లేదా ప్లాన్ చేస్తున్నది) గురించి మూడు ప్రశ్నలు రాయండి — ఒకటి ఇండెక్స్‌లో ఖచ్చితగా ఉండేది, ఒకటి పాక్షికంగా ఉండేది, ఒకటి అస్సలు లేనిది. ప్రతి దానికి సిస్టమ్ ఏ ప్రవర్తన చూపిస్తుందో (సరైన జవాబు / పాక్షిక జవాబు / 'తెలియదు') ఊహించి రాయండి. అవకాశం ఉంటే నిజంగా రన్ చేసి ఊహలతో పోల్చండి.",
+        "question": "RAG సిస్టమ్‌లో 'సాక్ష్యం లేదు' అని నిర్ణయించడానికి ఉపయోగించే మూడు చెక్‌లు ఏమిటి?",
+        "answer": "(1) Retrieval similarity scores తక్కువగా ఉన్నాయో లేదో చూడటం, (2) జనరేట్ చేసిన వాదనలు retrieved context లో నిజంగా ఉన్నాయో లేదో grounding check చేయడం, (3) రెండూ విఫలమైతే 'తెలియదు' అని చెప్పే స్పష్టమైన abstention మార్గం ఉంచడం.",
+        "limits": "ఈ ఉపమానం పరిమితం: లతకు పుస్తకంలో సమాధానం లేదని చదివి తెలుస్తుంది; కానీ నిజమైన మోడల్స్‌లో 'సమాధానం లేదు' అని సూటిగా చెప్పే సిగ్నల్ లేదు — similarity score తక్కువగా ఉన్నా సమాధానం ఉండే అవకాశం, ఎక్కువగా ఉన్నా సంబంధం లేకపోవడం జరుగుతుంది. Threshold లు dataset, embedding model మీద ఆధారపడతాయి; ఒకే సిగ్నల్ మీద ఆధారపడకూడదు. అలాగే పరామితిపరమైన జ్ఞానం (మోడల్ తనకున్నది) వల్ల వచ్చే సమాధానాలను grounding check పూర్తిగా పట్టుకోకపోవచ్చు.",
+        "source_ids": [
+          "paper-2005.11401",
+          "paper-2002.08909"
+        ]
+      },
+      "news": {
+        "title": "ఇటీవలి అభివృద్ధులు: capability కొలతలు, AI-ఆధారిత vulnerability response",
+        "overview": "ఈ వారం రెండు మూలాలు: Anthropic pretraining loss ను pacing కొలతగా వాడే అంశంపై విశ్లేషణ ప్రచురించింది; OpenAI Codex, Daybreak మోడల్స్‌ను ఉపయోగించి .NET లోని ఒక తీవ్రమైన vulnerability కు coordinated response ఎలా నడిపిందో వివరించింది. రెండూ ప్రచురణకర్తల వాదనలే; స్వతంత్ర ధృవీకరణ లేదు.",
+        "items": [
+          {
+            "headline": "Anthropic: pretraining loss ఒక పేసింగ్ కొలతగా — ప్రయోజనాలు, లోపాలు",
+            "what_happened": "Anthropic చీఫ్ సైన్స్ ఆఫీసర్ Jared Kaplan రాసిన వ్యాసం ప్రకారం, OpenAI చీఫ్ సైంటిస్ట్ ముందుగా pretraining loss trend ను షేర్ చేయడంపై స్పందనగా, Anthropic తన సొంత pretraining loss curve ను ప్రచురించింది. Loss అంటే raw pretrained LLM టెక్స్ట్‌ను ఎంత బాగా compress చేయగలదో కొలిచే సూచిక; RL దశ మీద ఆధారపడదు. వ్యాసం loss మూడు లోపాలను పేర్కొంటుంది: RL తెచ్చిన capability పెరుగుదలను loss చూపదు, దీన్ని game చేయడం సులభం, loss మీద మాత్రమే పరిమితులు పెడితే labs RL వైపు మళ్లుతాయి. ఉదాహరణగా, GPT-4.5 loss o3 కంటే తక్కువగా ఉన్నా, AECI స్కోర్లలో o3 (149) GPT-4.5 (137) కంటే ఎక్కువని వ్యాసం చెబుతుంది.",
+            "why_it_matters": "డెవలపర్లకు పాఠం: ఒకే ఒక్క అగ్రిగేట్ నెంబర్ మీద ఆధారపడి సిస్టమ్ సామర్థ్యాన్ని అంచనా వేయకూడదు. RAG సందర్భంలో ఇది నేరుగా వర్తిస్తుంది — retrieval score ఒకే ఒక్క మెట్రిక్‌గా వాడితే, అది మిస్ చేసే అంశాలు (grounding, freshness, abstention) కనిపించవు. ఇది ఒక స్పష్టమైన ఉపమానం లాగే: loss = ఒకే థర్మామీటర్‌తో ఆరోగ్యాన్ని అంచనా వేయడం లాంటిది.",
+            "takeaway": "ఇది ప్రచురణకర్త సొంత డేటా, స్వతంత్రంగా ధృవీకరించబడలేదు; వ్యాసమే కూడా loss curves ల్యాబ్‌ల మధ్య పోల్చదగినవి కావని అంగీకరిస్తుంది. ప్రయత్నించే ముందు: మీ సిస్టమ్‌లో ఏ మెట్రిక్స్ ఏ అంశాన్ని కొలుస్తున్నాయి, ఏవి game చేయబడగలవో, RL/ఫైన్-ట్యూనింగ్ వంటి తర్వాతి దశలు ఆ కొలతలో కనిపిస్తాయో లేదో సమీక్షించండి.",
+            "source_ids": [
+              "news-a01aee818330"
+            ]
+          },
+          {
+            "headline": "OpenAI: Codex, Daybreak మోడల్స్‌తో .NET vulnerability (NemesIIS) కు coordinated response",
+            "what_happened": "OpenAI డిసెంబర్ 8, 2026 పోస్ట్ ప్రకారం, Searchlight Cyber పరిశోధకుడు Adam Kues Codex, OpenAI Daybreak మోడల్స్ ఉపయోగించి Windows లోని .NET లో తీవ్రమైన vulnerability (NemesIIS) కనుగొన్నారు. OpenAI కథనం చెప్పేది: Microsoft Exchange Server, SharePoint Server ఒకే సాఫ్ట్‌వేర్‌ను వేర్వేరుగా వాడటంతో, ఒకదానికి ఉన్న రిస్క్ మరొకదానికి వర్తించకపోవచ్చు. OpenAI Codex తో రెండు ప్రొడక్ట్ల బైనరీలను విశ్లేషించి, తమ స్వంత నియంత్రిత వాతావరణాల్లో ధృవీకరించారు: Exchange లో unauthenticated RCE, SharePoint లో అధికారం ఉన్న ఖాతా అవసరం. Microsoft కు నివేదించి, CISA కు తెలియజేసి, patch వచ్చే వరకు తాత్కాలిక రక్షణలు రూపొందించి పరీక్షించారు. Microsoft security update ఈ vulnerability Exchange, SharePoint కు మించి విస్తరించి ఉండవచ్చని సూచిస్తుంది.",
+            "why_it_matters": "భద్రతా టీమ్‌లకు ఇది ముఖ్యమైన కేస్ స్టడీ: ఒకే flaw వేర్వేరు ప్రొడక్ట్లలో వేర్వేరు ప్రభావాలు చూపగలదు, కాబట్టి మీ వాతావరణంలో ఏ వెర్షన్లు, ఏ configurations ప్రభావితమయ్యాయో వేరుగా తనిఖీ చేయాలి. ఉపమానంగా: ఇది ఒకే వ్యాధి వేర్వేరు రోగులలో వేర్వేరు లక్షణాలు చూపడం లాంటిది — ఒక రోగి నుంచి తీర్పు మిగతా వారికి పూర్తిగా వర్తించదు. RAG దృష్టికోణంలో, ఇది 'సాక్ష్యం ఎక్కడ ఉంది, ఎక్కడ లేదు' అనే ప్రశ్నే నిర్ణయాన్ని మార్చేస్తుందని చూపుతుంది.",
+            "takeaway": "ఇది OpenAI సొంత వివరణ; పరీక్షల ఫలితాలను మేము స్వతంత్రంగా ధృవీకరించలేదు, మరియు ఈ ఎక్స్‌ట్రాక్ట్ ఆధారంగా పూర్తి కథనం చదివినట్లు భావించకూడదు. ప్రయత్నించే ముందు: Microsoft అధికారిక security advisory, మీ వాతావరణంలో .NET Framework ఎక్కడ ఇన్‌స్టాల్ అయి ఉందో, వర్తించే అప్‌డేట్లు ఏమిటో చూడండి; AI సాధనాల వాదనలను ప్రాథమిక మూలాలతో సరిపోల్చండి.",
+            "source_ids": [
+              "news-ed1489c8631c"
+            ]
+          }
+        ],
+        "exercise": "రెండు నిమిషాల సోర్స్-చెక్ వ్యాయామం: రెండు కథనాలను తెరిచి, ప్రతి దానికి ఈ మూడు ప్రశ్నలకు ఒక్కొక్క పదంలో జవాబు రాయండి — (1) ఇది ప్రచురణకర్త సొంత వాదనా, స్వతంత్ర ధృవీకరణా? (2) కథనం స్వయంగా ఏ పరిమితులను అంగీకరిస్తుంది? (3) మీరు దీన్ని ఉపయోగించాలంటే మొదట ఏ ప్రాథమిక మూలాన్ని చూడాలి?",
+        "question": "Anthropic వ్యాసం ప్రకారం, pretraining loss ఒకే పేసింగ్ కొలతగా వాడకూడని మూడు లోపాలు ఏమిటి?",
+        "answer": "(1) RL వంటి pretraining వెలుపలి పురోగతిని loss పట్టినియాకట్ట చేయదు, (2) దీన్ని game చేయడం లేదా Goodhart చేయడం సులభం, (3) pretraining మీద మాత్రమే పరిమితులు పెడితే labs RL వైపు ఎక్కువగా మళ్లే ప్రోత్సాహకం వస్తుంది."
+      },
+      "usage": {
+        "prompt_tokens": 5158,
+        "completion_tokens": 10793,
+        "total_tokens": 15951,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "reasoning_tokens": 34,
+          "rejected_prediction_tokens": null
+        }
+      },
+      "sources": [
+        {
+          "id": "paper-2005.11401",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "url": "https://arxiv.org/abs/2005.11401",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "paper-2002.08909",
+          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+          "url": "https://arxiv.org/abs/2002.08909",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "news-a01aee818330",
+          "title": "Measuring model capabilities for pacing the frontier",
+          "url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
+          "publisher": "www.anthropic.com",
+          "published_at": "2026-12-04T00:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "discussion_points": 186,
+          "discovery_channel": "Hacker News link to primary source",
+          "topic": "Agents"
+        },
+        {
+          "id": "news-ed1489c8631c",
+          "title": "Scaling a coordinated response to critical vulnerabilities",
+          "url": "https://openai.com/index/vulnerability-response-with-ai",
+          "publisher": "OpenAI",
+          "published_at": "2026-12-08T18:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "topic": "RAG"
+        }
+      ],
+      "id": "a6088ff35de5c2b1"
     }
   ]
 }
