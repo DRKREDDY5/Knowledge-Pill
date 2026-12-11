@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "task": "ai_headlines",
-  "checked_at": "2026-12-10T01:32:01.502976+00:00",
+  "checked_at": "2026-12-11T04:27:15.067178+00:00",
   "items": [
     {
       "id": "news-a01aee818330",
@@ -9,6 +9,69 @@
       "url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
       "publisher": "www.anthropic.com",
       "published_at": "2026-12-04T00:00:00+00:00"
+    },
+    {
+      "id": "news-6aa30f785d4a",
+      "title": "Accurate, robust transcription for real-world audio",
+      "url": "https://deepmind.google/blog/accurate-robust-transcription-for-real-world-audio/",
+      "publisher": "Google DeepMind",
+      "published_at": "2026-12-10T17:06:40+00:00"
+    },
+    {
+      "id": "news-41662e5aecd5",
+      "title": "Investing in San Francisco",
+      "url": "https://openai.com/index/investing-in-san-francisco-housing",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-10T15:00:00+00:00"
+    },
+    {
+      "id": "news-cf030aa2cfc2",
+      "title": "Honoring human rights defenders",
+      "url": "https://openai.com/index/honoring-human-rights-defenders",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-10T14:00:00+00:00"
+    },
+    {
+      "id": "news-454c1a6080b4",
+      "title": "AlphaFold Kinome: Mapping the internal wiring of the cell",
+      "url": "https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/",
+      "publisher": "Google DeepMind",
+      "published_at": "2026-12-10T13:59:25+00:00"
+    },
+    {
+      "id": "news-262bf506e3e1",
+      "title": "Additional privacy information for Australian users",
+      "url": "https://openai.com/policies/au-privacy-information",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-10T12:00:00+00:00"
+    },
+    {
+      "id": "news-4009cd96dd72",
+      "title": "Reconstructing molecular structures with AI",
+      "url": "https://openai.com/index/reconstructing-molecular-structures-with-ai",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-10T08:00:00+00:00"
+    },
+    {
+      "id": "news-cfa192dac0f2",
+      "title": "Phonon TTS now speaks 15 languages",
+      "url": "https://huggingface.co/blog/phonon-15-languages",
+      "publisher": "Hugging Face",
+      "published_at": "2026-12-10T00:00:00+00:00"
+    },
+    {
+      "id": "news-e139230d88f7",
+      "title": "Accelerating Color’s beta development with open models",
+      "url": "https://huggingface.co/blog/color-speech",
+      "publisher": "Hugging Face",
+      "published_at": "2026-12-10T00:00:00+00:00"
+    },
+    {
+      "id": "news-361e2de483d0",
+      "title": "Open, Standardized Reporting for the EU AI Office’s Harmful Manipulation Evaluations",
+      "url": "https://huggingface.co/blog/evaleval-eu-ai-office",
+      "publisher": "Hugging Face",
+      "published_at": "2026-12-10T00:00:00+00:00"
     },
     {
       "id": "news-9aaa3714ce73",
@@ -23,69 +86,6 @@
       "url": "https://openai.com/index/mazda-openai-automotive-design-astra",
       "publisher": "OpenAI",
       "published_at": "2026-12-09T16:00:00+00:00"
-    },
-    {
-      "id": "news-d07834eb3d56",
-      "title": "How much water and electricity does AI use?",
-      "url": "https://openai.com/index/how-much-water-and-electricity-does-ai-use",
-      "publisher": "OpenAI",
-      "published_at": "2026-12-09T09:00:00+00:00"
-    },
-    {
-      "id": "news-39b148bd8d8c",
-      "title": "Can Your Agent's Memory Find the Answer? Introducing recall-eval",
-      "url": "https://huggingface.co/blog/recall-eval",
-      "publisher": "Hugging Face",
-      "published_at": "2026-12-09T00:00:00+00:00"
-    },
-    {
-      "id": "news-ca5273349a79",
-      "title": "Global models, local rivers: our flood forecasting pilot with the WMO",
-      "url": "https://research.google/blog/global-models-local-rivers-our-flood-forecasting-pilot-with-the-wmo/",
-      "publisher": "Google Research",
-      "published_at": "2026-12-08T22:34:04+00:00"
-    },
-    {
-      "id": "news-ed1489c8631c",
-      "title": "Scaling a coordinated response to critical vulnerabilities",
-      "url": "https://openai.com/index/vulnerability-response-with-ai",
-      "publisher": "OpenAI",
-      "published_at": "2026-12-08T18:00:00+00:00"
-    },
-    {
-      "id": "news-6e720a665ec5",
-      "title": "Perplexity builds and secures AI search with Codex and Daybreak",
-      "url": "https://openai.com/business/customer-stories/perplexity-builds-and-secures-codex",
-      "publisher": "OpenAI",
-      "published_at": "2026-12-08T08:00:00+00:00"
-    },
-    {
-      "id": "news-9d9823e93f22",
-      "title": "Millennium expands access to OpenAI models and expertise",
-      "url": "https://openai.com/index/millennium-expands-openai-access",
-      "publisher": "OpenAI",
-      "published_at": "2026-12-08T05:00:00+00:00"
-    },
-    {
-      "id": "news-21baa3a3dd6f",
-      "title": "Post-quantum SSH on the Hub",
-      "url": "https://huggingface.co/blog/ssh-post-quantum",
-      "publisher": "Hugging Face",
-      "published_at": "2026-12-08T00:00:00+00:00"
-    },
-    {
-      "id": "news-d46886757902",
-      "title": "Harness Adapters for All, Now!",
-      "url": "https://huggingface.co/blog/harness-adapters-for-all",
-      "publisher": "Hugging Face",
-      "published_at": "2026-12-07T00:00:00+00:00"
-    },
-    {
-      "id": "news-4f74d0be6288",
-      "title": "Joint statement from OpenAI and Anthropic on recent advances in cryptography",
-      "url": "https://openai.com/index/joint-statement-recent-advances-cryptography",
-      "publisher": "OpenAI",
-      "published_at": "2026-12-05T09:00:00+00:00"
     }
   ]
 }

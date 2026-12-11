@@ -1,228 +1,8 @@
 {
   "schema_version": 1,
   "task": "daily_pills_collection",
-  "updated_at": "2026-12-10T01:33:22.457113+00:00",
+  "updated_at": "2026-12-11T04:28:15.824728+00:00",
   "packets": [
-    {
-      "date": "2026-11-24",
-      "timezone": "America/New_York",
-      "created_at": "2026-11-24T21:17:12.092834+00:00",
-      "topic": "RAG",
-      "language": "en",
-      "concept": "Why retrieve before answering?",
-      "news_window": "recent",
-      "source_warnings": [],
-      "router_engine": "TF-IDF + logistic regression",
-      "schema_version": 1,
-      "task": "daily_pills",
-      "status": "draft",
-      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
-      "generation_method": "fireworks",
-      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
-      "knowledge": {
-        "title": "Why Retrieve Before Answering?",
-        "summary": "Large language models store facts implicitly in their parameters, which limits how precisely they can access knowledge, how easily that knowledge can be updated, and whether answers can be traced to sources. Retrieval-augmented generation (RAG) addresses this by pairing a pre-trained generator with a non-parametric memory — a dense vector index of documents queried by a neural retriever — so the model consults external evidence before generating. Research on RAG and REALM shows this combination outperforms parametric-only models on knowledge-intensive tasks like open-domain question answering, and produces more specific, factual language.",
-        "story": "Imagine Maya, a hospital librarian. Doctors often ask her questions at the desk. Maya has two colleagues. The first, Sam, has read enormous amounts and answers from memory. He is fast, but sometimes he confuses details, mixes up two similar studies, cannot say where he learned something, and his knowledge slowly goes out of date because he cannot re-read anything. The second colleague, Priya, also knows a lot, but before answering she walks to the archive, pulls the two most relevant files, skims them, and answers while pointing at the pages she used. When a treatment guideline changes, nobody re-educates Priya — the archive is simply updated, and her next answer reflects it. One day a doctor asks about a rare drug interaction. Sam gives a confident but vague reply. Priya retrieves the exact bulletin, quotes the relevant paragraph, and flags that her file is from last year. The doctor trusts Priya not because she is smarter, but because her answer is grounded in something everyone can inspect and refresh.",
-        "connection": "Sam is the parametric memory of a pre-trained language model: facts baked into network weights. The archive is the non-parametric memory: an explicit, external corpus. Priya's walk to the shelves is the retrieval step, and her habit of citing pages is provenance. Updating the archive instead of re-training Priya is why retrieval-based systems can refresh world knowledge without retraining the generator.",
-        "explanation": "The RAG paper (Lewis et al.) frames this precisely: pre-trained seq2seq models store factual knowledge in parameters, but their ability to access and precisely manipulate knowledge is limited, and providing provenance and updating world knowledge remain open problems. RAG combines a pre-trained seq2seq generator (parametric memory) with a dense vector index of Wikipedia accessed through a pre-trained neural retriever (non-parametric memory). Two formulations exist: one conditions on the same retrieved passages for the whole generated sequence, the other can consult different passages per token. Fine-tuned this way, RAG set state-of-the-art results on three open-domain QA tasks, beating both parametric-only seq2seq models and task-specific retrieve-and-extract architectures, and its generated text was more specific, diverse, and factual. REALM (Guu et al.) tackles the same problem from the pre-training side: instead of ever-larger networks to store more facts, it adds a latent knowledge retriever used during pre-training, fine-tuning, and inference, trained unsupervised via masked language modeling with backpropagation through a retrieval step over millions of documents. On open-domain QA benchmarks it outperformed prior methods by 4–16% absolute accuracy while offering interpretability and modularity. The shared lesson: retrieving relevant documents before answering lets the model reason over explicit evidence rather than relying solely on compressed parameters.",
-        "application": "In practice, you build a RAG pipeline by chunking your documents, embedding them into a vector index, retrieving the top matches for each user query, and passing those passages plus the question to the generator. This is the standard pattern for chatbots over internal documentation, support assistants over product manuals, and QA over legal or medical corpora — anywhere answers must reflect current, source-checkable content that changes independently of the model.",
-        "exercise": "Set a two-minute timer. Take one question you might ask an LLM at work (for example, 'What is our refund policy?'). Write down: (1) what could go wrong if the model answers purely from parameters, (2) which document you would want retrieved, and (3) how you would know the answer was grounded. If you can name all three in two minutes, you have internalized the retrieval-before-answering loop.",
-        "question": "In RAG, what plays the role of 'parametric memory' and what plays the role of 'non-parametric memory', and why does this split help with updating knowledge?",
-        "answer": "The pre-trained seq2seq generator is the parametric memory (facts stored in weights); the dense vector index of documents accessed by a neural retriever is the non-parametric memory. The split helps because knowledge updates only require changing or re-indexing the external corpus, not retraining the model, and answers can carry provenance back to retrieved passages.",
-        "limits": "The librarian analogy understates the difficulty of retrieval. Priya always knows which shelf to check; a dense retriever can miss relevant documents, and if retrieval fails, the generator may still answer from parameters with unearned confidence. Also, retrieved passages are not automatically correct — the model can still misread them, and the analogy says nothing about the two RAG formulations' differing per-token retrieval behavior, which matters in real systems.",
-        "source_ids": [
-          "paper-2005.11401",
-          "paper-2002.08909"
-        ]
-      },
-      "news": {
-        "title": "Recent developments worth a look",
-        "overview": "Two recent items from major research labs: an OpenAI science story about amateur astronomers using Codex and Astra to find exoplanet candidates, and a Google Research post on DeepCrossAttention, an architectural alternative to standard residual connections. Neither is a RAG paper, but both illustrate how explicit, inspectable mechanisms — retrieved evidence in one case, routed layer features in the other — can outperform opaque, blended approaches.",
-        "items": [
-          {
-            "headline": "Amateur astronomers use Codex and Astra to surface exoplanet candidates",
-            "what_happened": "An OpenAI article published November 24, 2026 describes two amateur astronomers who used AI tools to search public telescope data for exoplanets. Kevin Bond used Codex to build a search pipeline over observations of about 100,000 stars from the Kepler telescope, combining published methods for detecting recurring dips in starlight (transits) in light curves, with one AI agent scanning for signals and another running detailed checks. His search flagged more than 200 signals, including 10 from previously confirmed planets — a useful sanity check — and two strong candidates (KIC 5689121 with a 13.8-day dip cycle, and KIC 6691030 with a 4.8-day cycle). Ethan Byrd independently used Astra to design two searches over data from roughly 19 million stars, drawing on TESS and other public archives, producing 49 candidates in a first pass. Both have submitted candidates for independent professional follow-up: a SETI Institute astronomer's independent search reproduced Bond's two signals, and one of Byrd's candidates is awaiting analysis by TESS researchers. The article stresses that confirmation can take months or years, since dips can also come from eclipsing stars or instrument effects.",
-            "why_it_matters": "This is a concrete example of AI-assisted coding lowering the barrier to real scientific work: the hard part was not telescope access but writing and testing a search pipeline over public data. A useful analogy: the AI acted like a very fast lab assistant who never gets bored scanning graphs, while the humans still had to design the experiment and — crucially — send results to independent experts. For developers, the pattern is transferable: build a pipeline, validate it against known ground truth (the 10 confirmed planets), then seek independent verification.",
-            "takeaway": "These are unconfirmed candidates, not discoveries; the publisher is OpenAI, which employs one of the people involved, so treat the framing with that in mind. Before drawing lessons, inspect the verification chain: what independent checks were run, what could else explain the dips, and how long confirmation may take.",
-            "source_ids": [
-              "news-7758c04a6293"
-            ]
-          },
-          {
-            "headline": "Google Research proposes DeepCrossAttention to replace static residual connections",
-            "what_happened": "A Google Research blog post from November 23, 2026 presents DeepCrossAttention (DCA), an architecture that generalizes transformer residual connections. Standard residual connections add each layer's output to its input with equal weighting, which the authors say causes information dilution in deep networks as early-layer details get averaged out. DCA instead uses dynamic layer routing and depth-wise cross-attention so each layer can selectively weight and combine features from the history of preceding layers, per token. Reported results: on LM1B and C4 language modeling benchmarks, DCA matched standard transformer quality in up to five times fewer training steps; a perplexity under 14 on LM1B needed 42 layers for a standard transformer versus 30 with DCA (a 29% depth reduction); added parameters are under 0.2% of model size; and retrofitting DCA onto a pre-trained transformer and briefly continuing training reduced LM1B perplexity by 0.19 versus 0.02 for continued standard training. The post also surveys related work, including Moonshot AI's attention residuals and hyper-connection variants, and notes adoption in the Inkling 2 model by Thinking Machines.",
-            "why_it_matters": "If the reported efficiency gains hold in practice, the everyday use case is cheaper training and inference for language models — better quality per unit of compute, or smaller models for the same quality. The analogy from the post itself: standard residuals are a rigid additive pipeline, while DCA is dynamic routing, letting each layer pick which earlier features it needs rather than blending everything equally. There is a loose conceptual echo with retrieval: selectively fetching what is relevant instead of averaging everything.",
-            "takeaway": "These are the authors' own benchmark results from a blog post summarizing their ICML 2025 paper, not independent replications, and the post is truncated mid-sentence, so we are working from an excerpt. Before trying DCA, inspect the full paper for training budgets, baselines, memory-bandwidth costs (the post notes DCA increases memory bandwidth), and whether gains transfer beyond LM1B and C4 to production-scale models.",
-            "source_ids": [
-              "news-990f58ceeb05"
-            ]
-          }
-        ],
-        "exercise": "Set a two-minute timer. Pick one of the two items and list: (1) one claim made by the publisher, (2) one piece of evidence given for it, and (3) one thing you would need to check in the primary source before relying on the claim. Note for each whether the claim is a measured result or an interpretation.",
-        "question": "The OpenAI exoplanet story reports 'more than 200 signals' flagged by Bond's search. Why is the fact that 10 came from previously confirmed planets important, and why are the remaining candidates still not discoveries?",
-        "answer": "The 10 confirmed planets act as a validation set: they show the pipeline can detect known planet signals, giving confidence it works as intended. The remaining candidates are not discoveries because a dip in starlight can have other causes (eclipsing stars, instrument effects), and confirmation requires independent follow-up observations and peer review, which can take months or years."
-      },
-      "usage": {
-        "prompt_tokens": 5501,
-        "completion_tokens": 2448,
-        "total_tokens": 7949,
-        "prompt_tokens_details": {
-          "cached_tokens": 0
-        },
-        "completion_tokens_details": {
-          "accepted_prediction_tokens": null,
-          "reasoning_tokens": 51,
-          "rejected_prediction_tokens": null
-        }
-      },
-      "sources": [
-        {
-          "id": "paper-2005.11401",
-          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
-          "url": "https://arxiv.org/abs/2005.11401",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "paper-2002.08909",
-          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
-          "url": "https://arxiv.org/abs/2002.08909",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "news-7758c04a6293",
-          "title": "Searching for distant planets with Astra",
-          "url": "https://openai.com/index/searching-for-distant-planets-with-astra",
-          "publisher": "OpenAI",
-          "published_at": "2026-11-24T11:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "topic": "RAG"
-        },
-        {
-          "id": "news-990f58ceeb05",
-          "title": "Supercharging transformer residual connections",
-          "url": "https://research.google/blog/supercharging-transformer-residual-connections/",
-          "publisher": "Google Research",
-          "published_at": "2026-11-23T17:21:12+00:00",
-          "evidence_type": "article_excerpt",
-          "topic": "Other"
-        }
-      ],
-      "id": "e198a7ef57fd865c"
-    },
-    {
-      "date": "2026-11-24",
-      "timezone": "America/New_York",
-      "created_at": "2026-11-24T21:17:12.092834+00:00",
-      "topic": "RAG",
-      "language": "te",
-      "concept": "Why retrieve before answering?",
-      "news_window": "recent",
-      "source_warnings": [],
-      "router_engine": "TF-IDF + logistic regression",
-      "schema_version": 1,
-      "task": "daily_pills",
-      "status": "draft",
-      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
-      "generation_method": "fireworks",
-      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
-      "knowledge": {
-        "title": "ముందు ఎందుకు retrieve చేయాలి? (RAG మూల ఆలోచన)",
-        "summary": "Large language models తమ parameters లో నిజాలను నిల్వ చేస్తాయి, కానీ ఆ జ్ఞానాన్ని ఖచ్చితంగా access చేయడం, నవీకరించడం, మూలం (provenance) చూపడం కష్టం. Retrieval-Augmented Generation (RAG) మోడల్ సమాధానం చెప్పే ముందు external corpus నుంచి సంబంధిత passages ను retrieve చేసి, వాటిపై ఆధారపడి generate చేస్తుంది. దీంతో knowledge-intensive tasks లో ఖచ్చితత్వం, specificity, interpretability పెరుగుతాయి.",
-        "story": "ఊహించండి: మీరు ఒక అనుభవజ్ఞుడైన లైబ్రేరియన్ అయిన రాము గారిని కలిశారు. వాళ్లు వేల పుస్తకాలు చదివి, చాలా విషయాలు తలలో గుర్తుంచుకున్నారు. ఒక రోజు మీరు '2019 లో మా ఊరి జనాభా ఎంత?' అని అడిగారు. రాము గారు గుర్తుతో ఒక సంఖ్య చెప్పారు — కానీ అది తప్పు. వాళ్లు చాలా సంవత్సరాల గణాంకాలు కలిపి గందరగోళం చెందారు. ఇప్పుడు రెండో రోజు: అదే ప్రశ్నకు వాళ్లు ముందు గ్రంథాలయ సూచిక (index) చూసి, సరైన జనగణన నివేదిక తీసుకుని, ఆ పేజీ చదివి, 'ఇదిగో, ఈ నివేదిక ప్రకారం ఇదే సంఖ్య' అని చెప్పారు — పేజీ నంబర్ తో సహా. మొదటి రోజు వాళ్లు జ్ఞాపకం మీద ఆధారపడ్డారు; రెండో రోజు ముందు వెతికి (retrieve చేసి), ఆపై సమాధానం చెప్పారు. రెండో విధానం ఖచ్చితం, ధృవీకరించదగినది, కొత్త నివేదికలు వచ్చినప్పుడు తలను కడగక్కా కేవలం కొత్త పుస్తకం షెల్ఫ్ లో పెట్టినంతయే.",
-        "connection": "ఈ కథలో రాము గారి తల = model యొక్క parametric memory (weights లో నిల్వైన జ్ఞానం). గ్రంథాలయం = external corpus (ఉదా: Wikipedia యొక్క dense vector index). సూచిక చూసి పుస్తకం వెతకడం = neural retriever తో document retrieval. ఆ పేజీ చదివి సమాధానం చెప్పడం = retrieved passages ను condition చేసి generation చేయడం. పేజీ నంబర్ చూపడం = provenance (మూలం) అందించడం.",
-        "explanation": "RAG పేపర్ (Lewis et al.) ప్రకారం, pre-trained seq2seq మోడల్ (parametric memory) + Wikipedia యొక్క dense vector index ను న్యూరల్ retriever తో access చేసే non-parametric memory ని కలిపి ఒక general-purpose fine-tuning recipe గా RAG ని ప్రతిపాదించారు. రెండు రకాలున్నాయి: మొత్తం generated sequence కి ఒకే retrieved passages వాడే రకం, మరియు token కి వేరు వేరు passages వాడగలిగే రకం. ఫలితంగా open-domain QA tasks లో parametric-only seq2seq మోడల్స్ మరియు task-specific retrieve-and-extract architectures ను అధిగమించి state-of-the-art నమోదు చేశారు; generation tasks లో కూడా ఎక్కువ specific, diverse, factual భాష వచ్చింది. REALM పేపర్ అదే దిశలో ముందుంది: pre-training సమయంలోనే latent knowledge retriever ని unsupervised గా (masked language modeling signal తో, retrieval step ద్వారా backpropagate చేస్తూ) నేర్పించవచ్చని చూపింది. దీని వల్ల జ్ఞానం modular, interpretable అవుతుంది — ఎప్పుడూ పెద్ద నెట్‌వర్క్ లోపల దాగి ఉండకుండా. Open-QA benchmarks లో REALM గత పద్ధతులన్నింటినీ 4–16% absolute accuracy తో అధిగమించింది. రెండు పేపర్ల మూల సందేశం ఒకటే: జ్ఞానాన్ని parameters లో మాత్రమే ఆశ్రయించకుండా, సమాధానానికి ముందు explicit documents ను retrieve చేయడం వల్ల ఖచ్చితత్వం, నవీకరణ సౌలభ్యం, మూలం చూపే సామర్థ్యం వస్తాయి.",
-        "application": "Developer గా మీరు కంపెనీ internal docs మీద ప్రశ్నలకు సమాధానం చెప్పే assistant ని నిర్మిస్తే: documents ను embeddings గా vector index లో నిల్వ చేసి, వినియోగదారు ప్రశ్న వచ్చినప్పుడు retriever తో top passages తీసుకుని, వాటిని LLM context లో ఇచ్చి సమాధానం generate చేయండి. సమాధానంతో పాటు source document links చూపిస్తే వినియోగదారులు ధృవీకరించగలరు; కొత్త docs వచ్చినప్పుడు index ని మాత్రమే update చేస్తే చాలు — model ని మళ్లీ train చేయాల్సిన అవసరం లేదు.",
-        "exercise": "రెండు నిమిషాల వ్యాయామం: మీ ప్రాజెక్ట్ లో ఒక LLM ని మీరు తెలిసిన ఒక విషయం గురించి అడిగి, దాని సమాధానంలో మూలం (source) ఉందో లేదో గమనించండి. తర్వాత అదే ప్రశ్నకు ఒక నమ్మకమైన document ను context గా ఇచ్చి మళ్లీ అడిగి, రెండు సమాధానాల మధ్య ఖచ్చితత్వం, specificity, ధృవీకరణ సామర్థ్యంలో తేడాను ఒక వాక్యంలో రాయండి.",
-        "question": "RAG లో parametric memory మరియు non-parametric memory అంటే ఏమిటి? సమాధానానికి ముందు retrieval చేయడం వల్ల వచ్చే రెండు ప్రధాన ప్రయోజనాలు ఏమిటి?",
-        "answer": "Parametric memory = pre-trained seq2seq మోడల్ యొక్క weights లో నిల్వైన జ్ఞానం; non-parametric memory = dense vector index (ఉదా: Wikipedia) రూపంలో ఉన్న external documents, వీటిని neural retriever తో access చేస్తారు. ప్రయోజనాలు: (1) మోడల్ తన జ్ఞాపకం మీద కాకుండా తాజా, ఖచ్చితమైన passages పై ఆధారపడి ఎక్కువ factual, specific సమాధానాలు ఇవ్వగలదు; (2) జ్ఞానం modular గా, interpretable గా ఉంటుంది — మూలం చూపవచ్చు, index ని update చేయడం ద్వారా జ్ఞానాన్ని నవీకరించవచ్చు.",
-        "limits": "ఈ analogy కి పరిమితులున్నాయి: లైబ్రేరియన్ లాగా కాకుండా, RAG మోడల్ retrieved passage ని తప్పుగా అర్థం చేసుకోవచ్చు లేదా retrieval తప్పైతే తప్పు మూలం మీద ఆధారపడవచ్చు. అలాగే లైబ్రేరీలో పుస్తకం కచ్చితంగా దొరుకుతుంది, కానీ vector search సెమాంటిక్ సారూప్యం మీద ఆధారపడుతుంది — సరైన document ఎప్పుడూ top results లో రాకపోవచ్చు. అంతేకాదు, కథలో రాము గారు పేజీని పూర్తిగా చదువుతారు; నిజమైన systems లో context window పరిమితి వల్ల passages మాత్రమే ఇవ్వబడతాయి.",
-        "source_ids": [
-          "paper-2005.11401",
-          "paper-2002.08909"
-        ]
-      },
-      "news": {
-        "title": "ఈ వారం AI వార్తలు",
-        "overview": "ఈ రోజుల్లో రెండు ముఖ్యమైన అభివృద్ధులు: amateur astronomers AI agents తో ఎక్సోప్లానెట్ అభ్యర్థులను కనుగొనడం, మరియు Google Research యొక్క transformer residual connections ను మెరుగుపరిచే కొత్త architecture.",
-        "items": [
-          {
-            "headline": "Amateur astronomers, Codex మరియు Astra తో దూర గ్రహాల వేట",
-            "what_happened": "OpenAI ప్రచురించిన కథనం ప్రకారం (2026 నవంబర్ 24), ఇద్దరు amateur astronomers — OpenAI engineer Kevin Bond మరియు start-up founder Ethan Byrd — AI tools తో public telescope data లో ఎక్సోప్లానెట్ సంకేతాలు వెతికారు. ఎక్సోప్లానెట్ ను కనుగొనే సాధారణ పద్ధతి transit: గ్రహం తన నక్షత్రం ముందు దాటినప్పుడు star brightness లో చిన్న, ఆవర్తన dip కనిపిస్తుంది. Bond, Codex తో ప్రచురిత పద్ధతులను పోల్చి, కలిపి, ఒక search program ని నిర్మించి Kepler టెలిస్కోప్ data (సుమారు 100,000 నక్షత్రాలు) పై నడిపారు — 200 కంటే ఎక్కువ signals వచ్చాయి; వాటిలో 10 ఇప్పటికే ధృవీకరించిన గ్రహాలవి, ఇది program కి confidence ఇచ్చింది. Byrd, Astra తో TESS సహా public archives లో సుమారు 19 మిలియన్ నక్షత్రాల data పై రెండు searches నడిపి 49 candidates పొందారు. Bond యొక్క రెండు signals (KIC 5689121, KIC 6691030) ను SETI Institute astronomer స్వతంత్రంగా కనుగొన్నారు; Byrd యొక్క ఒక strong candidate TESS పరిశోధకుల దగ్గర further analysis కోసం ఉంది.",
-            "why_it_matters": "ఇది AI agents ని విశేష ప్రభావం చూపే ప్రాంతం చూపిస్తుంది: భారీ public datasets లో పదే పదే జరిగే pattern-search — ఇది పాక్షికంగా coding problem. ఒక analogy తో చెప్పాలంటే: ఇది ఒక అద్భుతమైన కొత్త టెలిస్కోప్ కాదు; ఇది మీ ఇంటి వద్ద ఉన్న పాత ఫోటో ఆల్బమ్ లో మీరు మిస్ అయిన చిన్న వివరాలను వేగంగా వెతికి చూపే ఒక చతురుడు సహాయకుడు లాంటిది. Developer కి ఉపయోగకరమైన పాఠం: ఒక AI agent signals ను scan చేయగా, రెండో agent detailed checks నడిపే multi-agent pipeline ని Bond వాడారు — ఇదే నమూనాను మీ data-processing pipelines లో వాడవచ్చు. అలాగే ఇప్పటికే ధృవీకరించిన 10 గ్రహాల signals ను కనుగొనడం ద్వారా program ను validate చేయడం — ఇది మీ కొత్త tool ను known-correct cases తో test చేయాలన్న engineering సూత్రం.",
-            "takeaway": "ఇవి ఇంకా ధృవీకరించబడని candidates మాత్రమే — ఒక dip కి eclipsing binary నక్షత్రాలు లేదా టెలిస్కోప్ instrument temperature మార్పులు కూడా కారణం కావచ్చు; ధృవీకరణకు నెలలు లేదా సంవత్సరాలు పట్టవచ్చు. ప్రయత్నించే ముందు: ఇది publisher (OpenAI) చెప్పిన కథనమేనని, ఫలితాలు SETI Institute మరియు TESS పరిశోధకుల స్వతంత్ర మూల్యాంకనానికి ఇంకా వెళ్తున్నాయని గుర్తుంచుకోండి; peer-reviewed ధృవీకరణ లేదు. NASA Exoplanet Watch లాంటి citizen-science programs ద్వారా మీరు కూడా పాల్గొనవచ్చు.",
-            "source_ids": [
-              "news-7758c04a6293"
-            ]
-          },
-          {
-            "headline": "Google Research యొక్క DeepCrossAttention: residual connections ను dynamic గా మార్చడం",
-            "what_happened": "Google Research blog (2026 నవంబర్ 23) ప్రకారం, వారి ICML 2025 పేపర్ లో ప్రతిపాదించిన DeepCrossAttention (DCA) అనే architecture transformer ల residual connections ను మెరుగుపరుస్తుంది. సాధారణ residual connection ఒక layer యొక్క output ను input తో సమానంగా (equal weight తో) కూడుస్తుంది; లోతైన నెట్‌వర్క్ ల లో ఇది information dilution కి దారితీస్తుంది — మునుపటి layers లోని ఖచ్చితమైన details average అయిపోతాయి. DCA దీన్ని dynamic routing problem గా మార్చుతుంది: ప్రతి token కి, learnable weights మరియు depth-wise cross-attention (split Q/K/V) ద్వారా, ప్రతి layer మునుపటి layers మొత్తం history నుంచి ఏ features ముఖ్యమో ఎంచుకుంటుంది. Blog ప్రకారం LM1B, C4 benchmarks లో DCA standard transformers ను వరకు ఐదు రెట్లు తక్కువ training steps లో సమాన quality కి చేరుకుంది; LM1B లో perplexity <14 కోసం 42 layers బదులు 30 layers (29% తక్కువ depth) చాలింది. Parameters లో 0.2% కంటే తక్కువ మాత్రమే add అవుతాయి, మరియు DCA ను standard residual network లా initialize చేయగలిగినందున pre-trained మోడల్ ను retrofit చేసి కొద్దిగా training తో perplexity ని మెరుగుపరచవచ్చు.",
-            "why_it_matters": "ఇది మీరు రోజూ వాడే LLM ల లోపలి efficiency పై పరిశోధన. ఒక స్పష్టమైన analogy: సాధారణ residual stream ఒక 'Telephone' game లా — సమాచారం layer నుంచి layer కి వెళుతూ వికృతమవుతుంది; DCA మాత్రం ప్రతి layer కి 'పాత సందేశాల్లో నువ్వే ఎంచుకుని తీసుకో' అనే స్వేచ్ఛ ఇస్తుంది. Developer కి అర్థం: భవిష్యత్ లో అదే quality ని తక్కువ parameters/steps తో పొందగలిగితే training cost మరియు inference cost తగ్గవచ్చు. Blog లో Moonshot AI యొక్క attention residuals, hyper-connections లాంటి సంబంధిత పద్ధతుల గురించి కూడా చర్చించారు — dynamic residual routing ఒక active research దిశగా మారుతోంది.",
-            "takeaway": "ఇవి Google Research చెప్పిన benchmark ఫలితాలే; మీ నిర్దిష్ట workload, model size, hardware పై అవే లాభాలు వస్తాయని ధృవీకరణ లేదు. DCA memory bandwidth ని పెంచుతుందని blog స్వయంగా చెప్పింది — అంటే compute కాదు, memory వైపు trade-off ఉంది. ప్రయత్నించే ముందు: ICML 2025 పేపర్ ను చదివి, retrofit ఫలితం (LM1B లో 0.19 perplexity మెరుగు) చిన్నదేనని, మీ మోడల్ scale పై ఎలా ప్రవర్తిస్తుందో ముందు చిన్న experiments లో పరీక్షించండి.",
-            "source_ids": [
-              "news-990f58ceeb05"
-            ]
-          }
-        ],
-        "exercise": "రెండు నిమిషాల source-check వ్యాయామం: రెండు వార్తా అంశాలలో ఏది publisher యొక్క దావా (claim), ఏది స్వతంత్ర ధృవీకరణ — వేరు చేయండి. ఉదాహరణకు, ఎక్సోప్లానెట్ కథనంలో 'SETI Institute astronomer రెండు signals ను స్వతంత్రంగా కనుగొన్నారు' అనేది స్వతంత్ర ధృవీకరణ సమానం కాగా, 'candidates నిజమైన గ్రహాలే' అనేది ఇంకా ధృవీకరించబడని ఆశ. అలాగే Google blog లో benchmark ఫలితాలు publisher చేసిన కొలతలేనని గుర్తించండి. ప్రతి అంశానికి ఒక 'claim' మరియు ఒక 'verified/independent' అంశాన్ని రాయండి.",
-        "question": "ఎక్సోప్లానెట్ వేట కథనంలో Bond యొక్క search program కి confidence ఎలా వచ్చింది, మరియు ఆ ఫలితాల ధృవీకరణ ఇంకా ఏ దశలో ఉంది?",
-        "answer": "Program కనుగొన్న 200 కంటే ఎక్కువ signals లో 10 ఇప్పటికే ధృవీకరించబడిన గ్రహాలవి కావడంతో — అంటే program సరైన రకం signals ను పట్టుకోగలదని నిర్ధారణ — confidence వచ్చింది. ధృవీకరణ దశ: SETI Institute astronomer స్వతంత్రంగా అదే రెండు signals ను కనుగొన్నారు (ఇది encouraging initial check మాత్రమే); Byrd యొక్క ఒక candidate TESS పరిశోధకుల దగ్గర further analysis కోసం ఉంది. ఏ candidate నిజమైన గ్రహమో ధృవీకరించడానికి follow-up observations అవసరం — అది నెలలు లేదా సంవత్సరాలు పట్టవచ్చు."
-      },
-      "usage": {
-        "prompt_tokens": 5501,
-        "completion_tokens": 11137,
-        "total_tokens": 16638,
-        "prompt_tokens_details": {
-          "cached_tokens": 0
-        },
-        "completion_tokens_details": {
-          "accepted_prediction_tokens": null,
-          "reasoning_tokens": 0,
-          "rejected_prediction_tokens": null
-        }
-      },
-      "sources": [
-        {
-          "id": "paper-2005.11401",
-          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
-          "url": "https://arxiv.org/abs/2005.11401",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "paper-2002.08909",
-          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
-          "url": "https://arxiv.org/abs/2002.08909",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "news-7758c04a6293",
-          "title": "Searching for distant planets with Astra",
-          "url": "https://openai.com/index/searching-for-distant-planets-with-astra",
-          "publisher": "OpenAI",
-          "published_at": "2026-11-24T11:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "topic": "RAG"
-        },
-        {
-          "id": "news-990f58ceeb05",
-          "title": "Supercharging transformer residual connections",
-          "url": "https://research.google/blog/supercharging-transformer-residual-connections/",
-          "publisher": "Google Research",
-          "published_at": "2026-11-23T17:21:12+00:00",
-          "evidence_type": "article_excerpt",
-          "topic": "Other"
-        }
-      ],
-      "id": "812f980addbc6468"
-    },
     {
       "date": "2026-11-25",
       "timezone": "America/New_York",
@@ -3356,6 +3136,230 @@
         }
       ],
       "id": "a6088ff35de5c2b1"
+    },
+    {
+      "date": "2026-12-10",
+      "timezone": "America/New_York",
+      "created_at": "2026-12-11T04:27:15.067178+00:00",
+      "topic": "RAG",
+      "language": "en",
+      "concept": "Why retrieve before answering?",
+      "news_window": "recent",
+      "source_warnings": [],
+      "router_engine": "TF-IDF + logistic regression",
+      "schema_version": 1,
+      "task": "daily_pills",
+      "status": "draft",
+      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
+      "generation_method": "fireworks",
+      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
+      "knowledge": {
+        "title": "Why Retrieve Before Answering?",
+        "summary": "Large language models store facts implicitly in their parameters, which makes them prone to stale or unverifiable answers on knowledge-heavy tasks. Retrieval-augmented generation (RAG) fixes this by letting the model look up relevant documents in an external index and condition its answer on them. This pill uses a fictional librarian story to explain why retrieving before answering improves factuality, provenance, and updatability.",
+        "story": "Imagine a hospital receptionist named Priya who is famously well-read. Colleagues love asking her questions because she almost always has an answer. One day a visitor asks about a recently changed parking policy. Priya answers confidently from memory, but the policy changed last week and her memory is out of date. Embarrassed, she changes her approach: she keeps a well-organized binder of current policies at her desk, and now, before answering anything specific, she flips to the relevant page, reads it, and answers while pointing to the page she used. Her answers become more accurate, and visitors can check the source themselves. When policies change, she simply swaps the page instead of trying to re-memorize everything.",
+        "connection": "Priya's memory is like a pre-trained language model's parametric knowledge: vast but frozen at training time and hard to inspect. The binder is a non-parametric memory, an external document index. Flipping to the right page before speaking is the retrieval step, and answering while citing the page is generation conditioned on retrieved passages. Swapping pages when policies change is updating the index rather than retraining the model.",
+        "explanation": "The RAG paper (Lewis et al.) combines a pre-trained seq2seq model (parametric memory) with a dense vector index of Wikipedia accessed through a pre-trained neural retriever (non-parametric memory). It compares two formulations: one that conditions on the same retrieved passages for the whole generated sequence, and one that can consult different passages per token. On knowledge-intensive tasks, RAG models set state-of-the-art results on three open-domain QA benchmarks, beating both parametric-only seq2seq models and task-specific retrieve-and-extract architectures, and they generate more specific, diverse, and factual language. The earlier REALM paper showed a related idea: a latent knowledge retriever can be trained end-to-end during pre-training itself, using masked language modeling as the signal and backpropagating through a retrieval step over millions of documents. REALM outperformed prior methods on open-domain QA by 4-16% absolute accuracy while offering interpretability and modularity. The shared insight: retrieving relevant documents before answering lets a smaller model punch above its parametric weight, because the index can be refreshed and inspected independently of the network weights.",
+        "application": "In practice, RAG is the standard pattern for building assistants over private or fast-changing corpora: chunk your documents, embed them into a vector index, retrieve the top matches for each user query, and pass those passages into the model's context as grounding for the answer. This gives you citations users can verify, lets you update knowledge by re-indexing instead of fine-tuning, and reduces reliance on the model having memorized your domain.",
+        "exercise": "Take two minutes. Pick a question a language model would likely answer from stale memory (for example, a product price, a policy detail, or a recent version number). Write down: (1) what document or source you would want retrieved before answering, (2) how you would chunk and index it, and (3) how the answer should cite that source. This sketches the retrieval, augmentation, and generation stages of a RAG pipeline for your own use case.",
+        "question": "In RAG, what plays the role of Priya's binder, and why is it easier to update than her memory?",
+        "answer": "The binder is the non-parametric memory: a dense vector index of documents accessed by a neural retriever. It is easier to update because you refresh or re-index the documents without retraining the model's parameters, and it is inspectable, so answers can carry provenance back to specific passages.",
+        "limits": "The analogy breaks down in a few ways. Priya reads one page and understands it fully; a retriever returns passages by vector similarity, which can miss the right document or return plausible-looking but irrelevant text, and the generator can still ignore or misread what it retrieves. The papers also describe systems where retrieval is differentiable and trained end-to-end, which is more entangled than a person flipping through a binder. Finally, retrieval improves grounding and provenance but does not guarantee factual correctness; the papers report aggregate improvements, not per-answer reliability.",
+        "source_ids": [
+          "paper-2005.11401",
+          "paper-2002.08909"
+        ]
+      },
+      "news": {
+        "title": "Recent items: capability metrics and an OpenAI housing commitment",
+        "overview": "Two recent items surfaced in this window. Neither is a RAG product launch: one is an Anthropic research article on using pretraining loss to pace AI progress, and one is OpenAI's announcement of housing financing in San Francisco. Both are covered here with an eye toward what a developer can honestly take away, including where they do and do not connect to retrieval-augmented generation.",
+        "items": [
+          {
+            "headline": "Anthropic argues pretraining loss is useful but insufficient for pacing AI progress",
+            "what_happened": "In a December 2026 research article, Anthropic's Jared Kaplan responds to OpenAI's proposal that labs adopt common limits based on pretraining loss to pace the frontier. Anthropic shares its own loss curve and argues loss is a good forecasting tool but a flawed limit: it misses capability gains from large-scale RL (for example, GPT-4.5 had lower loss than o3 but a lower AECI score), it can be gamed, and a loss-only limit could push labs toward more RL. Anthropic also notes most of its frontier Claude models this year were trained with less than 1e26 FLOPs, and that loss is still a better capability proxy than training compute. Publisher claims; I have not independently verified the underlying measurements.",
+            "why_it_matters": "For developers, the practical lesson is about measurement generally, not just frontier policy: any single metric (loss, a benchmark, a retrieval score) captures only part of system quality and can be optimized in ways that miss the point. It is an analogy worth labeling: pretraining loss is like judging a RAG system only by retriever similarity scores while ignoring whether final answers are actually correct. The RL-vs-loss gap parallels how a better generator can improve answers without changing retrieval metrics at all.",
+            "takeaway": "Do not treat one number as a full picture of capability. Before applying any metric to your own system, inspect what stage it measures (pretraining vs. post-training, retrieval vs. generation), whether it depends on dataset or benchmark choice, and how it could be gamed. The article itself notes loss scales are not comparable across labs because datasets and units differ.",
+            "source_ids": [
+              "news-a01aee818330"
+            ]
+          },
+          {
+            "headline": "OpenAI commits up to $100 million in loans for San Francisco housing",
+            "what_happened": "On December 10, 2026, OpenAI announced a commitment of up to $100 million in loans supporting the SF Housing Catalyst Fund, led by the Housing Accelerator Fund with City support, aimed at helping stalled housing projects break ground by providing lower-cost financing. The first planned investment is $30 million for Mercy Housing California to build affordable senior housing on Treasure Island. The announcement also cites prior support for two 2026 California ballot measures and local digital-skills programs. These are publisher statements about its own initiative; the figures and framing come from OpenAI's post.",
+            "why_it_matters": "This is not a RAG development, and it would be misleading to force a technical connection. Its relevance here is as a reminder that AI companies' announcements span many topics, and topic labels or discovery signals (this item carried 187 discussion points on Hacker News) say nothing about technical substance. If you build news-aware or RAG-based pipelines, this is a concrete example of why retrieval and classification need to handle off-domain content gracefully rather than stretching it to fit your topic.",
+            "takeaway": "An item's topic tag and discussion volume are not evidence of relevance or accuracy. Before citing or indexing any source, inspect the primary text: check the publisher, the publication date, whether claims are first-party or attributed to others, and whether the content actually matches the topic you filed it under.",
+            "source_ids": [
+              "news-41662e5aecd5"
+            ]
+          }
+        ],
+        "exercise": "Two-minute source check: open the Anthropic article and confirm (1) the publication date, (2) whether the loss figures are described as measured on each lab's own codebase, and (3) one stated drawback of loss as a limit. Then skim the OpenAI post and note which claims are OpenAI's own statements versus quotes from partner organizations. Notice how much of each item is publisher framing versus independently verifiable data.",
+        "question": "Why does Anthropic argue pretraining loss alone is a poor basis for a capability limit, and what does that imply for metrics you might use on a RAG system?",
+        "answer": "Because loss only reflects pretraining: large capability gains from RL occurred with almost no change in loss, loss depends on the dataset used, and it can be gamed, so a loss-based limit could block less capable models while permitting more capable ones. The implication is that a single metric on a RAG system (such as retrieval similarity) likewise misses end-to-end quality, so evaluate retrieval and final answer correctness separately and check what each metric actually measures."
+      },
+      "usage": {
+        "prompt_tokens": 4678,
+        "completion_tokens": 2106,
+        "total_tokens": 6784,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "reasoning_tokens": 68,
+          "rejected_prediction_tokens": null
+        }
+      },
+      "sources": [
+        {
+          "id": "paper-2005.11401",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "url": "https://arxiv.org/abs/2005.11401",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "paper-2002.08909",
+          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+          "url": "https://arxiv.org/abs/2002.08909",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "news-a01aee818330",
+          "title": "Measuring model capabilities for pacing the frontier",
+          "url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
+          "publisher": "www.anthropic.com",
+          "published_at": "2026-12-04T00:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "discussion_points": 187,
+          "discovery_channel": "Hacker News link to primary source",
+          "topic": "Agents"
+        },
+        {
+          "id": "news-41662e5aecd5",
+          "title": "Investing in San Francisco",
+          "url": "https://openai.com/index/investing-in-san-francisco-housing",
+          "publisher": "OpenAI",
+          "published_at": "2026-12-10T15:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "topic": "RAG"
+        }
+      ],
+      "id": "b938994316c2ae19"
+    },
+    {
+      "date": "2026-12-10",
+      "timezone": "America/New_York",
+      "created_at": "2026-12-11T04:27:15.067178+00:00",
+      "topic": "RAG",
+      "language": "te",
+      "concept": "Why retrieve before answering?",
+      "news_window": "recent",
+      "source_warnings": [],
+      "router_engine": "TF-IDF + logistic regression",
+      "schema_version": 1,
+      "task": "daily_pills",
+      "status": "draft",
+      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
+      "generation_method": "fireworks",
+      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
+      "knowledge": {
+        "title": "సమాధానం చెప్పే ముందు ఎందుకు వెతకాలి? — Retrieval-Augmented Generation (RAG) పరిచయం",
+        "summary": "Large language models తమ పారామీటర్లలో నిజాలను నిల్వ చేస్తాయి, కానీ ఆ జ్ఞానాన్ని ఖచ్చితంగా యాక్సెస్ చేయడం, మూలాలు (provenance) చూపడం, కొత్త సమాచారంతో అప్‌డేట్ అవ్వడం వంటివి కష్టం. RAG ఈ సమస్యకు పరిష్కారం: సమాధానం చెప్పే ముందు external knowledge source నుంచి relevant documents ను retrieve చేసి, వాటిపై ఆధారపడి generate చేయడం.",
+        "story": "ఒక ఊర్లో లక్ష్మి అనే గ్రంథాలయ సహాయకురాలు ఉంది. ఆమె చాలా పుస్తకాలు చదివి, ఎన్నో విషయాలు తలలో నిల్వ చేసి ఉంటుంది. ఒక రోజు ఒక పిల్లవాడు వచ్చి '2019 లో జరిగిన ఒక చిన్న పరిశోధన ఫలితాలు ఏమిటి?' అని అడిగాడు. లక్ష్మి తలలో ఉన్న జ్ఞాపకాలతో సమాధానం చెప్పితే — పాతది కావచ్చు, పక్కా తెలియని వివరాలు తనకు తెలిసినట్టు అనిపించవచ్చు, ఏ పుస్తకంలో చూశానో కూడా గుర్తుండకపోవచ్చు. బదులుగా ఆమె చేసిన పని: అడిగిన ప్రశ్నకు సంబంధించిన పుస్తకాలను షెల్ఫ్ నుంచి తీసి, సరైన పేజీలు తెరిచి, అవి చూసిన తర్వాత — 'ఇదిగో, ఈ పుస్తకంలో ఈ పేజీలో ఇలా ఉంది' అని చెప్పింది. ఇప్పుడు ఆమె సమాధానం తాజాది, ఖచ్చితమైనది, ఎక్కడ నుంచి వచ్చిందో కూడా చూపించగలదు. కొత్త పుస్తకాలు వచ్చినప్పుడు ఆమె తల మళ్లీ నింపనక్కర్లేదు — షెల్ఫ్ అప్‌డేట్ అయితే చాలు.",
+        "connection": "ఈ కథలో లక్ష్మి తలలో నిల్వ అయిన జ్ఞానం = model యొక్క parametric memory (weights లో దాచిన సమాచారం). గ్రంథాలయ షెల్ఫ్ = non-parametric memory, అంటే vector index రూపంలో ఉన్న external document collection. ప్రశ్నకు సరైన పుస్తకాలు వెతకడం = neural retriever తో dense retrieval. పుస్తకాలు చదివి సమాధానం రాయడం = seq2seq generator ఆ retrieved passages పై ఆధారపడి text ఉత్పత్తి చేయడం. 'ఏ పుస్తకంలో ఉందో చూపించడం' = provenance అందించడం.",
+        "explanation": "RAG పేపర్ (Lewis et al.) ప్రకారం, pre-trained seq2seq model (parametric memory) ని, Wikipedia లాంటి corpus మీద pre-built చేసిన dense vector index (non-parametric memory) తో, pre-trained neural retriever ద్వారా కలుపుతారు. Retrieval step differentiable గా ఉంటుంది — అంటే end-to-end fine-tuning లో ఏ documents తీసుకుంటున్నారో కూడా నేర్చుకుంటుంది. రెండు రకాలు: మొత్తం generation లో ఒకే set పాసేజీలు వాడే RAG-Sequence, token-by-token వేరు వేరు పాసేజీలు ఎంచుకునే RAG-Token. ఫలితంగా open-domain QA లో parametric-only models కంటి, task-specific retrieve-and-extract systems కంటి మెరుగైన పనితీరు చూపాయి; generation tasks లో కూడా ఎక్కువ specific, diverse, factual output వచ్చింది. REALM పేపర్ ఇంకో దిశ నుంచి అదే ఆలోచనను నిరూపించింది: pre-training సమయంలోనే latent knowledge retriever ని unsupervised గా (masked language modeling signal తో, millions of documents మీదుగా backpropagate చేస్తూ) నేర్పినప్పుడు, Open-QA benchmarks లో గణనీయమైన మెరుగులు (4–16% absolute accuracy) వచ్చాయి — అలాగే interpretability, modularity లాంటి ప్రయోజనాలు కూడా. రెండు పేపర్ల ముఖ్య సందేశం ఒకటే: జ్ఞానాన్ని parameters లో మాత్రమే ఆశించడం కంటే, అది modular గా, వెలికితీయదగిన రూపంలో పక్కన ఉంచి, అవసరమైనప్పుడు retrieve చేసుకోవడం మెరుగైన నమూనా.",
+        "application": "Developer గా మీరు internal docs, product manuals, లేదా support tickets మీద ప్రశ్నలకు సమాధానం చెప్పే assistant నిర్మిస్తున్నారని ఊహించండి. Model ని ఆ డేటాతో fine-tune చేయకుండా, documents ను embeddings గా index చేసి, వినియోగదారు ప్రశ్న వచ్చినప్పుడు top relevant chunks ను retrieve చేసి, prompt లో చేర్చి generation చేయించవచ్చు. దీని ప్రయోజనాలు: డేటా మారినప్పుడు index మాత్రమే అప్‌డేట్ చేస్తే చాలు (model retraining అవసరం లేదు), సమాధానంతో పాటు source documents చూపించగలరు, మీ private డేటా model weights లోకి వెళ్ళదు. ఇదే నమూనానే ఈ రెండు research papers సూచించే సూత్రం — retrieve first, then answer.",
+        "exercise": "రెండు నిమిషాల వ్యాయామం: ఒక చిన్న ప్రశ్న తీసుకోండి (ఉదా: 'మా టీమ్ deploy process లో step 3 ఏమిటి?'). (1) దీనికి మీరు మెదడుతో సమాధానం చెప్పితే ఏ ప్రమాదాలున్నాయో (పాత సమాచారం, మూలం లేకపోవడం) ఒక వాక్యంలో రాయండి. (2) ఇప్పుడు సమాధానం చెప్పే ముందు ఏ document చూస్తారో, అది ఎలా వెతకేవారో రాయండి. ఈ రెండు జాబితాల వ్యత్యాసమే RAG యొక్క value proposition.",
+        "question": "RAG లో parametric memory మరియు non-parametric memory అంటే ఏమిటి? Retrieval ను ముందుంచడం వల్ల కలిగే రెండు ప్రధాన ప్రయోజనాలు ఏమిటి?",
+        "answer": "Parametric memory = pre-trained seq2seq model యొక్క weights లో నిల్వైన జ్ఞానం; non-parametric memory = dense vector index రూపంలో ఉన్న external document collection (ఉదా: Wikipedia index), దీన్ని neural retriever తో access చేస్తారు. ప్రయోజనాలు: (1) జ్ఞానాన్ని index అప్‌డేట్ చేయడం ద్వారా తాజాగా ఉంచవచ్చు — model retraining అక్కర్లేదు; (2) సమాధానాలకు provenance అంటే మూల పాసేజీలను చూపగలం, దీనితో interpretability పెరుగుతుంది. అలాగే knowledge-intensive tasks లో పనితీరు మెరుగవుతుంది.",
+        "limits": "ఈ analogy కు హద్దులున్నాయి. లైబ్రేరీ షెల్ఫ్ లో పుస్తకాలు స్థిరంగా ఉంటాయి, కానీ vector retrieval అంటే semantic similarity ఆధారితం — సరైన document ఉన్నా కూడా retriever దాన్ని పట్టుకోకపోవచ్చు, లేదా సంబంధం లేని passages తెచ్చి generator ని తప్పుదారి పట్టించవచ్చు. అలాగే లక్ష్మి పుస్తకం చదివి 'అర్థం చేసుకుంటుంది', కానీ RAG system కేవలం retrieved text ను మాత్రమే చూస్తుంది — retrieval quality పేలవంగా ఉంటే మొత్తం system పేలవంగా ఉంటుంది. పేపర్లలోని benchmark ఫలితాలు ఆ నిర్దిష్ట tasks, datasets కు సంబంధించినవి; మీ use case లో అవే ఫలితాలు వస్తాయని హామీ లేదు.",
+        "source_ids": [
+          "paper-2005.11401",
+          "paper-2002.08909"
+        ]
+      },
+      "news": {
+        "title": "ఈ వారం సంబంధిత అప్‌డేట్‌లు",
+        "overview": "ఈ వారం RAG కు నేరుగా సంబంధించిన కొత్త product launches ఏవీ సరఫరా చేయబడలేదు. బదులుగా రెండు విశాలమైన AI వార్తా అంశాలు అందాయి — ఒకటి model capability measurement పై Anthropic వ్యాసం, మరొకటి OpenAI యొక్క San Francisco housing investment ప్రకటన. రెండూ RAG technology కి సంబంధించినవి కావు; వాటిని ఆ దృష్టితోనే పరిమితంగా పరిశీలిస్తాము.",
+        "items": [
+          {
+            "headline": "Anthropic: pretraining loss ని AI progress pacing కోసం ఒక measure గా చర్చించడం",
+            "what_happened": "Anthropic యొక్క డిసెంబర్ 2026 వ్యాసం (Jared Kaplan రాసినది) OpenAI Chief Scientist Jakub Pachocki ముందుగా ప్రచురించిన pretraining loss trend data కు స్పందనగా వచ్చింది. Anthropic తన స్వంత pretraining loss curve ను ప్రచురించింది. Pretraining loss (perplexity) అంటే raw pretrained LLM text ను ఎంత బాగా compress చేయగలదో కొలిచే measure; ఇది RL training stage తో సంబంధం లేదు. వ్యాసం loss ను pacing limits కు ఉపయోగించడంలోని మూడు లోపాలను వివరిస్తుంది: (1) loss లో RL వల్ల కలిగే capability gains కనిపించవు — ఉదాహరణగా, GPT-4.5 యొక్క loss o3 కంటి తక్కువగా ఉన్నా, AECI capability score లో o3 (149) GPT-4.5 (137) కంటి ఎక్కువ; (2) loss ను game చేయడం సులభం; (3) pretraining మాత్రమే limit చేస్తే labs RL వైపు మళ్లీ దృష్టి మళ్లించవచ్చు. Anthropic ప్రకారం ఈ ఏడాది విడుదల చేసిన చాలా Claude models 1e26 FLOPs కంటి తక్కువ compute తో train అయ్యాయి.",
+            "why_it_matters": "RAG వాడే developers కు ఇది ఎందుకు పనికొస్తుంది? ఎందుకంటే RAG యొక్క మూల సూత్రమే — జ్ఞానాన్ని parameters లో మాత్రమే ఆశించకూడదు — capability measurement కు కూడా వర్తిస్తుంది: ఒక్క number (loss) తో model ని అంచనా వేయకూడదు. ఒక analogy తో చెప్పాలంటే: ఒక విద్యార్థి ఎన్ని పుస్తకాలు కంఠస్థం చేశారో (pretraining loss) చూడటం మాత్రమే, వాళ్ళు పరీక్షల్లో, ప్రాజెక్టుల్లో ఏం చేయగలరో (capability) చూడకపోవడం లాంటిది. మీ వ్యాపార ప్రయోజనం కోసం model ఎంచుకునేటప్పుడు ఇలాంటి single-metric claims ను ఎల్లప్పుడూ మీ అసలైన task పనితీరుతో సరిపోల్చాలి.",
+            "takeaway": "ఇది capability measurement పై ఒక lab యొక్క వాదన; ఇది RAG లేదా ఏ product launch కాదు. ఈ వ్యాసం excerpt ఆధారంగానే మేము పనిచేస్తున్నాము — పూర్తి వ్యాసం చదివి ఉండము. దీన్ని try చేయడానికి ముందు: loss curves వివిధ labs లో datasets, units వేరు కావడంతో పరస్పరం పోల్చలేమని వ్యాసమే స్పష్టంగా చెబుతుంది; అలాగే AECI/ECI వంటి aggregate metrics ఎలా నిర్వచించారో, ఏ benchmarks సాచురేట్ అయ్యాయో ముందు పరిశీలించండి.",
+            "source_ids": [
+              "news-a01aee818330"
+            ]
+          },
+          {
+            "headline": "OpenAI: San Francisco housing కోసం $100 million loans ప్రకటన",
+            "what_happened": "OpenAI డిసెంబర్ 10, 2026 న San Francisco లో ఇళ్ళ నిర్మాణానికి సహాయపడటానికి $100 million వరకు loans ఇవ్వడానికి commitment ప్రకటించింది. ఇది Housing Accelerator Fund (HAF) నడిపే SF Housing Catalyst Fund initiative కు మద్దతు ఇస్తుంది. మొదటి planned investment: Mercy Housing California కు $30 million financing — Treasure Island లో seniors కోసం affordable homes నిర్మాణం. ప్రకటనలో approvals ఉన్నా high construction, financing costs వల్ల ఆగిపోయిన projects కు lower-cost financing అందించడమే లక్ష్యమని పేర్కొన్నారు.",
+            "why_it_matters": "ఈ వార్త RAG technology కి సంబంధించినది కాదు — ఇది corporate community investment ప్రకటన. Developer దృష్టితో చూస్తే నేర్చుకోవాల్సింది ఒకటే: ప్రకటనలోని claims (ఉదా: 'affordable, mixed-income and market-rate projects' కు సహాయం) publisher చెప్పినవే, స్వతంత్రంగా ధృవీకరించబడినవి కావు. ఏ ప్రకటననైనా — AI product అయినా, funding commitment అయినా — దాని ప్రభావం మరియు పరిధిని ప్రశ్నించడం మంచి అలవాటు.",
+            "takeaway": "ఇది AI capability లేదా RAG కి సంబంధించిన అభివృద్ధి కాదు; 'పెద్ద AI కంపెనీ ప్రకటన = technical breakthrough' అనే తప్పుడు అనుమానాన్ని నివారించాలి. దీన్ని అంచనా వేయడానికి ముందు: commitment అంటే ఏమిటో (loans vs grants), నిధులు ఎప్పుడు, ఎలాంటి conditions తో అందుతాయో, HAF మరియు City యొక్క స్వతంత్ర వివరణలను చూడండి.",
+            "source_ids": [
+              "news-41662e5aecd5"
+            ]
+          }
+        ],
+        "exercise": "రెండు నిమిషాల source-check వ్యాయామం: రెండు వార్తా అంశాలలో ప్రతి ఒక్కటి తీసుకోండి. (1) దానిలో ఏది publisher చెప్పిన claim, ఏది మీరు స్వయంగా ధృవీకరించగలిగే వాస్తవం? ఒక్కొక్కటి రాయండి. (2) ఆ వార్త RAG లేదా మీ developer పనికి నేరుగా పనికొస్తుందా, లేదా సాధారణ సందర్భం మాత్రమేనా అని ఒక వాక్యంలో నిర్ణయించండి. ఈ వ్యాయామం మీరు చదివేది excerpt మాత్రమేనని, పూర్తి మూలం చదవకపోతే తీర్పును మితంగా ఉంచాలని గుర్తు చేస్తుంది.",
+        "question": "Anthropic వ్యాసం ప్రకారం, pretraining loss ను ఒకే capability measure గా వాడకూడదనడానికి ప్రధాన కారణం ఏమిటి?",
+        "answer": "Loss లో pretraining లోని పురోగతి మాత్రమే ప్రతిబింబిస్తుంది; RL వంటి తర్వాతి training stages వల్ల capability లో పెద్ద మార్పులు వచ్చినా loss లో దాదాపు మార్పు ఉండదు. వ్యాసంలోని ఉదాహరణ: GPT-4.5 యొక్క loss o3 కంటి తక్కువగా ఉన్నా, AECI score లో o3 ఎక్కువ. అంతేకాకుండా loss ను game చేయడం సులభం, మరియు pretraining మాత్రమే limit చేస్తే labs RL వైపు దృష్టి మళ్లించే ప్రోత్సాహకం ఏర్పడుతుంది."
+      },
+      "usage": {
+        "prompt_tokens": 4678,
+        "completion_tokens": 10494,
+        "total_tokens": 15172,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "reasoning_tokens": 56,
+          "rejected_prediction_tokens": null
+        }
+      },
+      "sources": [
+        {
+          "id": "paper-2005.11401",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "url": "https://arxiv.org/abs/2005.11401",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "paper-2002.08909",
+          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+          "url": "https://arxiv.org/abs/2002.08909",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "news-a01aee818330",
+          "title": "Measuring model capabilities for pacing the frontier",
+          "url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
+          "publisher": "www.anthropic.com",
+          "published_at": "2026-12-04T00:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "discussion_points": 187,
+          "discovery_channel": "Hacker News link to primary source",
+          "topic": "Agents"
+        },
+        {
+          "id": "news-41662e5aecd5",
+          "title": "Investing in San Francisco",
+          "url": "https://openai.com/index/investing-in-san-francisco-housing",
+          "publisher": "OpenAI",
+          "published_at": "2026-12-10T15:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "topic": "RAG"
+        }
+      ],
+      "id": "d9555b9ccbb7401a"
     }
   ]
 }
