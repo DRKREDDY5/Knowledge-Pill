@@ -1,274 +1,8 @@
 {
   "schema_version": 1,
   "task": "daily_pills_collection",
-  "updated_at": "2026-12-11T04:28:15.824728+00:00",
+  "updated_at": "2026-12-12T04:18:08.129530+00:00",
   "packets": [
-    {
-      "date": "2026-11-25",
-      "timezone": "America/New_York",
-      "created_at": "2026-11-25T20:29:18.856211+00:00",
-      "topic": "RAG",
-      "language": "en",
-      "concept": "What makes a source relevant?",
-      "news_window": "recent",
-      "source_warnings": [
-        {
-          "publisher": "Google DeepMind",
-          "reason": "ParseError"
-        }
-      ],
-      "router_engine": "TF-IDF + logistic regression",
-      "schema_version": 1,
-      "task": "daily_pills",
-      "status": "draft",
-      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
-      "generation_method": "fireworks",
-      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
-      "knowledge": {
-        "title": "What Makes a Source Relevant? Relevance in Retrieval-Augmented Generation",
-        "summary": "In retrieval-augmented generation (RAG), a source is relevant when retrieving it actually improves the model's answer. The foundational RAG and REALM papers show that relevance is not just keyword overlap: it is whether a retrieved passage contributes factual grounding, provenance, and updatable knowledge that the model's parameters alone lack. Understanding this helps you design retrievers and evaluate what 'relevant' means in your own pipeline.",
-        "story": "Imagine Priya, a hospital librarian. A doctor rushes in and asks, 'What's the current protocol for this rare drug interaction?' Priya has two options. Option one: she relies on memory — everything she has ever read, compressed in her head. She is fast, but her memory may be outdated and she cannot show where a fact came from. Option two: she walks to the shelves, pulls three documents, and hands them over with the answer. But which documents does she pull? Not the ones with the most matching words — the ones that, if the doctor reads them, will most likely change or confirm the answer. A brochure mentioning the drug in passing is not relevant. A two-year-old protocol update that directly addresses the interaction is. Priya's skill is judging relevance by usefulness-to-the-answer, not by surface similarity.",
-        "connection": "Priya's memory is like a large pre-trained language model's parametric memory: facts stored implicitly in weights. Her shelves are a non-parametric memory — an explicit corpus. The RAG paper (Lewis et al.) combines the two: a pre-trained seq2seq model (parametric memory) plus a dense vector index of Wikipedia accessed by a pre-trained neural retriever (non-parametric memory). REALM takes a similar view, augmenting language model pre-training with a latent knowledge retriever so the model can retrieve and attend over documents from a large corpus during pre-training, fine-tuning, and inference.",
-        "explanation": "So what makes a source relevant in these systems? Three signals emerge from the papers. First, knowledge need: both papers motivate retrieval by noting that parametric models struggle to access and precisely manipulate knowledge, especially on knowledge-intensive tasks — a source is relevant when it supplies knowledge the parameters handle poorly. Second, contribution to the output: RAG's two formulations condition generation on retrieved passages (one passage set for the whole sequence, or different passages per token), meaning relevance is ultimately measured by whether the passage helps generate a more specific, diverse, and factual answer. Third, verifiability and modularity: REALM highlights interpretability and modularity as benefits — a relevant source is one you can point to, inspect, and swap out, which also makes updating world knowledge possible without retraining. In practice, relevance is learned: REALM trains its retriever end-to-end using masked language modeling as the signal, backpropagating through the retrieval step itself, so 'relevant' becomes 'the document that lowers the model's uncertainty about the answer.'",
-        "application": "When building a RAG system, treat relevance as an evaluable property, not a given. Start with a dense retriever over a curated index, then measure end-task quality — did answers improve on knowledge-intensive questions? — rather than only retrieval overlap metrics. Follow RAG's example and compare formulations (e.g., one fixed set of passages versus per-token retrieval) on your actual task. Use the provenance benefit concretely: log which passages conditioned each answer so users and auditors can inspect sources, and refresh the index to update knowledge without touching model weights.",
-        "exercise": "Take a question your users actually ask. Write down the answer your base model gives from memory alone. Then find two documents: one that shares many keywords with the question but adds nothing, and one that genuinely changes or supports the answer. Note the difference in what 'relevant' means for each. Time: two minutes.",
-        "question": "In RAG systems, why is keyword overlap alone a poor definition of source relevance?",
-        "answer": "Because relevance is about whether a passage improves the generated answer — supplying missing, precise, updatable knowledge and provenance — not about surface word matches. Both RAG and REALM train or evaluate retrieval by its effect on end-task performance, such as open-domain QA accuracy and the specificity and factuality of generated text.",
-        "limits": "The librarian analogy breaks down in important ways. Priya consciously judges usefulness; a dense retriever learns a proxy based on training signal, which may not align with true usefulness on new domains. Also, the papers' findings come from specific benchmarks (open-domain QA, generation tasks over Wikipedia) — retrieval helping there does not guarantee it helps your task. Finally, retrieved passages provide provenance, but attribution is not verification: a retrieved source can still be wrong.",
-        "source_ids": [
-          "paper-2005.11401",
-          "paper-2002.08909"
-        ]
-      },
-      "news": {
-        "title": "Recent AI developments: citizen-science exoplanet searches, social reasoning benchmarks, and single-GPU inference tuning",
-        "overview": "Three recent items from OpenAI, Google Research, and Hugging Face, each read here through a developer lens. Note that two of the three are not about RAG directly; they are included because they were the recent sources supplied.",
-        "items": [
-          {
-            "headline": "OpenAI: amateur astronomers use Codex and Astra to find exoplanet candidates",
-            "what_happened": "OpenAI published (November 24, 2026) a science article describing two independent amateur efforts. Kevin Bond used Codex to build a search pipeline over Kepler observations of about 100,000 stars, combining published transit-detection methods and running a two-agent setup: one agent scanned light curves, another ran detailed checks. It flagged over 200 signals, including 10 from previously confirmed planets, plus two standouts (KIC 5689121 with a 13.8-day dip, KIC 6691030 with a 4.8-day dip). Ethan Byrd used Astra to design and run searches over data from roughly 19 million stars from TESS and other archives, producing 49 candidates. An astronomer at the SETI Institute independently found the same two Kepler signals, and one Byrd candidate is queued for further TESS analysis.",
-            "why_it_matters": "For developers, this is a case study in agentic coding applied to a real scientific pipeline: published algorithms become code, agents run the search, and known planets serve as a built-in sanity check. The useful analogy: the confirmed planets Bond's pipeline rediscovered are like a unit test for a retrieval or detection system — if your pipeline can't recover known positives, don't trust its novel findings.",
-            "takeaway": "These are candidates, not confirmed planets; the article itself notes confirmation can take months or years, and that dips can be caused by eclipsing stars or instrument effects. Before trying anything similar, inspect whether the pipeline recovers known ground-truth signals and whether results have independent verification — publisher enthusiasm is not the same as scientific confirmation.",
-            "source_ids": [
-              "news-7758c04a6293"
-            ]
-          },
-          {
-            "headline": "Google Research: benchmark for LLM social reasoning through user-mediated narratives",
-            "what_happened": "Google Research announced (November 25, 2026) an open-sourced evaluation framework using multi-agent social simulations. A simulated 'target' agent is given a hidden motive and interacts with other agents, including a user persona; the evaluated assistant then hears only the user's partial, possibly biased retelling and must infer the hidden motive, giving verifiable ground truth by construction. Testing 12 LLMs, they report an 'assistant-observer gap' (models do worse through the user's lens than as direct observers), sensitivity to user framing (models often adopt unfounded user suspicion), a need for more narrative detail than humans require, and multi-turn conversations that can anchor models to the user's framing rather than correct it. The framework and a 20K-example dataset are open-sourced, built on the Concordia library.",
-            "why_it_matters": "This connects directly to the RAG lesson about source relevance: an assistant's 'source' here is a subjective user narrative, and the research shows models struggle to weigh that source critically. If you build advice-giving or support assistants, this framework offers a concrete way to test whether your system amplifies user bias or reasons from underlying signals.",
-            "takeaway": "Findings come from simulated scenarios and LLM-as-a-judge assessment, so they may not transfer to real conversations. Before using the framework, inspect the scenario categories, the judge's reliability, and whether the hidden-motive setup matches your product's actual failure modes.",
-            "source_ids": [
-              "news-c232ab95006f"
-            ]
-          },
-          {
-            "headline": "Hugging Face: coding agent tunes Inkling 2 Mini serving to 190 tok/s on one RTX PRO 6000",
-            "what_happened": "Hugging Face published (November 25, 2026) an engineering write-up on serving Inkling 2 Mini — a ~26B-parameter looped Mixture-of-Experts model with 3B active parameters per token and a 1M-token context window — on a single RTX PRO 6000 96 GB. Rather than hand-tuning, they gave a coding agent a fixed experimental protocol and benchmark script and let it run 46 valid runs via HF Jobs. Single-user decode improved from 136 to 190.6 tok/s (+40%) and 8-user aggregate throughput from ~570 to 716 tok/s (+26%), mainly by switching to vLLM nightly and enabling DSpark speculative decoding with 7 drafts and probabilistic sampling. The agent measured the GPU's bandwidth ceiling and argues the result sits near ~95% of the hardware limit under speculation.",
-            "why_it_matters": "This is a template for disciplined, agent-driven performance work: change one variable at a time, bracket candidates between control runs, log regressions, and verify outputs are unchanged (greedy outputs were byte-identical with and without speculation). The bandwidth-ceiling analysis — explaining why further flag tuning has nowhere to go — is exactly the kind of reasoning developers should copy before chasing more speedups.",
-            "takeaway": "The published serving recipes targeted B200/GB300 GPUs, so results on other hardware may differ, and the speedup depends on this specific checkpoint's fixed drafter block size. Before trying it, inspect the pinned image digest, the logged dead ends (e.g., greedy draft sampling cost 11%), and whether your own workload's concurrency and context lengths match the benchmark panel.",
-            "source_ids": [
-              "news-df3be113c8ae"
-            ]
-          }
-        ],
-        "exercise": "Pick one of the three items and spend two minutes finding the primary source (the OpenAI article, Google Research blog, or HF blog). Identify one claim that is the publisher's own characterization and one that is backed by independent verification or raw measurements.",
-        "question": "In the Hugging Face inference-tuning write-up, why did the authors treat rediscovering known exoplanet-style ground truths and byte-identical outputs as important checks?",
-        "answer": "Because performance claims mean little without correctness checks: Bond's pipeline recovering previously confirmed planets validated the search method, and byte-identical greedy outputs confirmed the speculative decoding speedup was lossless. Both separate 'it's faster' from 'it actually works.'"
-      },
-      "usage": {
-        "prompt_tokens": 8237,
-        "completion_tokens": 2436,
-        "total_tokens": 10673,
-        "prompt_tokens_details": {
-          "cached_tokens": 0
-        },
-        "completion_tokens_details": {
-          "accepted_prediction_tokens": null,
-          "reasoning_tokens": 35,
-          "rejected_prediction_tokens": null
-        }
-      },
-      "sources": [
-        {
-          "id": "paper-2005.11401",
-          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
-          "url": "https://arxiv.org/abs/2005.11401",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "paper-2002.08909",
-          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
-          "url": "https://arxiv.org/abs/2002.08909",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "news-7758c04a6293",
-          "title": "Searching for distant planets with Astra",
-          "url": "https://openai.com/index/searching-for-distant-planets-with-astra",
-          "publisher": "OpenAI",
-          "published_at": "2026-11-24T11:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "topic": "RAG"
-        },
-        {
-          "id": "news-c232ab95006f",
-          "title": "Verifiable Social Reasoning for LLM Assistants",
-          "url": "https://research.google/blog/verifiable-social-reasoning-for-llm-assistants/",
-          "publisher": "Google Research",
-          "published_at": "2026-11-25T17:10:27+00:00",
-          "evidence_type": "article_excerpt",
-          "topic": "Other"
-        },
-        {
-          "id": "news-df3be113c8ae",
-          "title": "Hill-climbing Inkling 2 Mini inference on one RTX PRO 6000",
-          "url": "https://huggingface.co/blog/inkling-2-mini-inference-hillclimb",
-          "publisher": "Hugging Face",
-          "published_at": "2026-11-25T00:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "topic": "Other"
-        }
-      ],
-      "id": "a39f38d6b88040c8"
-    },
-    {
-      "date": "2026-11-25",
-      "timezone": "America/New_York",
-      "created_at": "2026-11-25T20:29:18.856211+00:00",
-      "topic": "RAG",
-      "language": "te",
-      "concept": "What makes a source relevant?",
-      "news_window": "recent",
-      "source_warnings": [
-        {
-          "publisher": "Google DeepMind",
-          "reason": "ParseError"
-        }
-      ],
-      "router_engine": "TF-IDF + logistic regression",
-      "schema_version": 1,
-      "task": "daily_pills",
-      "status": "draft",
-      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
-      "generation_method": "fireworks",
-      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
-      "knowledge": {
-        "title": "RAGలో ఏది 'సంబంధిత మూలం'? — ఒక కథ ద్వారా అర్థం చేసుకోవడం",
-        "summary": "Retrieval-Augmented Generation (RAG) లో మోడల్ సమాధానం ఇవ్వడానికి ముందు ఒక డేటాబేస్ నుంచి డాక్యుమెంట్లను వెతికి తీసుకుంటుంది. కానీ 'సంబంధిత' అని రిట్రీవర్ భావించే డాక్యుమెంట్ నిజంగా సమాధానానికి ఉపయోగపడుతుందా అనేదే ఈ పాఠం యొక్క కేంద్ర ప్రశ్న.",
-        "story": "కథ: లక్ష్మి ఒక లైబ్రరీ సహాయకురాలు. ఒక రోజు ఒక విద్యార్థి వచ్చి 'భారతదేశంలో వర్షపాతం ఎలా ఉంటుంది?' అని అడిగాడు. లక్ష్మి వేగంగా షెల్ఫ్ ల మధ్య నడిచి మూడు పుస్తకాలు తీసుకొచ్చింది: ఒకటి 'భారత వర్షపాత గణాంకాలు', రెండోది 'వర్షంలో తడిసిన కథల సంకలనం' (శీర్షికలో 'వర్షం' ఉంది కాబట్టి), మూడోది 'వ్యవసాయ పంటల ధరల జాబితా' (వ్యవసాయం వర్షంపై ఆధారపడుతుంది కాబట్టి). మొదటి పుస్తకం నేరుగా సమాధానం ఇస్తుంది. రెండోది కేవలం పదాల పోలిక వల్ల వచ్చింది — కథలు సమాధానం కాదు. మూడోది సంబంధితంగా అనిపించినా, ప్రశ్నకు సమాధానం లోపల లేదు. లక్ష్మి ఎంత వేగంగా పుస్తకాలు తీసుకొచ్చినా, తప్పు పుస్తకాలు తీసుకొస్తే విద్యార్థికి తప్పు లేదా అప్రసంగిక సమాధానమే దొరుకుతుంది.",
-        "connection": "ఈ కథలోని భాగాలు RAG పైప్‌లైన్ కు ఇలా సరిపోతాయి: విద్యార్థి ప్రశ్న = user query; లక్ష్మి = retriever (నాక్షరిక రిట్రీవర్); లైబ్రరీ షెల్ఫ్ లు = vector index లేదా document corpus; తీసుకువచ్చిన పుస్తకాలు = retrieved passages; పుస్తకం చదివి సమాధానం చెప్పడం = generator (seq2seq మోడల్).",
-        "explanation": "RAG పేపర్ (Lewis et al.) ప్రకారం, మోడల్ లో రెండు జ్ఞాపకాలు ఉంటాయి: పారామీటర్లలో నిలిచిన జ్ఞానం (parametric memory) మరియు Wikipedia లాంటి కార్పస్ యొక్క dense vector index (non-parametric memory), దీన్ని ఒక pre-trained neural retriever తో యాక్సెస్ చేస్తారు. రిట్రీవర్ 'సంబంధం' అనేదాన్ని సాధారణంగా embedding వెక్టర్ల మధ్య దూరంగా కొలుస్తుంది — అంటే ప్రశ్న పదాలకు, డాక్యుమెంట్ పదాలకు మధ్య అర్థపరమైన దగ్గరదనం. కానీ ఇది పూర్తి సమాధానం కాదు: పదాలు దగ్గరగా ఉన్నా (కథలో 'వర్షం' లాగా), డాక్యుమెంట్ లోపల సమాధానం లేకపోవచ్చు. REALM పేపర్ మరో అంశం చూపిస్తుంది: రిట్రీవర్ ను శిక్షణ సమయంలోనే (masked language modeling సిగ్నల్ తో) నేర్పిస్తే, ఏ డాక్యుమెంట్లు నిజంగా ఉపయోగకరమో మోడల్ నేర్చుకుంటుంది — అంటే 'సంబంధం' అనేది స్థిరమైన నియమం కాదు, టాస్క్ తో కలిసి మెరుగుపడే నైపుణ్యం. RAG లో కూడా రిట్రీవల్ అంచెల ద్వారా backpropagation జరుగుతుంది, కాబట్టి రిట్రీవర్ జనరేషన్ కు ఉపయోగపడే డాక్యుమెంట్లను ఇష్టపడటం నేర్చుకుంటుంది.",
-        "application": "ప్రాక్టికల్ అప్లికేషన్: మీ కంపెనీ డాక్యుమెంటేషన్ పై chatbot నిర్మిస్తున్నారనుకోండి. సంబంధాన్ని మెరుగుపరచడానికి: (1) చింకింగ్ సైజ్ మరియు overlap సరిచేయండి — సమాధానం రెండు చంక్ ల మధ్య చీలిపోకూడదు; (2) రిట్రీవ్ చేసిన passages ను మానవుడిగా పరిశీలించి, 'పదాలు పోలిక కానీ సమాధానం లేని' చంక్ లను గుర్తించండి; (3) అవసరమైతే డొమైన్ డేటాతో రిట్రీవర్ ను fine-tune చేయండి లేదా reranker జోడించండి; (4) మోడల్ కు తీసుకువచ్చిన మూలాలను cite చేయమని అడగండి — provenance తో తప్పు రిట్రీవల్ సులభంగా కనిపిస్తుంది.",
-        "exercise": "రెండు నిమిషాల వ్యాయామం: మీరు తెలుసుకున్న ఏదైనా సిస్టమ్ (లేదా కల్పిత ఉదాహరణ) కోసం ఒక ప్రశ్న రాయండి. ఆ తర్వాత మూడు కల్పిత డాక్యుమెంట్ శీర్షికలు రాయండి: ఒకటి నిజంగా సమాధానం ఇచ్చేది, ఒకటి పదాల పోలిక మాత్రమే ఉన్నది, ఒకటి అంశం సంబంధితంగా ఉన్నా సమాధానం లేనిది. ఏది ఎందుకు తప్పుగా రిట్రీవ్ అవుతుందో ఒక్క వాక్యంలో రాయండి.",
-        "question": "ఒక డాక్యుమెంట్ ప్రశ్న పదాలతో చాలా పోలిక ఉన్నప్పటికీ, అది 'సంబంధితం కాకపోవచ్చు' అనేది ఎలా?",
-        "answer": "ఎందుకంటే సంబంధం అంటే పదాల పోలిక కాదు — డాక్యుమెంట్ లోపల ప్రశ్నకు సమాధానం ఉండాలి. Embedding దూరం పదాల/అర్థాల దగ్గరదనాన్ని మాత్రమే కొలుస్తుంది; సమాధానం ఉందో లేదో కాదు. అందుకే రిట్రీవర్ ను టాస్క్ సిగ్నల్ తో నేర్పించడం (RAG/REALM లాగా) లేదా reranker వాడటం ముఖ్యం.",
-        "limits": "ఈ ఉపమానం పరిమితులు: లక్ష్మి పుస్తకాలను చదివి తీర్పు ఇస్తుంది, కానీ రిట్రీవర్ డాక్యుమెంట్ లోపలి విషయాన్ని చదవదు — కేవలం వెక్టర్ పోలికపై ఆధారపడుతుంది. అలాగే లైబ్రరీ స్థిరంగా ఉంటుంది, కానీ నిజమైన index లు క్రమం తప్పక అప్‌డేట్ అవుతాయి. చివరగా, 'సంబంధం' అనేది టాస్క్ మరియు మోడల్ పై ఆధారపడుతుంది — ఒక ప్రశ్నకు సంబంధితమైన డాక్యుమెంట్ మరో ప్రశ్నకు కాకపోవచ్చు.",
-        "source_ids": [
-          "paper-2005.11401",
-          "paper-2002.08909"
-        ]
-      },
-      "news": {
-        "title": "ఈ వారం AI వార్తలు — సోర్స్ ఆధారిత సారాంశం",
-        "overview": "ఈ రోజు మూడు తాజా అంశాలు: OpenAI యొక్క అమెచ్యూర్ ఖగోళ శాస్త్ర కేస్ స్టడీ, Google Research యొక్క సోషల్ రీజనింగ్ ఎవాల్యుయేషన్ ఫ్రేమ్‌వర్క్, మరియు Hugging Face యొక్క ఇన్ఫరెన్స్ ఆప్టిమైజేషన్ ప్రయోగం. ప్రతి అంశానికీ ప్రచురణకర్త చెప్పిన వివరాలు, మా వివరణ వేరు చేసి ఇవ్వబడ్డాయి.",
-        "items": [
-          {
-            "headline": "OpenAI: అమెచ్యూర్ ఖగోళ శాస్త్రవేత్తలు Codex, Astra తో ఎక్సోప్లానెట్ అభ్యర్థులను కనుగొన్నారు",
-            "what_happened": "OpenAI ప్రచురించిన కథనం ప్రకారం, ఇద్దరు అమెచ్యూర్ ఖగోళ శాస్త్రవేత్తలు — Kevin Bond (Codex తో, సుమారు 100,000 Kepler నక్షత్రాల డేటాపై) మరియు Ethan Byrd (Astra తో, సుమారు 19 మిలియన్ నక్షత్రాల TESS/పబ్లిక్ ఆర్కైవ్ డేటాపై) — నక్షత్ర వెలుతురులో ఆవర్తన 'transit' డిప్ లను వెతికే సెర్చ్ ప్రోగ్రామ్ లను రూపొందించి నడిపారు. వీరి పైప్‌లైన్ లు అనేక అభ్యర్థి సిగ్నల్ లను గుర్తించాయి; SETI Institute శాస్త్రవేత్త ఒక స్వతంత్ర శోధనలో Bond యొక్క రెండు సిగ్నల్ లను పునఃపరిశీలించారు, Byrd యొక్క ఒక బలీయమైన అభ్యర్థి TESS బృందం వద్ద విశ్లేషణ కోసం ఉంది. ఈ అభ్యర్థులు ఇంకా గ్రహాలుగా నిర్ధారించబడలేదు.",
-            "why_it_matters": "డెవలపర్ దృష్టికోణం నుంచి ఇది ఒక మంచి ఉదాహరణ: AI సాధనాలు డొమైన్ నిపుణులు కాని వారికి పెద్ద డేటాసెట్ లపై శాస్త్రీయ శోధన పైప్‌లైన్ లు నిర్మించడంలో సహాయపడతాయి. ఉపమానంగా: ఇది ఒక 'ఫిల్టర్' లాంటిది — మొదటి ఏజెంట్ వేల సిగ్నల్ లను స్కాన్ చేస్తే, రెండోది ఫ్లాగ్ చేసిన వాటిపై లోతైన తనిఖీలు చేస్తుంది. ముఖ్యంగా, తెలిసిన గ్రహాల సిగ్నల్ లను కనుగొనడం ద్వారా పైప్‌లైన్ ను వాలిడేట్ చేయడం మంచి ఇంజనీరింగ్ అభ్యాసం.",
-            "takeaway": "పరిమితి: ఇవి 'క్యాండిడేట్ సిగ్నల్ లు' మాత్రమే — నిర్ధారణకు నెలలు లేదా సంవత్సరాల తదుపరి పరిశీలనలు కావాలి. ప్రయత్నించే ముందు: పైప్‌లైన్ ఎలాంటి false positives ను వడపోతుందో (ఉదా. రెండు నక్షత్రాలు ఒకదానికొకటి ఎదురుగా రావడం, పరికర ఉష్ణోగ్రత మార్పులు), మరియు ఫలితాలు స్వతంత్ర శాస్త్రవేత్తల ద్వారా ఎలా ధృవీకరించబడుతున్నాయో చూడండి. ఇది OpenAI ప్రచురించిన కథనం; ఫలితాలు ఇంకా peer-reviewed కాలేదు.",
-            "source_ids": [
-              "news-7758c04a6293"
-            ]
-          },
-          {
-            "headline": "Google Research: LLM అసిస్టెంట్ ల సోషల్ రీజనింగ్ కు ధృవీకరించదగిన ఎవాల్యుయేషన్ ఫ్రేమ్‌వర్క్",
-            "what_happened": "Google Research ఒక మల్టీ-ఏజెంట్ సిమ్యులేషన్ ఆధారిత ఎవాల్యుయేషన్ ఫ్రేమ్‌వర్క్ ను ప్రవేశపెట్టింది. ఒక 'target' ఏజెంట్ కు దాగి ఉన్న ఉద్దేశం (hidden motive) ఇస్తారు; ఆ ఏజెంట్ ఇతర ఏజెంట్ లతో — వాడుకరిని సూచించే ఏజెంట్ తో సహా — సంభాషిస్తుంది. తర్వాత వాడుకరి తన సొంత, పక్షపాతపూరిత కథనంతో మూల్యాంకనం చేయబడే అసిస్టెంట్ ను సంప్రదిస్తాడు; అసిస్టెంట్ ఆ దాగిన ఉద్దేశాన్ని ఊహించాలి. ఉద్దేశం ముందే నిర్ణయించబడినది కాబట్టి ground truth 'by construction' ధృవీకరించదగినది. 12 LLM లపై పరీక్షల్లో: వాడుకరి కథనం ద్వారా రీజనింగ్ చేయడం నేరుగా గమనించడం కంటే చాలా కష్టం, మోడల్ లు వాడుకరి framing కి సున్నితంగా స్పందిస్తాయి, ఎక్కువ వివరాలు అడిగినా స్పష్టీకరణ ప్రశ్నలను పూర్తిగా వాడుకోవు. ఫ్రేమ్‌వర్క్ మరియు 20K+ ఉదాహరణల డేటాసెట్ ఓపెన్-సోర్స్ చేశారు.",
-            "why_it_matters": "డెవలపర్ ల కోసం ఇది ముఖ్యమైన పాఠం: అసిస్టెంట్ లు ఎప్పుడూ 'పూర్తి సమాచారం' పై పని చేయవు — వాడుకరి చెప్పిన ఒక పక్ష కథనంపై పని చేస్తాయి. ఉపమానం: మోడల్ ఒక 'ఫ్లై ఆన్ ది వాల్' కాదు, ఒక స్నేహితుడి లాంటిది — ఒక వ్యక్తి చెప్పిన కథ ఆధారంగా మూడో వ్యక్తి గురించి తీర్పు ఇస్తుంది. మీరు అడ్వైజరీ లేదా సపోర్ట్ బాట్ లు నిర్మిస్తే, వాడుకరి పక్షపాతాన్ని మోడల్ అమాప్ట్ చేయకుండా ఉండే డిజైన్ (స్పష్టీకరణ ప్రశ్నలు, బహుళ దృక్కోణాలు) అవసరం. ఈ ఓపెన్-సోర్స్ డేటాసెట్ ను మీ సొంత ఎవాల్యుయేషన్ లకు వాడవచ్చు.",
-            "takeaway": "పరిమితి: ఇది సిమ్యులేటెడ వాతావరణం — నిజమైన మానవ సంభాషణల సంకీర్ణతను పూర్తిగా ప్రతిబింబించకపోవచ్చు, మరియు తుది మూల్యాంకనంలో LLM-as-a-judge వాడారు, దీనికదే పరిమితులున్నాయి. ప్రయత్నించే ముందు: ఫ్రేమ్‌వర్క్ యొక్క GitHub రిపో, సినారియో జనరేషన్ పైప్‌లైన్, మరియు judge ప్రాంప్టింగ్ ఎలా ఉందో సమీక్షించండి. ఇది పరిశోధన ఫ్రేమ్‌వర్క్ తప్ప ఉత్పత్తి-రెడీ టూల్ కాదు.",
-            "source_ids": [
-              "news-c232ab95006f"
-            ]
-          },
-          {
-            "headline": "Hugging Face: ఒకే RTX PRO 6000 పై కోడింగ్ ఏజెంట్ తో Inkling 2 Mini ఇన్ఫరెన్స్ వేగాన్ని +40% పెంచడం",
-            "what_happened": "Hugging Face బ్లాగ్ ప్రకారం, వారు ఒక కోడింగ్ ఏజెంట్ కు ఇన్ఫరెన్స్-ఆప్టిమైజేషన్ skill, hf CLI, మరియు HF Jobs యాక్సెస్ ఇచ్చి, ఒక RTX PRO 6000 96 GB GPU పై Inkling 2 Mini (~26B పారామీటర్లు, 3B active, looped MoE ఆర్కిటెక్చర్) సర్వింగ్ ను ఆప్టిమైజ్ చేయించారు. ఏజెంట్ ఒక మధ్యాహ్నంలో 46 చెల్లుబాటు అయ్యే బెంచ్‌మార్క్ రన్ లు నడిపింది: ఒకే వినియోగదారు decode 136 నుంచి 190.6 tok/s కు (+40%), 8-వినియోగదారు థ్రూపుట్ ~570 నుంచి 716 tok/s కు (+26%) మెరుగైంది — vLLM nightly + DSpark speculative decoding తో. గ్రీడీ అవుట్‌పుట్ లు speculation తో/లేకుండా byte-identical గా ఉన్నాయని ధృవీకరించారు. ఏజెంట్ దాదాపు 190 tok/s అంటే హార్డ్‌వేర్ మెమరీ-బ్యాండ్‌విడ్త్ పరిమితిలో ~95% అని కూడా లెక్కించింది.",
-            "why_it_matters": "డెవలపర్ ల కోసం ఇది రెండు పాఠాలు చూపిస్తుంది. మొదటిది: స్పెక్యులేటివ్ డీకోడింగ్ లేదా ఫ్లాగ్ ట్యూనింగ్ లాంటి సిస్టమ్-లెవెల్ మార్పులు మోడల్ మార్చకుండానే గణనీయమైన వేగాన్నిస్తాయి — మీ సొంత ఎండ్‌పాయింట్ లకు వర్తించవచ్చు. రెండోది: ఒక ఏజెంట్ కు స్థిర ప్రయోగ పద్ధతి (ఒక్క వేరియబుల్ మార్పు, control రన్ ల మధ్య bracketing, ప్రతి రన్ లాగింగ్) ఇస్తే అది క్రమశిక్షణతో కూడిన పరిశోధన చేయగలదు. ఉపమానం: ఇది కారు ఇంజిన్ ట్యూనింగ్ లాంటిది — కొత్త కారు కొనకుండా, ఉన్న ఇంజిన్ సెట్టింగ్ లు సరిచేసి వేగం పెంచుకోవడం.",
-            "takeaway": "పరిమితి: ఈ ఫలితాలు ఒక నిర్దిష్ట మోడల్, GPU, ఇంజిన్ వెర్షన్ (vLLM nightly), మరియు ప్రాంప్ట్ ప్యానెల్ కు పరిమితం — మీ సెటప్ లో అవే సంఖ్యలు రావని హామీ లేదు. అలాగే ఇది ఒక ప్రచురణకర్త సొంత బెంచ్‌మార్క్; స్వతంత్ర ధృవీకరణ లేదు. ప్రయత్నించే ముందు: వారి ఓపెన్ చేసిన లాగ్ లు, bench.py స్క్రిప్ట్, మరియు 'What didn't work' విభాగం చదవండి; మీ GPU ఆర్కిటెక్చర్ (sm120 vs sm100) కు kernel కంపాటిబిలిటీ ఉందో తనిఖీ చేయండి.",
-            "source_ids": [
-              "news-df3be113c8ae"
-            ]
-          }
-        ],
-        "exercise": "రెండు నిమిషాల సోర్స్-చెక్ వ్యాయామం: మూడు వార్తా అంశాల్లో ఒకదాన్ని ఎంచుకోండి. ఒక్కో అంశానికి మూడు ప్రశ్నలు అడగండి: (1) ఈ ఫలితాలను ఎవరు కొలిచారు — ప్రచురణకర్తేనా లేక స్వతంత్ర పక్షమా? (2) ఫలితాలు ఏ పరిస్థితులకు పరిమితమయ్యాయి (నిర్దిష్ట GPU, సిమ్యులేషన్, నిర్ధారణ లేని అభ్యర్థులు)? (3) నేను దీన్ని ఉపయోగించే ముందు ఏ లాగ్ లు లేదా రిపో లు చూడాలి? మీ సమాధానాలు కథనంలోని వాదనలు, మా వివరణలు వేరు చేయడంలో సహాయపడతాయి.",
-        "question": "Hugging Face ప్రయోగంలో వేగ మెరుగుదల ఎక్కువగా ఏ రెండు మార్పుల వల్ల వచ్చింది, మరియు ఆ ఫలితాలను ఎవరు కొలిచారు?",
-        "answer": "మెరుగుదల ఎక్కువగా SGLang నుంచి vLLM nightly కి మారడం (+15%) మరియు 7 drafts తో DSpark speculative decoding ని probabilistic draft sampling తో ప్రారంభించడం (+21%) వల్ల వచ్చింది. ఈ ఫలితాలను Hugging Face వారే (ప్రచురణకర్త) కొలిచారు — ఇది స్వతంత్ర ధృవీకరణ కాదు, కాబట్టి వారి ఓపెన్ చేసిన లాగ్ లు మరియు స్క్రిప్ట్ లను స్వయంగా సమీక్షించడం మంచిది."
-      },
-      "usage": {
-        "prompt_tokens": 8237,
-        "completion_tokens": 14636,
-        "total_tokens": 22873,
-        "prompt_tokens_details": {
-          "cached_tokens": 0
-        },
-        "completion_tokens_details": {
-          "accepted_prediction_tokens": null,
-          "reasoning_tokens": 33,
-          "rejected_prediction_tokens": null
-        }
-      },
-      "sources": [
-        {
-          "id": "paper-2005.11401",
-          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
-          "url": "https://arxiv.org/abs/2005.11401",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "paper-2002.08909",
-          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
-          "url": "https://arxiv.org/abs/2002.08909",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "news-7758c04a6293",
-          "title": "Searching for distant planets with Astra",
-          "url": "https://openai.com/index/searching-for-distant-planets-with-astra",
-          "publisher": "OpenAI",
-          "published_at": "2026-11-24T11:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "topic": "RAG"
-        },
-        {
-          "id": "news-c232ab95006f",
-          "title": "Verifiable Social Reasoning for LLM Assistants",
-          "url": "https://research.google/blog/verifiable-social-reasoning-for-llm-assistants/",
-          "publisher": "Google Research",
-          "published_at": "2026-11-25T17:10:27+00:00",
-          "evidence_type": "article_excerpt",
-          "topic": "Other"
-        },
-        {
-          "id": "news-df3be113c8ae",
-          "title": "Hill-climbing Inkling 2 Mini inference on one RTX PRO 6000",
-          "url": "https://huggingface.co/blog/inkling-2-mini-inference-hillclimb",
-          "publisher": "Hugging Face",
-          "published_at": "2026-11-25T00:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "topic": "Other"
-        }
-      ],
-      "id": "7c68edd360381235"
-    },
     {
       "date": "2026-11-26",
       "timezone": "America/New_York",
@@ -3360,6 +3094,270 @@
         }
       ],
       "id": "d9555b9ccbb7401a"
+    },
+    {
+      "date": "2026-12-11",
+      "timezone": "America/New_York",
+      "created_at": "2026-12-12T04:17:04.789281+00:00",
+      "topic": "RAG",
+      "language": "en",
+      "concept": "What makes a source relevant?",
+      "news_window": "recent",
+      "source_warnings": [],
+      "router_engine": "TF-IDF + logistic regression",
+      "schema_version": 1,
+      "task": "daily_pills",
+      "status": "draft",
+      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
+      "generation_method": "fireworks",
+      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
+      "knowledge": {
+        "title": "What Makes a Source Relevant? Teaching Retrievers to Pick the Right Page",
+        "summary": "In retrieval-augmented generation (RAG), relevance is not about whether a document is generally good, but whether it contains the specific information the model needs right now. This pill explains how retrievers score sources, why relevance is query-dependent, and how to reason about it when building RAG systems.",
+        "story": "Imagine Priya, a librarian at a busy reference desk. A student asks, 'Why did the Roman Empire fall?' Priya has millions of books. A beautiful atlas of Rome is a wonderful source, but it is not the most relevant one here. A worn, densely written history monograph on late antiquity is far more relevant, even though it is less polished. Minutes later, a second student asks, 'What did Rome export?' Now that same atlas becomes highly relevant, while the monograph barely helps. Priya does not rank books by general quality; she ranks them by fit to the current question. She also keeps a small set of trusted references she knows deeply, which she can consult instantly, but she knows her memory is incomplete and sometimes outdated, so she walks to the stacks when a question demands precise, current facts.",
+        "connection": "Priya's trusted memory is like a language model's parameters: knowledge baked in during training, fast to access but hard to update and hard to trace. The library stacks are a non-parametric memory: an external corpus the model can search at question time. The act of Priya choosing which book to pull is retrieval, and her judgment of fit-to-question is exactly what a relevance score tries to capture.",
+        "explanation": "The RAG paper (Lewis et al.) describes models that combine a pre-trained seq2seq generator (parametric memory) with a dense vector index of Wikipedia accessed through a pre-trained neural retriever (non-parametric memory). The retriever maps a query and documents into a shared vector space, so relevance becomes a similarity score: documents whose vectors sit close to the query vector are retrieved. Crucially, relevance is defined by the query, not by document quality in the abstract. The paper compares two formulations: one that retrieves the same passages once and conditions the whole generation on them, and one that can consult different passages per token, mirroring how Priya might pull a second book mid-answer. REALM (Guu et al.) goes further: it trains the retriever itself in an unsupervised way, using masked language modeling as the learning signal and backpropagating through the retrieval step over millions of documents. In other words, the system learns what makes a source relevant by seeing which retrieved documents actually help predict missing words. Both papers report that retrieval improves knowledge-intensive tasks like open-domain question answering, and RAG additionally cites benefits such as provenance (you can point at the retrieved passage) and easier knowledge updates (edit the index, not the weights).",
+        "application": "When building a RAG pipeline, treat relevance as a measurable, tunable property. Start by writing realistic user queries, then check which chunks your retriever returns for each: if the top hits share keywords but not the needed fact, your embedding or chunking strategy is the problem. Use the retrieved passages to show users where answers came from, and refresh the index when facts change instead of retraining. If your generator ignores good retrieved passages or trusts bad ones, evaluate retrieval and generation separately before blaming the model.",
+        "exercise": "Take any question you might ask an AI assistant. Write down two documents you could imagine retrieving: one that is high quality but not relevant, and one that is plain but directly answers the question. Sketch (in one sentence each) what a vector-space similarity score would need to notice to rank the second document first. Time yourself; two minutes is enough.",
+        "question": "In a RAG system, is a document's relevance an intrinsic property of the document or of the document relative to something else?",
+        "answer": "It is relative: relevance is a score of fit between the document and the current query (and generation context), computed via similarity in a learned vector space, not a fixed quality rating of the document itself.",
+        "limits": "The librarian analogy understates the difficulty of retrieval at scale. Priya understands meaning; a dense retriever only optimizes vector similarity learned from training signal, and can rank plausible-looking but wrong passages highly. Also, 'retrieved' does not mean 'true': both papers improve factuality on benchmarks, but retrieved passages can still be outdated or misleading, and the generator may not use them faithfully. Treat relevance scores as a ranking heuristic, not a verification of correctness.",
+        "source_ids": [
+          "paper-2005.11401",
+          "paper-2002.08909"
+        ]
+      },
+      "news": {
+        "title": "Recent developer-relevant items: coding-agent model access, capability metrics, and an off-topic item flagged",
+        "overview": "Three sources were supplied. Two are directly developer-relevant: a Google pilot connecting AI Ultra plans to third-party coding agents, and an Anthropic research post on using pretraining loss to pace AI progress. The third, an OpenAI housing-finance announcement, was routed to this RAG topic but has no connection to retrieval-augmented generation; it is covered briefly and honestly below rather than stretched into a technical lesson. Publisher claims are summarized from the supplied excerpts; I have not independently verified them.",
+        "items": [
+          {
+            "headline": "Google pilots Gemini 4 access inside third-party coding agents for AI Ultra subscribers",
+            "what_happened": "Google's blog announces a pilot, running through January 9, 2027, letting Google AI Ultra subscribers connect their personal plan to listed third-party coding agents (Amp, fx from Vercel, Hermes Agent, omp, OpenClaw, OpenCode, and Pi). Subscribers get a separate monthly allowance for Gemini 4 models in those apps, which Google says does not affect existing limits in Google Antigravity, the Gemini app, or Google AI Studio. The post describes four tiers (Neon, Carbon, Hydrogen, and 3.5 Flash-Lite) aimed at different workflow stages, and states the connection grants inference-only permissions without access to Gmail, Drive, or API keys. Eligibility is limited to individual subscribers and family plan managers with personal @gmail.com accounts; Workspace, Education, Business, Pro, and Plus plans are excluded during the pilot.",
+            "why_it_matters": "For developers, this lowers the friction of trying frontier models inside the agent you already use rather than switching tools. A useful analogy: it is like your gym membership letting you into partner gyms, with a separate visit allowance so your home gym quota is untouched. If you code with an agent like OpenCode, you could test a deep-reasoning model on a hard debugging task and a low-latency model for quick edits, all under one plan.",
+            "takeaway": "This is a 30-day pilot with explicit exclusions and changeable limits, not a permanent entitlement. Before connecting, inspect Google's eligibility list for your region and plan type, verify you are using the app's built-in 'Google AI Ultra plan' option (Google warns that reusing an Antigravity login in third-party apps violates its Terms of Service), and check what the agent itself charges for optional hosting or features.",
+            "source_ids": [
+              "news-24af17d4f6e9"
+            ]
+          },
+          {
+            "headline": "Anthropic shares its pretraining loss curve and argues loss alone is a flawed pacing metric",
+            "what_happened": "In a research post, Anthropic's Jared Kaplan responds to OpenAI's proposal that labs adopt common limits based on pretraining loss to pace frontier AI development. Anthropic publishes its own loss curve while cautioning that each lab's loss is measured on its own codebase and datasets, so absolute values are not comparable across labs. The post argues loss has real advantages as a forecasting tool but three drawbacks as a limit: it misses capability gains from large-scale reinforcement learning (citing examples where AECI capability scores rose sharply while loss barely moved), it can be gamed, and limiting only pretraining would push labs to scale RL instead. Anthropic also notes loss is still more informative than total training compute, giving the data point that most Claude models released this year were trained with less than 1e26 FLOPs.",
+            "why_it_matters": "Even if you never train frontier models, this matters for how you read capability claims. The core lesson generalizes: any single metric, whether loss, a benchmark, or compute, can be optimized without improving what you actually care about. When evaluating model releases for your product, prefer end-to-end evaluations on your own tasks over headline numbers, because the post shows models with near-identical pretraining losses scoring meaningfully differently on aggregate capability measures.",
+            "takeaway": "These are one lab's arguments and self-reported curves, not an agreed industry standard, and the post itself acknowledges aggregate capability metrics have problems such as benchmark saturation. Before citing these figures, read the full post including its recommendations, and note the caveats that loss scales differ across labs and that some plotted models are internal and unverified externally.",
+            "source_ids": [
+              "news-a01aee818330"
+            ]
+          },
+          {
+            "headline": "OpenAI commits up to $100 million in loans for San Francisco housing (not a RAG story)",
+            "what_happened": "OpenAI announces a commitment of up to $100 million in loans to support the SF Housing Catalyst Fund, led by the Housing Accelerator Fund, aiming to provide lower-cost financing so stalled housing projects can begin construction. The post names a first planned investment of $30 million for Mercy Housing California on Treasure Island and describes related community programs. This is a corporate philanthropy and housing-finance announcement.",
+            "why_it_matters": "It has no technical connection to retrieval-augmented generation despite being routed to this topic; it appears here only because it was supplied as a source. The relevant developer lesson is about routing: automated topic classifiers (this pack's router uses TF-IDF plus logistic regression) can mislabel items, so downstream pipelines should not blindly trust topic tags.",
+            "takeaway": "Treat the routing label as a signal, not ground truth. Before acting on any classified feed, inspect the primary source; here a quick read of the excerpt shows the content is housing finance, not AI technique.",
+            "source_ids": [
+              "news-41662e5aecd5"
+            ]
+          }
+        ],
+        "exercise": "Pick one of the three items above. In two minutes, open the primary source and check three things: the publication date, whether the claims you would repeat are the publisher's own statements or independent measurements, and any stated limitations or eligibility restrictions. Note one claim you could not verify from the excerpt alone.",
+        "question": "The Anthropic post says pretraining loss stayed nearly flat across several model generations while capability scores rose. What does this imply about using a single metric to evaluate models?",
+        "answer": "It implies a single metric can miss important capability changes, because gains from other training stages (such as large-scale RL) do not show up in pretraining loss. Evaluation should combine multiple measures, ideally end-to-end tests on your own use case, rather than relying on one number."
+      },
+      "usage": {
+        "prompt_tokens": 5958,
+        "completion_tokens": 2391,
+        "total_tokens": 8349,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "reasoning_tokens": 47,
+          "rejected_prediction_tokens": null
+        }
+      },
+      "sources": [
+        {
+          "id": "paper-2005.11401",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "url": "https://arxiv.org/abs/2005.11401",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "paper-2002.08909",
+          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+          "url": "https://arxiv.org/abs/2002.08909",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "news-24af17d4f6e9",
+          "title": "Try your Google AI Ultra plan in eligible coding agents",
+          "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/",
+          "publisher": "blog.google",
+          "published_at": "2026-12-09T00:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "discussion_points": 94,
+          "discovery_channel": "Hacker News link to primary source",
+          "topic": "Other"
+        },
+        {
+          "id": "news-a01aee818330",
+          "title": "Measuring model capabilities for pacing the frontier",
+          "url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
+          "publisher": "www.anthropic.com",
+          "published_at": "2026-12-04T00:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "discussion_points": 187,
+          "discovery_channel": "Hacker News link to primary source",
+          "topic": "Agents"
+        },
+        {
+          "id": "news-41662e5aecd5",
+          "title": "Investing in San Francisco",
+          "url": "https://openai.com/index/investing-in-san-francisco-housing",
+          "publisher": "OpenAI",
+          "published_at": "2026-12-10T15:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "topic": "RAG"
+        }
+      ],
+      "id": "b5589d3b2245a1d8"
+    },
+    {
+      "date": "2026-12-11",
+      "timezone": "America/New_York",
+      "created_at": "2026-12-12T04:17:04.789281+00:00",
+      "topic": "RAG",
+      "language": "te",
+      "concept": "What makes a source relevant?",
+      "news_window": "recent",
+      "source_warnings": [],
+      "router_engine": "TF-IDF + logistic regression",
+      "schema_version": 1,
+      "task": "daily_pills",
+      "status": "draft",
+      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
+      "generation_method": "fireworks",
+      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
+      "knowledge": {
+        "title": "మూలం (source) సంబంధితమైనది (relevant) అవ్వడం అంటే ఏమిటి?",
+        "summary": "RAG (Retrieval-Augmented Generation) సిస్టమ్స్‌లో మోడల్ సమాధానం ఇవ్వడానికి ముందు ఒక భారీ corpus నుంచి documents ని వెలికితీస్తుంది. ఈ పాఠంలో 'relevance' అంటే ఏమిటో — retriever ఒక document ని ఎందుకు ఎంచుకుంటుందో, దానికీ నిజమైన ప్రయోజనానికీ తేడా ఏమిటో — ఒక కల్పిత కథ ద్వారా నేర్చుకుంటాం.",
+        "story": "ఊహించండి: లైబ్రరీలో పనిచేసే సహాయకుడు లక్ష్మి. ఒక రోజు స్నేహితుడు అడుగుతాడు, 'పట్టణంలో వర్షపు నీటి శుద్ధి గురించి ఏమైనా చెప్పు.' లక్ష్మి అర్ధరాత్రి వేళ అంతా ఆలోచించి, తనకు గుర్తున్న పుస్తకాల జాబితాలో 'వర్షం' అనే పదం ఎక్కువగా కనిపించే మూడు పుస్తకాలు తీసుకువస్తుంది: ఒకటి వ్యవసాయ వర్షపు నీటి పంటల గురించి, రెండో నగర డ్రైనేజీ గురించి, మూడో ఒక నవల — దాని మొదటి అధ్యాయంలో వర్షం పడుతుంది. మూడో పుస్తకం 'వర్షం' అనే పదానికి సరిపోతుంది కానీ నీటి శుద్ధికి పనికిరాదు. లక్ష్మి ఎంపిక 'surface match' — పదాల పోలిక. కానీ స్నేహితుడికి కావాల్సింది 'meaning match' — అంశపరమైన సామీప్యత. ఇదే తేడా RAG లో కూడా ఉంది: పాత keyword search లక్ష్మిలా పనిచేస్తుంది, dense retrieval అర్థాన్ని పోల్చుతుంది.",
+        "connection": "ఈ కథలోని భాగాలను నిజమైన భావనలకు అలా మ్యాప్ చేయవచ్చు: లక్ష్మి = retriever; ఆమె గుర్తున్న జాబితా = vector index; 'వర్షం' అనే పదం ఎక్కువగా ఉండటం = lexical/keyword overlap; అంశపరమైన సామీప్యత = semantic relevance; స్నేహితుడి ప్రశ్న = user query; చివరికి సమాధానం చెప్పడం = generation.",
+        "explanation": "RAG పేపర్ (Lewis et al.) ఒక pre-trained seq2seq మోడల్‌ను (parametric memory) ఒక dense vector index తో (non-parametric memory, ఇక్కడ Wikipedia) కలిపి, pre-trained neural retriever తో యాక్సెస్ చేస్తుంది. రెండు రూపాలు పరిశోధించారు: ఒకటి మొత్తం generation కీ ఒకే retrieved passages, రెండో token-by-token వేర్వేరు passages. ఇక్కడ relevance అంటే retriever ఇచ్చే score — query embedding కీ document embedding మధ్య దగ్గరదని (similarity) అంచనా. REALM పేపర్ ఇంకో ముఖ్యమైన పాయింట్ చూపిస్తుంది: retriever ని unsupervised గా, masked language modeling signal తో pre-train చేయవచ్చు — అంటే 'ఏ document తీసుకుంటే ప్రశ్నకు సమాధానం ఊహించడం సులభమవుతుందో' ఆ document relevance అవుతుంది. అంటే relevance అనేది స్థిరమైన లక్షణం కాదు, మోడల్ నేర్చుకునే, ట్యూన్ చేసుకునే ఒక కొలత. రెండు పేపర్లూ open-domain QA లో ఈ విధానం బలంగా పనిచేస్తుందని నిరూపించాయి, అలాగే interpretability — ఏ documents వాడారో చూపగలగడం — అనే ప్రయోజనాన్ని పేర్కొన్నాయి.",
+        "application": "ప్రాక్టికల్‌గా: మీరు ఒక internal docs Q&A bot నిర్మిస్తున్నారనుకోండి. Relevance అర్థం చేసుకోవడం వల్ల మీరు (1) retrieval కోసం dense embeddings వాడతారు, keyword overlap మాత్రమే కాదు; (2) retrieved passages ని జ్యోతిష్యంగా నమ్మకూడదు — వాటిని citations గా చూపించి, సమాధానం వాటికి నిజంగా అనుగుణంగా ఉందో పరిశీలిస్తారు; (3) తక్కువ quality ప్రశ్నలు వస్తే ముందు retriever ని, generation ని కాదు, డీబగ్ చేస్తారు. ఎందుకంటే తప్పు documents retrieve చేస్తే, ఎంత మంచి generator ఉన్నా సమాధానం తప్పవచ్చు.",
+        "exercise": "రెండు నిమిషాల వ్యాయామం: మీ ఫోన్‌లో ఏదైనా search bar తీసుకోండి. 'bank' అనే పదం టైప్ చేయండి. ఫలితాల్లో ఎన్ని financial bank సంబంధమైనవి, ఎన్ని river bank / ఇతర అర్థాలవి వచ్చాయో గమనించండి. ఇప్పుడు 'river bank erosion' అని ప్రశ్నను వివరించండి — ఫలితాలు ఎలా మారాయి? ఇదే query context relevance ని మార్చడం. మీ గమనింపును ఒక వాక్యంలో రాయండి.",
+        "question": "ఒక document లో query పదాలు చాలా ఉండటం (lexical match) మరియు ఆ document నిజంగా సంబంధితం కావడం (semantic relevance) — రెండింటికీ తేడా ఏమిటి, RAG retriever సాధారణంగా ఏది కొలుస్తుంది?",
+        "answer": "Lexical match అంటే పదాల పోలిక మాత్రమే — అది అంశాన్ని బట్టి కాకుండా జరగవచ్చు (నవలలో వర్షం లాగా). Semantic relevance అంటే document అర్థం ప్రశ్న అవసరానికి దగ్గరగా ఉండటం. Dense retriever లు embeddings మధ్య similarity ద్వారా semantic relevance ని అంచనా వేయడానికి ప్రయత్నిస్తాయి, కానీ అది ఒక learned estimate — హామీ కాదు.",
+        "limits": "ఈ ఉపమానం పరిమితులు: లక్ష్మి ఒకేసారి మొత్తం లైబ్రరీని చదవలేదు, కానీ vector indexes లక్షల documents ని వేగంగా scan చేస్తాయి — పరిమాణం పోలిక లేదు. అలాగే 'relevance' అనేది వ్యక్తిగత అవగాహన కాదు, ఇది ఒక గణితపరమైన score; ఆ score తప్పుగా ఉండవచ్చు, ముఖ్యంగా query అస్పష్టంగా ఉన్నప్పుడు. చివరగా, retrieved document relevant అయినా అది correct అని కాదు — relevance మరియు truth వేర్వేరు విషయాలు.",
+        "source_ids": [
+          "paper-2005.11401",
+          "paper-2002.08909"
+        ]
+      },
+      "news": {
+        "title": "ఈ వారం AI వార్తలు: coding agents, capability metrics, housing",
+        "overview": "ఈ రోజుల్లో మూడు వార్తా అంశాలు లభించాయి: Google AI Ultra plan ని third-party coding agents లో వాడే పైలట్, Anthropic ప్రచురించిన pretraining loss ఆధారిత capability pacing విశ్లేషణ, మరియు OpenAI సాన్ ఫ్రాన్సిస్కో గృహనిర్మాణానికి ఇచ్చిన ఆర్థిక ప్రకటన. మూడో అంశం RAG టాపిక్‌తో సంబంధం లేని కార్పొరేట్ ప్రకటన కావడంతో దానిని అలాగే గుర్తించి, పరిమిత సమాచారంతో వివరిస్తాం.",
+        "items": [
+          {
+            "headline": "Google AI Ultra subscribers కోసం third-party coding agents లో Gemini 4 పైలట్",
+            "what_happened": "Google బ్లాగ్ ప్రకారం, Dec 9, 2026 న ప్రారంభమైన పైలట్‌లో Google AI Ultra subscribers Jan 9, 2027 వరకు Amp, fx (Vercel), Hermes Agent, omp, OpenClaw, OpenCode, Pi వంటి third-party coding agents లో Gemini 4 models ని వాడవచ్చు. దీనికి ప్రత్యేక monthly allowance ఉంటుంది; Google Antigravity, Gemini app, AI Studio limits పై ప్రభావం లేదు. నాలుగు models — Neon, Carbon, Hydrogen, 3.5 Flash-Lite — వివిధ workflow stages కోసం ఉన్నట్టు పేర్కొన్నారు. Connection అనేది inference-only permissions మాత్రమే ఇస్తుంది; Gmail, Drive, billing, API keys కి యాక్సెస్ లేదు. Individual @gmail.com Ultra subscribers కి మాత్రమే వర్తిస్తుంది; Workspace, Education, Business accounts, family group members, Pro/Plus plans అనర్హులు.",
+            "why_it_matters": "రోజువారీ developer కోసం అర్థం: మీ subscription ని మీకు ఇష్టమైన agent tool లో ఉపయోగించుకోవచ్చు, tool మార్చకుండా. ఇది subscription-portability అనే భావనపై ఒక analogy: ఒక gym membership తో అనేక branch locations వాడినట్టు — ఒకే plan, బహుళ tools. కానీ ఇది publisher చెప్పిన ప్రకటన; వాడకం అనుభవం మా interpretation కాదు.",
+            "takeaway": "పరిమితి: ఇది 30-రోజుల పైలట్, eligibility చాలా ఇరుకైనది, మరియు apps, models, limits మారవచ్చని Google స్వయంగా హెచ్చరించింది. ప్రయత్నించే ముందు: మీ plan type, మీ ఖాతా అర్హత, మరియు మీరు వాడే app అధికారిక eligible list లో ఉందో — ముఖ్యంగా అనధికారిక plugins కి బదులుగా built-in 'Google AI Ultra plan' option ఉందో — తనిఖీ చేయండి. వాణిజ్య/work code కోసం paid Gemini API key సిఫారసు చేశారు.",
+            "source_ids": [
+              "news-24af17d4f6e9"
+            ]
+          },
+          {
+            "headline": "Anthropic: pretraining loss ఒక్కటే AI capability pacing కి సరిపోదు",
+            "what_happened": "Anthropic Chief Science Officer Jared Kaplan Dec 4, 2026 న ప్రచురించిన వ్యాసంలో OpenAI చీఫ్ సైంటిస్ట్ Jakub Pachocki ప్రతిపాదించిన ఆలోచనకు స్పందించారు: labs pretraining loss ఆధారంగా 'common limits' స్వీకరించి frontier pacing చేయవచ్చు. Anthropic తమ స్వంత loss curve ప్రచురించి, loss ఒక మంచి research/forecasting tool అయినా మూడు లోపాలున్నాయని వాదించారు: (1) RL వంటి post-pretraining పురోగతిని loss పట్టుకోదు — ఉదాహరణగా GPT-4o, o1, o3 దాదాపు ఒకే loss కానీ AECI scores పెరిగాయి; (2) loss ని game చేయడం సులభం; (3) loss మాత్రమే limit చేస్తే labs RL వైపు మళ్లుతారు. Aggregate capability metrics (ECI/AECI) కూడా benchmark saturation సమస్యతో ఉన్నాయి. వారి సిఫారసు: loss తో పాటు safe direct capability measurement కూడా pacing కి వాడాలి.",
+            "why_it_matters": "Developer కోసం ఉపయోగకరమైన పాఠం: ఏ ఒక్క మెట్రిక్‌నీ లక్ష్యంగా చేసుకుంటే Goodhart's law వస్తుంది — మీ మీద retrieval quality, eval scores వంటి వాటికి కూడా వర్తిస్తుంది. Analogy: పాఠశాలలో మార్కులు మాత్రమే చూస్తే విద్యార్థులు నేర్చుకోకుండా మార్కుల కోసం చదువుతారు. ఇది నా interpretation; వ్యాసం స్వయంగా lab policy గురించే మాట్లాడుతుంది.",
+            "takeaway": "పరిమితి: ఇది ఒక lab యొక్క వాదన, స్వతంత్ర ధృవీకరణ లేదు; loss curves వేర్వేరు datasets/codebases పై కొలవబడ్డాయి కాబట్టి labs మధ్య నేరుగా పోల్చలేమని వ్యాసమే స్పష్టంగా చెబుతుంది. చదివేటప్పుడు: గ్రాఫ్‌ల నోట్స్ (internal vs released models, dating conventions), మరియు ఏ మెట్రిక్ ఏ పరిమితితో వచ్చిందో తనిఖీ చేయండి.",
+            "source_ids": [
+              "news-a01aee818330"
+            ]
+          },
+          {
+            "headline": "OpenAI సాన్ ఫ్రాన్సిస్కో గృహనిర్మాణానికి $100M loans ప్రకటించింది",
+            "what_happened": "OpenAI Dec 10, 2026 న సాన్ ఫ్రాన్సిస్కోలో గృహాల నిర్మాణానికి గరిష్ఠంగా $100 million loans ఇవ్వడానికి అంగీకరించినట్టు ప్రకటించింది. ఇది Housing Accelerator Fund నడిపే SF Housing Catalyst Fund కి మద్దతు; మొదటి పెట్టుబడి $30M, Mercy Housing California తో Treasure Island లో seniors కోసం affordable homes. ప్రకటనలో approvals ఉన్నా financing ఖర్చుల వల్ల ఆగిపోతున్న projects కి lower-cost financing అని వివరించారు.",
+            "why_it_matters": "ఇది AI టెక్నాలజీ లేదా developer tooling వార్త కాదు — ఇది కార్పొరేట్ సామాజిక పెట్టుబడి ప్రకటన. RAG topic feed లో వచ్చినా టెక్నికల్ సంబంధం లేదు; దీన్ని అలాగే గుర్తించడమే సరైన వైఖరి. సాధారణ పాఠం: source యొక్క topic label (ఇక్కడ router ఇచ్చిన tag) ఎప్పుడూ content నిజమైన అంశాన్ని సూచించకపోవచ్చు — relevance ని మీరే అంచనా వేయాలి.",
+            "takeaway": "పరిమితి: ఇది company యొక్క స్వంత ప్రకటన; loan నిజంగా ఎంత వరకు జరిగిందో, షరతులేమిటో ఈ excerpt నుంచి తెలియదు. టెక్నికల్ పాఠకులకు ఇది ప్రధాన అంశం కాదు; ముఖ్యమైన AI engineering వార్తల కోసం మొదటి రెండు అంశాలపై దృష్టి పెట్టండి.",
+            "source_ids": [
+              "news-41662e5aecd5"
+            ]
+          }
+        ],
+        "exercise": "రెండు నిమిషాల source-check వ్యాయామం: Google coding agents ప్రకటన excerpt తిరిగి చదవండి. (1) ఇది పైలట్ అని, పరిమిత కాలం ఉన్నదని ఎక్కడ స్పష్టంగా ఉంది? (2) మీ ఖాతా అర్హం కాదో తెలిసేందుకు ప్రకటనలో ఏ వాక్యం చాలుస్తుంది? (3) 'inference-only permissions' అంటే ఏమి అర్థం వచ్చింది, ఏమి అర్థం కాలేదో ఒక వాక్యంలో రాయండి. ఇలా publisher claims ని మీ interpretation నుంచి వేరు చేయడం అలవాటు చేయండి.",
+        "question": "Anthropic వ్యాసం ప్రకారం, pretraining loss ఒక్కటే pacing metric గా వాడకూడని ముఖ్య కారణం ఏమిటి?",
+        "answer": "Loss అనేది pretraining మాత్రమే కొలుస్తుంది; large-scale RL వంటి తర్వాతి దశలు capability ని గణనీయంగా పెంచుతూ loss లో దాదాపు మార్పు చూపకపోవచ్చు — వ్యాసంలో GPT-4o, o1, o3 దాదాపు ఒకే loss తో పెరుగుతున్న AECI scores ఉదాహరణగా ఇవ్వబడ్డాయి. అలాగే loss ని game చేయడం సులభం, మరియు loss మాత్రమే limit చేస్తే labs RL వైపు షిఫ్ట్ అవుతారని వాదించారు."
+      },
+      "usage": {
+        "prompt_tokens": 5958,
+        "completion_tokens": 10388,
+        "total_tokens": 16346,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "reasoning_tokens": 64,
+          "rejected_prediction_tokens": null
+        }
+      },
+      "sources": [
+        {
+          "id": "paper-2005.11401",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "url": "https://arxiv.org/abs/2005.11401",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "paper-2002.08909",
+          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+          "url": "https://arxiv.org/abs/2002.08909",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "news-24af17d4f6e9",
+          "title": "Try your Google AI Ultra plan in eligible coding agents",
+          "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/",
+          "publisher": "blog.google",
+          "published_at": "2026-12-09T00:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "discussion_points": 94,
+          "discovery_channel": "Hacker News link to primary source",
+          "topic": "Other"
+        },
+        {
+          "id": "news-a01aee818330",
+          "title": "Measuring model capabilities for pacing the frontier",
+          "url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
+          "publisher": "www.anthropic.com",
+          "published_at": "2026-12-04T00:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "discussion_points": 187,
+          "discovery_channel": "Hacker News link to primary source",
+          "topic": "Agents"
+        },
+        {
+          "id": "news-41662e5aecd5",
+          "title": "Investing in San Francisco",
+          "url": "https://openai.com/index/investing-in-san-francisco-housing",
+          "publisher": "OpenAI",
+          "published_at": "2026-12-10T15:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "topic": "RAG"
+        }
+      ],
+      "id": "58b0ab6864e7ab05"
     }
   ]
 }

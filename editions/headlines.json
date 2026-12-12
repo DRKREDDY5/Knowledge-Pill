@@ -1,14 +1,63 @@
 {
   "schema_version": 1,
   "task": "ai_headlines",
-  "checked_at": "2026-12-11T04:27:15.067178+00:00",
+  "checked_at": "2026-12-12T04:17:04.789281+00:00",
   "items": [
+    {
+      "id": "news-24af17d4f6e9",
+      "title": "Try your Google AI Ultra plan in eligible coding agents",
+      "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/",
+      "publisher": "blog.google",
+      "published_at": "2026-12-09T00:00:00+00:00"
+    },
     {
       "id": "news-a01aee818330",
       "title": "Measuring model capabilities for pacing the frontier",
       "url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
       "publisher": "www.anthropic.com",
       "published_at": "2026-12-04T00:00:00+00:00"
+    },
+    {
+      "id": "news-c530ccf18939",
+      "title": "Introducing GPT‑6.3 Astra",
+      "url": "https://openai.com/index/introducing-gpt-6-3-astra",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-11T19:00:00+00:00"
+    },
+    {
+      "id": "news-0ccddec4cba8",
+      "title": "10 years: From a landmark paper to one million AI eye screenings",
+      "url": "https://research.google/blog/10-years-from-a-landmark-paper-to-one-million-ai-eye-screenings/",
+      "publisher": "Google Research",
+      "published_at": "2026-12-11T17:00:02+00:00"
+    },
+    {
+      "id": "news-34c9d7b5e73b",
+      "title": "Easing power grid congestion",
+      "url": "https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion/",
+      "publisher": "Google DeepMind",
+      "published_at": "2026-12-11T14:59:34+00:00"
+    },
+    {
+      "id": "news-3b891474f1ec",
+      "title": "Swarms, Solos, Messageboards, and Artifactory: When does it help to let a swarm talk?",
+      "url": "https://huggingface.co/blog/training-swarms-part-2",
+      "publisher": "Hugging Face",
+      "published_at": "2026-12-11T00:00:00+00:00"
+    },
+    {
+      "id": "news-5232e4b68b58",
+      "title": "Petabyte-scale streaming copy from Amazon S3 to Hugging Face Buckets",
+      "url": "https://huggingface.co/blog/hf-s3ream",
+      "publisher": "Hugging Face",
+      "published_at": "2026-12-11T00:00:00+00:00"
+    },
+    {
+      "id": "news-e81222d19300",
+      "title": "How Mozilla used GPT-6 Cyber to find 146 Firefox bugs",
+      "url": "https://openai.com/business/customer-stories/mozilla-firefox-security",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-11T00:00:00+00:00"
     },
     {
       "id": "news-6aa30f785d4a",
@@ -37,55 +86,6 @@
       "url": "https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/",
       "publisher": "Google DeepMind",
       "published_at": "2026-12-10T13:59:25+00:00"
-    },
-    {
-      "id": "news-262bf506e3e1",
-      "title": "Additional privacy information for Australian users",
-      "url": "https://openai.com/policies/au-privacy-information",
-      "publisher": "OpenAI",
-      "published_at": "2026-12-10T12:00:00+00:00"
-    },
-    {
-      "id": "news-4009cd96dd72",
-      "title": "Reconstructing molecular structures with AI",
-      "url": "https://openai.com/index/reconstructing-molecular-structures-with-ai",
-      "publisher": "OpenAI",
-      "published_at": "2026-12-10T08:00:00+00:00"
-    },
-    {
-      "id": "news-cfa192dac0f2",
-      "title": "Phonon TTS now speaks 15 languages",
-      "url": "https://huggingface.co/blog/phonon-15-languages",
-      "publisher": "Hugging Face",
-      "published_at": "2026-12-10T00:00:00+00:00"
-    },
-    {
-      "id": "news-e139230d88f7",
-      "title": "Accelerating Color’s beta development with open models",
-      "url": "https://huggingface.co/blog/color-speech",
-      "publisher": "Hugging Face",
-      "published_at": "2026-12-10T00:00:00+00:00"
-    },
-    {
-      "id": "news-361e2de483d0",
-      "title": "Open, Standardized Reporting for the EU AI Office’s Harmful Manipulation Evaluations",
-      "url": "https://huggingface.co/blog/evaleval-eu-ai-office",
-      "publisher": "Hugging Face",
-      "published_at": "2026-12-10T00:00:00+00:00"
-    },
-    {
-      "id": "news-9aaa3714ce73",
-      "title": "OpenAI and Moonshot partner to introduce earlier interventions to help prevent violence-related harm",
-      "url": "https://openai.com/index/violence-interventions-in-chatgpt",
-      "publisher": "OpenAI",
-      "published_at": "2026-12-09T18:00:00+00:00"
-    },
-    {
-      "id": "news-8e6b1c07d0ac",
-      "title": "How Mazda and OpenAI are rethinking automotive design with Astra",
-      "url": "https://openai.com/index/mazda-openai-automotive-design-astra",
-      "publisher": "OpenAI",
-      "published_at": "2026-12-09T16:00:00+00:00"
     }
   ]
 }
