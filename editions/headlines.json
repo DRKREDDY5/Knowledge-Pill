@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "task": "ai_headlines",
-  "checked_at": "2026-12-14T02:30:27.915506+00:00",
+  "checked_at": "2026-12-15T08:42:46.278602+00:00",
   "items": [
     {
       "id": "news-24af17d4f6e9",
@@ -16,6 +16,55 @@
       "url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
       "publisher": "www.anthropic.com",
       "published_at": "2026-12-04T00:00:00+00:00"
+    },
+    {
+      "id": "news-974ad9b2839a",
+      "title": "OpenAI and NORAD bring more holiday magic to “NORAD Tracks Santa”",
+      "url": "https://openai.com/index/norad-tracks-santa-2026",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-14T20:00:00+00:00"
+    },
+    {
+      "id": "news-db0dc8bb8f48",
+      "title": "Meet Skydive",
+      "url": "https://openai.com/index/meet-skydive",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-14T18:00:00+00:00"
+    },
+    {
+      "id": "news-07658956d3a4",
+      "title": "Is insurance the answer?",
+      "url": "https://openai.com/index/is-insurance-the-answer",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-14T18:00:00+00:00"
+    },
+    {
+      "id": "news-062ab09e0119",
+      "title": "Preserving human understanding in the age of superintelligence",
+      "url": "https://openai.com/index/preserving-human-understanding",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-14T12:00:00+00:00"
+    },
+    {
+      "id": "news-be7dd943d581",
+      "title": "How teams across MIXI build software with Codex",
+      "url": "https://openai.com/business/customer-stories/mixi-codex",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-14T00:00:00+00:00"
+    },
+    {
+      "id": "news-5410625b4f9d",
+      "title": "At CodeRabbit, a designer turns ideas into software with Codex",
+      "url": "https://openai.com/business/customer-stories/coderabbit-design-production-codex",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-14T00:00:00+00:00"
+    },
+    {
+      "id": "news-cf43bdf13289",
+      "title": "Ollive AI keeps agents in check with the Decisions API and Codex",
+      "url": "https://openai.com/business/customer-stories/ollive-ai-decisions-api",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-14T00:00:00+00:00"
     },
     {
       "id": "news-c530ccf18939",
@@ -37,55 +86,6 @@
       "url": "https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion/",
       "publisher": "Google DeepMind",
       "published_at": "2026-12-11T14:59:34+00:00"
-    },
-    {
-      "id": "news-3b891474f1ec",
-      "title": "Swarms, Solos, Messageboards, and Artifactory: When does it help to let a swarm talk?",
-      "url": "https://huggingface.co/blog/training-swarms-part-2",
-      "publisher": "Hugging Face",
-      "published_at": "2026-12-11T00:00:00+00:00"
-    },
-    {
-      "id": "news-5232e4b68b58",
-      "title": "Petabyte-scale streaming copy from Amazon S3 to Hugging Face Buckets",
-      "url": "https://huggingface.co/blog/hf-s3ream",
-      "publisher": "Hugging Face",
-      "published_at": "2026-12-11T00:00:00+00:00"
-    },
-    {
-      "id": "news-e81222d19300",
-      "title": "How Mozilla used GPT-6 Cyber to find 146 Firefox bugs",
-      "url": "https://openai.com/business/customer-stories/mozilla-firefox-security",
-      "publisher": "OpenAI",
-      "published_at": "2026-12-11T00:00:00+00:00"
-    },
-    {
-      "id": "news-6aa30f785d4a",
-      "title": "Accurate, robust transcription for real-world audio",
-      "url": "https://deepmind.google/blog/accurate-robust-transcription-for-real-world-audio/",
-      "publisher": "Google DeepMind",
-      "published_at": "2026-12-10T17:06:40+00:00"
-    },
-    {
-      "id": "news-41662e5aecd5",
-      "title": "Investing in San Francisco",
-      "url": "https://openai.com/index/investing-in-san-francisco-housing",
-      "publisher": "OpenAI",
-      "published_at": "2026-12-10T15:00:00+00:00"
-    },
-    {
-      "id": "news-cf030aa2cfc2",
-      "title": "Honoring human rights defenders",
-      "url": "https://openai.com/index/honoring-human-rights-defenders",
-      "publisher": "OpenAI",
-      "published_at": "2026-12-10T14:00:00+00:00"
-    },
-    {
-      "id": "news-454c1a6080b4",
-      "title": "AlphaFold Kinome: Mapping the internal wiring of the cell",
-      "url": "https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/",
-      "publisher": "Google DeepMind",
-      "published_at": "2026-12-10T13:59:25+00:00"
     }
   ]
 }
