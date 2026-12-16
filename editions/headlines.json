@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "task": "ai_headlines",
-  "checked_at": "2026-12-15T08:42:46.278602+00:00",
+  "checked_at": "2026-12-16T05:03:45.299291+00:00",
   "items": [
     {
       "id": "news-24af17d4f6e9",
@@ -16,6 +16,55 @@
       "url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
       "publisher": "www.anthropic.com",
       "published_at": "2026-12-04T00:00:00+00:00"
+    },
+    {
+      "id": "news-2cd851f0da21",
+      "title": "Google Research 2026: Asking bold questions, accelerating breakthroughs",
+      "url": "https://research.google/blog/asking-bold-questions-accelerating-breakthroughs/",
+      "publisher": "Google Research",
+      "published_at": "2026-12-15T20:59:02+00:00"
+    },
+    {
+      "id": "news-4e15380ee7ce",
+      "title": "The judgement bubble",
+      "url": "https://openai.com/index/the-judgement-bubble",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-15T18:00:00+00:00"
+    },
+    {
+      "id": "news-e86aae62215a",
+      "title": "Dynamic Weird Machine Programming",
+      "url": "https://openai.com/index/dynamic-weird-machine-programming",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-15T18:00:00+00:00"
+    },
+    {
+      "id": "news-4e8d7ac29fe6",
+      "title": "How Meesho lets AI clear low-risk pull requests",
+      "url": "https://openai.com/business/customer-stories/meesho-code-review-codex",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-15T08:00:00+00:00"
+    },
+    {
+      "id": "news-297804c941d4",
+      "title": "AI use is accelerating. So is the gap between companies.",
+      "url": "https://openai.com/index/enterprise-ai-in-2027",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-15T06:00:00+00:00"
+    },
+    {
+      "id": "news-1e8315f87eba",
+      "title": "Introducing Diffusers.js: local image, video and music generation in your browser",
+      "url": "https://huggingface.co/blog/diffusersjs",
+      "publisher": "Hugging Face",
+      "published_at": "2026-12-15T00:00:00+00:00"
+    },
+    {
+      "id": "news-b8d15c129b89",
+      "title": "Phonon gets smaller: open-sourcing three Text-to-Speech models from 12 MB to 22 MB",
+      "url": "https://huggingface.co/blog/phonon-small",
+      "publisher": "Hugging Face",
+      "published_at": "2026-12-15T00:00:00+00:00"
     },
     {
       "id": "news-974ad9b2839a",
@@ -37,55 +86,6 @@
       "url": "https://openai.com/index/is-insurance-the-answer",
       "publisher": "OpenAI",
       "published_at": "2026-12-14T18:00:00+00:00"
-    },
-    {
-      "id": "news-062ab09e0119",
-      "title": "Preserving human understanding in the age of superintelligence",
-      "url": "https://openai.com/index/preserving-human-understanding",
-      "publisher": "OpenAI",
-      "published_at": "2026-12-14T12:00:00+00:00"
-    },
-    {
-      "id": "news-be7dd943d581",
-      "title": "How teams across MIXI build software with Codex",
-      "url": "https://openai.com/business/customer-stories/mixi-codex",
-      "publisher": "OpenAI",
-      "published_at": "2026-12-14T00:00:00+00:00"
-    },
-    {
-      "id": "news-5410625b4f9d",
-      "title": "At CodeRabbit, a designer turns ideas into software with Codex",
-      "url": "https://openai.com/business/customer-stories/coderabbit-design-production-codex",
-      "publisher": "OpenAI",
-      "published_at": "2026-12-14T00:00:00+00:00"
-    },
-    {
-      "id": "news-cf43bdf13289",
-      "title": "Ollive AI keeps agents in check with the Decisions API and Codex",
-      "url": "https://openai.com/business/customer-stories/ollive-ai-decisions-api",
-      "publisher": "OpenAI",
-      "published_at": "2026-12-14T00:00:00+00:00"
-    },
-    {
-      "id": "news-c530ccf18939",
-      "title": "Introducing GPT‑6.3 Astra",
-      "url": "https://openai.com/index/introducing-gpt-6-3-astra",
-      "publisher": "OpenAI",
-      "published_at": "2026-12-11T19:00:00+00:00"
-    },
-    {
-      "id": "news-0ccddec4cba8",
-      "title": "10 years: From a landmark paper to one million AI eye screenings",
-      "url": "https://research.google/blog/10-years-from-a-landmark-paper-to-one-million-ai-eye-screenings/",
-      "publisher": "Google Research",
-      "published_at": "2026-12-11T17:00:02+00:00"
-    },
-    {
-      "id": "news-34c9d7b5e73b",
-      "title": "Easing power grid congestion",
-      "url": "https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion/",
-      "publisher": "Google DeepMind",
-      "published_at": "2026-12-11T14:59:34+00:00"
     }
   ]
 }
