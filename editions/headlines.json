@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "task": "ai_headlines",
-  "checked_at": "2026-12-16T20:18:52.045920+00:00",
+  "checked_at": "2026-12-17T17:13:59.510176+00:00",
   "items": [
     {
       "id": "news-24af17d4f6e9",
@@ -18,18 +18,32 @@
       "published_at": "2026-12-04T00:00:00+00:00"
     },
     {
-      "id": "news-f2fa605e58ec",
-      "title": "Pushing the frontier of natural conversations with Gemini Live 1 and Gemini Live Duplex 1",
-      "url": "https://deepmind.google/blog/introducing-gemini-live-duplex-1-and-gemini-live-1/",
-      "publisher": "Google DeepMind",
-      "published_at": "2026-12-16T20:03:38+00:00"
+      "id": "news-995fb32450b5",
+      "title": "Mapping the AI Evaluation Ecosystem: Expertise, Access and Openness",
+      "url": "https://huggingface.co/blog/mapping-evaluation-ecosystem",
+      "publisher": "Hugging Face",
+      "published_at": "2026-12-17T00:00:00+00:00"
     },
     {
-      "id": "news-ec20092f3711",
-      "title": "Advancing frontier cyber defense with Gemini Titanium",
-      "url": "https://deepmind.google/blog/advancing-frontier-cyber-defense-with-gemini-titanium/",
-      "publisher": "Google DeepMind",
-      "published_at": "2026-12-16T16:00:35+00:00"
+      "id": "news-41ca1e71c1d1",
+      "title": "SmolSwarm: learning to collaborate through self-distillation",
+      "url": "https://huggingface.co/blog/smolswarm",
+      "publisher": "Hugging Face",
+      "published_at": "2026-12-17T00:00:00+00:00"
+    },
+    {
+      "id": "news-a9e79e8ade0e",
+      "title": "PerfectTed is making AI everyone’s advantage",
+      "url": "https://openai.com/business/customer-stories/perfectted",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-17T00:00:00+00:00"
+    },
+    {
+      "id": "news-266182f0f725",
+      "title": "Building planetary resilience against disease outbreaks",
+      "url": "https://research.google/blog/building-planetary-resilience-against-disease-outbreaks/",
+      "publisher": "Google Research",
+      "published_at": "2026-12-16T21:50:44+00:00"
     },
     {
       "id": "news-21f8014500f7",
@@ -57,21 +71,7 @@
       "title": "Google Research 2026: Asking bold questions, accelerating breakthroughs",
       "url": "https://research.google/blog/asking-bold-questions-accelerating-breakthroughs/",
       "publisher": "Google Research",
-      "published_at": "2026-12-15T20:59:02+00:00"
-    },
-    {
-      "id": "news-6b2e7b3a5c37",
-      "title": "Lyria 4: Evolving music generation into co-production",
-      "url": "https://deepmind.google/blog/lyria-4-evolving-music-generation-into-co-production/",
-      "publisher": "Google DeepMind",
-      "published_at": "2026-12-15T18:01:30+00:00"
-    },
-    {
-      "id": "news-e86aae62215a",
-      "title": "Dynamic Weird Machine Programming",
-      "url": "https://openai.com/index/dynamic-weird-machine-programming",
-      "publisher": "OpenAI",
-      "published_at": "2026-12-15T18:00:00+00:00"
+      "published_at": "2026-12-15T20:59:00+00:00"
     },
     {
       "id": "news-4e15380ee7ce",
@@ -81,11 +81,11 @@
       "published_at": "2026-12-15T18:00:00+00:00"
     },
     {
-      "id": "news-eae2e5f8a619",
-      "title": "How Gemini 4 is helping scientists accelerate their research",
-      "url": "https://deepmind.google/blog/how-gemini-4-is-helping-scientists-accelerate-their-research/",
-      "publisher": "Google DeepMind",
-      "published_at": "2026-12-15T17:53:30+00:00"
+      "id": "news-e86aae62215a",
+      "title": "Dynamic Weird Machine Programming",
+      "url": "https://openai.com/index/dynamic-weird-machine-programming",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-15T18:00:00+00:00"
     }
   ]
 }
