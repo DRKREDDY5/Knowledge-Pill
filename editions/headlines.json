@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "task": "ai_headlines",
-  "checked_at": "2026-12-17T17:13:59.510176+00:00",
+  "checked_at": "2026-12-18T16:48:22.569590+00:00",
   "items": [
     {
       "id": "news-24af17d4f6e9",
@@ -11,11 +11,25 @@
       "published_at": "2026-12-09T00:00:00+00:00"
     },
     {
-      "id": "news-a01aee818330",
-      "title": "Measuring model capabilities for pacing the frontier",
-      "url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
-      "publisher": "www.anthropic.com",
-      "published_at": "2026-12-04T00:00:00+00:00"
+      "id": "news-59a3bc9939b0",
+      "title": "Introducing GPT-Live-1.2 with full-duplex video",
+      "url": "https://openai.com/index/introducing-gpt-live-1-2",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-18T08:00:00+00:00"
+    },
+    {
+      "id": "news-69748ed58227",
+      "title": "The finest Qwen4 harness adapters: a single LoRA adapter for efficient agentic coding at every reasoning level",
+      "url": "https://huggingface.co/blog/qwen4-harness-adapters",
+      "publisher": "Hugging Face",
+      "published_at": "2026-12-18T00:00:00+00:00"
+    },
+    {
+      "id": "news-87588e29dd02",
+      "title": "Global post-election report",
+      "url": "https://openai.com/index/global-post-election-report",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-17T17:00:00+00:00"
     },
     {
       "id": "news-995fb32450b5",
@@ -46,6 +60,20 @@
       "published_at": "2026-12-16T21:50:44+00:00"
     },
     {
+      "id": "news-f2fa605e58ec",
+      "title": "Pushing the frontier of natural conversations with Gemini Live 1 and Gemini Live Duplex 1",
+      "url": "https://deepmind.google/blog/introducing-gemini-live-duplex-1-and-gemini-live-1/",
+      "publisher": "Google DeepMind",
+      "published_at": "2026-12-16T20:03:38+00:00"
+    },
+    {
+      "id": "news-ec20092f3711",
+      "title": "Advancing frontier cyber defense with Gemini Titanium",
+      "url": "https://deepmind.google/blog/advancing-frontier-cyber-defense-with-gemini-titanium/",
+      "publisher": "Google DeepMind",
+      "published_at": "2026-12-16T16:00:35+00:00"
+    },
+    {
       "id": "news-21f8014500f7",
       "title": "tokenizers v1.0.0: Faster. Correct. Everywhere.",
       "url": "https://huggingface.co/blog/tokenizers-v1-release",
@@ -58,34 +86,6 @@
       "url": "https://openai.com/business/customer-stories/deutsche-telekom-iaw",
       "publisher": "OpenAI",
       "published_at": "2026-12-16T00:00:00+00:00"
-    },
-    {
-      "id": "news-620dd4cd8a62",
-      "title": "How Brex is testing Daybreak to speed up security reviews",
-      "url": "https://openai.com/business/customer-stories/brex-daybreak-security-reviews",
-      "publisher": "OpenAI",
-      "published_at": "2026-12-16T00:00:00+00:00"
-    },
-    {
-      "id": "news-2cd851f0da21",
-      "title": "Google Research 2026: Asking bold questions, accelerating breakthroughs",
-      "url": "https://research.google/blog/asking-bold-questions-accelerating-breakthroughs/",
-      "publisher": "Google Research",
-      "published_at": "2026-12-15T20:59:00+00:00"
-    },
-    {
-      "id": "news-4e15380ee7ce",
-      "title": "The judgement bubble",
-      "url": "https://openai.com/index/the-judgement-bubble",
-      "publisher": "OpenAI",
-      "published_at": "2026-12-15T18:00:00+00:00"
-    },
-    {
-      "id": "news-e86aae62215a",
-      "title": "Dynamic Weird Machine Programming",
-      "url": "https://openai.com/index/dynamic-weird-machine-programming",
-      "publisher": "OpenAI",
-      "published_at": "2026-12-15T18:00:00+00:00"
     }
   ]
 }

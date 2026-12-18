@@ -1,192 +1,8 @@
 {
   "schema_version": 1,
   "task": "daily_pills_collection",
-  "updated_at": "2026-12-17T17:15:38.896619+00:00",
+  "updated_at": "2026-12-18T16:50:41.944566+00:00",
   "packets": [
-    {
-      "date": "2026-12-02",
-      "timezone": "America/New_York",
-      "created_at": "2026-12-02T09:04:32.058423+00:00",
-      "topic": "RAG",
-      "language": "en",
-      "concept": "Why retrieve before answering?",
-      "news_window": "recent",
-      "source_warnings": [],
-      "router_engine": "TF-IDF + logistic regression",
-      "schema_version": 1,
-      "task": "daily_pills",
-      "status": "draft",
-      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
-      "generation_method": "fireworks",
-      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
-      "knowledge": {
-        "title": "Why Retrieve Before Answering?",
-        "summary": "Large language models store facts inside their parameters, but that memory is hard to update, hard to trace, and imprecise on knowledge-heavy tasks. Retrieval-augmented generation (RAG) fixes this by pairing the model with an external, searchable memory: a retriever fetches relevant documents first, and the generator conditions its answer on them. The result is more factual, specific output, plus provenance and easier knowledge updates.",
-        "story": "Imagine a brilliant doctor named Meera who never opens a book. She read every medical textbook years ago and keeps it all in her head. Most days she is fast and impressive. But medicine changes: guidelines get revised, new drugs appear, and when a patient asks exactly which study recommended a dosage, Meera can only say 'I remember reading something like that.' She cannot point to the source, and occasionally she confidently blends two half-remembered facts into one wrong claim. Now picture her colleague Arun, who keeps a well-organised reference shelf. Before answering, he looks up the relevant pages, skims them, and answers while citing them. When guidelines change, he swaps in the new edition overnight. His answers are not just accurate; they are checkable, and updating his knowledge costs the price of a new book, not years of retraining.",
-        "connection": "Meera is a parametric-only language model: facts baked into weights during training. Arun is a RAG model: a generator plus a non-parametric memory (a document index) and a retriever that decides what to consult. The reference shelf is the dense vector index; the act of looking something up before speaking is the retrieval step; citing the page is provenance.",
-        "explanation": "Two foundational papers make this case. The RAG paper (Lewis et al.) notes that pre-trained seq2seq models store factual knowledge in parameters but struggle to access and precisely manipulate it, lag on knowledge-intensive tasks, and offer no provenance and no easy way to update world knowledge. RAG combines a pre-trained seq2seq generator (parametric memory) with a dense vector index of Wikipedia accessed by a pre-trained neural retriever (non-parametric memory). Two variants exist: one conditions on the same retrieved passages for the whole sequence, the other can consult different passages per token. On open-domain QA, RAG set state-of-the-art results, beating both parametric-only seq2seq models and task-specific retrieve-and-extract architectures, and its generated text was more specific, diverse, and factual. The REALM paper attacks the same problem from the pre-training side: instead of storing knowledge implicitly and needing ever-larger networks, it adds a latent knowledge retriever used during pre-training, fine-tuning, and inference, trained unsupervised via masked language modeling with backpropagation through retrieval over millions of documents. REALM outperformed prior open-domain QA methods by 4-16% absolute accuracy while adding interpretability and modularity.",
-        "application": "In practice, RAG is the standard recipe for question answering over private or fast-changing corpora: index your company docs or a knowledge base as vectors, retrieve the top passages for each query, and let the model answer grounded in them. Users get answers with citations, and updating the product catalog or policy docs means re-indexing, not retraining the model.",
-        "exercise": "Set a two-minute timer. Write down one question your users ask that depends on information that changes weekly (prices, policies, releases). Then answer: (1) Would a model trained a year ago get it right? (2) What document would you want retrieved before answering? (3) How would you verify the answer against that document? This maps your real problem onto the retrieve-then-generate loop.",
-        "question": "In a RAG system, what plays the role of the 'non-parametric memory', and why is it easier to update than the model's weights?",
-        "answer": "The non-parametric memory is the external document index (e.g., a dense vector index over a corpus) accessed by a retriever. It is easier to update because you add, remove, or re-index documents directly, whereas parametric knowledge is fixed in the weights and changing it requires retraining or fine-tuning.",
-        "limits": "The analogy understates the engineering: a real retriever can fetch the wrong or stale passages, and a generator grounded in bad documents will confidently repeat them. Retrieval also adds latency and index-maintenance costs, and the papers' benchmarks (open-domain QA over Wikipedia) do not guarantee similar gains on your domain. Treat RAG as reducing, not eliminating, factual errors.",
-        "source_ids": [
-          "paper-2005.11401",
-          "paper-2002.08909"
-        ]
-      },
-      "news": {
-        "title": "Recent in RAG: Netomi's agentic digital experiences",
-        "overview": "One recent item: an OpenAI customer story describing how Netomi applies frontier models to adapt entire websites and apps per visitor in real time.",
-        "items": [
-          {
-            "headline": "Netomi builds Agentic Digital Experience Studio on OpenAI models",
-            "what_happened": "OpenAI published a customer story (November 30, 2026) about Netomi, a startup whose Agentic Digital Experience (ADX) Studio uses OpenAI models to adapt a brand's website or app for each visitor in real time. Per the article, ADX Studio combines three Netomi-developed components: a stream-based architecture that responds to a continuous flow of interaction events rather than discrete chat turns; a graph-structured 'digital world model' representing a brand's products, content, policies, and actions as nodes (potentially millions of nodes and tens of millions of connections); and 'primed reasoning', where OpenAI models pre-reason about how the brand's assets fit together before a visit, so live reasoning focuses only on what changed. During a session, the system ingests signals like purchase history, dwell time, and product availability, can surface inline 'micro-elicits' for explicit feedback, and weighs multi-objective trade-offs (e.g., a promotion's repeat-purchase upside versus return risk). Teams interact via a natural-language interface called Cortex, and an Experience Simulator tests changes against synthetic audiences before deployment. The story also mentions GPT-Live for spoken exchanges and OpenAI's Intelligent UI for rendering interactive elements.",
-            "why_it_matters": "For developers, this is a concrete pattern for making retrieval and reasoning fast enough for interactive use: pre-compute reasoning over a structured knowledge graph ahead of time, then at runtime retrieve only what is relevant to the current signals. That is the same retrieve-before-answering idea from this lesson, applied to UI adaptation instead of chat answers. A useful analogy: a self-driving car maps roads before the trip, then reacts to live events like a pedestrian; Netomi maps the brand's digital presence before the visit, then adapts to live signals. The article's own example: a beauty brand's lipstick shades, holiday content, and pickup policies are mapped in advance, then combined with signals like a shopper's matte-finish preference to feature a relevant holiday look.",
-            "takeaway": "This is a publisher (OpenAI) case study about a customer, not an independent evaluation; claims like 'technical breakthroughs' and 'enterprise superintelligence' are the companies' framing, not verified results. Before trying anything similar, inspect what is actually documented: the latency and cost of running reasoning across billions of visits, how 'primed reasoning' stays current when products or policies change, how observability and the Experience Simulator are measured, and what brand-policy controls govern real-time generation. Note also that this excerpt is a summary of the article, not a full technical paper with benchmarks.",
-            "source_ids": [
-              "news-c342853d324f"
-            ]
-          }
-        ],
-        "exercise": "Set a two-minute timer and open the OpenAI customer story. Identify: (1) one claim that is a company statement (e.g., about their 'breakthroughs'), (2) one concrete mechanism described (e.g., the graph-structured world model or primed reasoning), and (3) one thing the article does not tell you, such as measured latency, cost, or accuracy numbers. Write all three down; this is the habit of separating publisher claims from verifiable detail.",
-        "question": "According to the article, what is 'primed reasoning' and why does Netomi need it for real-time web adaptation?",
-        "answer": "Primed reasoning means using OpenAI models before a customer arrives to reason through how the brand's products, content, policies, and actions fit together, storing those conclusions in the digital world model. During the visit, the runtime applies that prior reasoning and focuses live model calls on what has changed, which is how Netomi aims to meet the web's latency and cost constraints while still adapting in real time."
-      },
-      "usage": {
-        "prompt_tokens": 3173,
-        "completion_tokens": 1853,
-        "total_tokens": 5026,
-        "prompt_tokens_details": {
-          "cached_tokens": 0
-        },
-        "completion_tokens_details": {
-          "accepted_prediction_tokens": null,
-          "reasoning_tokens": 0,
-          "rejected_prediction_tokens": null
-        }
-      },
-      "sources": [
-        {
-          "id": "paper-2005.11401",
-          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
-          "url": "https://arxiv.org/abs/2005.11401",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "paper-2002.08909",
-          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
-          "url": "https://arxiv.org/abs/2002.08909",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "news-c342853d324f",
-          "title": "Netomi unlocks the agentic web for the enterprise",
-          "url": "https://openai.com/business/customer-stories/netomi-2026",
-          "publisher": "OpenAI",
-          "published_at": "2026-11-30T08:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "topic": "RAG"
-        }
-      ],
-      "id": "7f1112f89d795d16"
-    },
-    {
-      "date": "2026-12-02",
-      "timezone": "America/New_York",
-      "created_at": "2026-12-02T09:04:32.058423+00:00",
-      "topic": "RAG",
-      "language": "te",
-      "concept": "Why retrieve before answering?",
-      "news_window": "recent",
-      "source_warnings": [],
-      "router_engine": "TF-IDF + logistic regression",
-      "schema_version": 1,
-      "task": "daily_pills",
-      "status": "draft",
-      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
-      "generation_method": "fireworks",
-      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
-      "knowledge": {
-        "title": "సమాధానం చెప్పే ముందు ఎందుకు వెతకాలి? — RAG పరిచయం",
-        "summary": "పెద్ద language models వాటి parameters లో సంగతులు (facts) నేర్చుకుంటాయి, కానీ ఆ జ్ఞానాన్ని ఖచ్చితంగా యాక్సెస్ చేయడం, మూలం (provenance) చూపడం, కొత్త సమాచారంతో అప్‌డేట్ చేయడం కష్టం. RAG (Retrieval-Augmented Generation) ఈ సమస్యకు పరిష్కారం: సమాధానం చెప్పే ముందు ఒక retriever ద్వారా బాహ్య corpus (ఉదా: Wikipedia యొక్క dense vector index) నుంచి documents వెతికి, వాటిని generation కి input గా ఇస్తుంది. ఈ రెండు papers లోని ముఖ్య ఆలోచన ఇదే.",
-        "story": "ఒక ఊరిలో లక్ష్మి అనే గ్రంథాలయ సహాయకురాలు ఉంది. ఆమెకు చాలా పుస్తకాలు చదివిన అనుభవం ఉంది, చాలా విషయాలు తలలో గుర్తు ఉంటాయి. ఒక రోజు ఒక విద్యార్థి వచ్చి 'ఈ చట్టం 2019 సవరణ తర్వాత ఎలా మారింది?' అని అడిగాడు. లక్ష్మి తలలో ఉన్న జ్ఞానం పాతది కావచ్చు — ఆమె గుర్తుంచుకున్న వివరాలు తప్పుగా ఉండే ప్రమాదం ఉంది. కాబట్టి ఆమె నేరుగా సమాధానం చెప్పకుండా, ముందు అరల్లోకి వెళ్లి తాజా గెజిట్ కాపీ వెతికి, దాన్ని చూపిస్తూ సమాధానం చెప్పింది. ఇప్పుడు ఆమె సమాధానం ఖచ్చితమైనది మాత్రమే కాదు, 'ఇదిగో మూలం' అని చూపగలది కూడా. మర్నాడు కొత్త గెజిట్ వస్తే, ఆమె తల అప్‌డేట్ చేయక్కర్లేదు — అరలో కొత్త కాపీ పెట్టితే చాలు.",
-        "connection": "ఈ కథలో లక్ష్మి తల = model యొక్క parametric memory (parameters లో దాచిన జ్ఞానం). గ్రంథాలయ అరలు = non-parametric memory, అంటే బాహ్య index. అరల్లో వెతకడం = retriever. పుస్తకం చూసి సమాధానం చెప్పడం = retrieval-augmented generation. కొత్త గెజిట్ పెట్టడం = model ను మళ్లీ train చేయకుండా జ్ఞానాన్ని అప్‌డేట్ చేయడం. 'ఇదిగో మూలం' = provenance.",
-        "explanation": "RAG paper (Lewis et al.) ప్రకారం, పెద్ద pre-trained models తమ parameters లో facts నిల్వ చేస్తాయి కానీ knowledge-intensive tasks లో ఖచ్చితత్వం తక్కువగా ఉంటుంది; provenance ఇవ్వడం, జ్ఞానాన్ని అప్‌డేట్ చేయడం open problems. RAG దీనికి పరిష్కారం: pre-trained seq2seq model (parametric memory) + Wikipedia యొక్క dense vector index (non-parametric memory), వీటిని pre-trained neural retriever తో యాక్సెస్ చేస్తారు. రెండు రకాలు: మొత్తం generation కి ఒకే retrieved passages వాడేది, లేదా token వారీగా వేరు వేరు passages వాడేది. Open-domain QA లో ఇది parametric-only models ను మించింది, generation కూడా ఎక్కువ specific, factual అవుతుంది. REALM paper అదే భావాన్ని pre-training అంచుకు తీసుకుంటుంది: masked language modeling ని learning signal గా వాడి, retrieval step ద్వారా backpropagate చేస్తూ retriever ను unsupervised గా pre-train చేస్తారు. దీని వల్ల interpretability, modularity లాంటి ప్రయోజనాలతో పాటు Open-QA benchmarks లో గణనీయమైన మెరుగుదల చూపింది. సారాంశం: జ్ఞానాన్ని parameters లో మోయకుండా, వెతికి తెచ్చుకుంటే — ఖచ్చితత్వం, అప్‌డేటబిలిటీ, మూలం చూపడం మూడూ సాధ్యమవుతాయి.",
-        "application": "మీ కంపెనీ docs, tickets, లేదా product catalog పై ఒక QA assistant నిర్మిస్తే: documents ను embeddings గా vector index లో నిల్వ చేసి, వినియోగదారు ప్రశ్న వచ్చినప్పుడు retriever తో top passages వెతికి, వాటిని prompt లో context గా ఇచ్చి model తో సమాధానం చెప్పించండి. దీని వల్ల సమాధానాలు మీ తాజా docs ఆధారంగా వస్తాయి, మూల document లింక్ చూపగలరు, docs మారినప్పుడు index మాత్రమే అప్‌డేట్ చేస్తే చాలు.",
-        "exercise": "రెండు నిమిషాలు: మీ రోజువారీ tools లో ఒకదాన్ని తీసుకోండి (ఉదా: code assistant). ఒక ప్రశ్నను రాయండి, తర్వాత రెండు columns చేయండి — (1) model తలలో ఉన్న జ్ఞానం మాత్రమే వాడితే ఏం జరుగుతుంది, (2) మీ తాజా docs నుంచి retrieval జరిగితే ఏం మెరుగవుతుంది. రెండో సందర్భంలో provenance (మూలం) ఎలా చూపవచ్చో ఒక వాక్యంలో రాయండి.",
-        "question": "RAG లో parametric memory, non-parametric memory అంటే ఏమిటి? రెండింటినీ ఏ భాగాలు represent చేస్తాయి?",
-        "answer": "Parametric memory = pre-trained seq2seq model యొక్క parameters లో దాచిన జ్ఞానం (లక్ష్మి తలలో గుర్తున్నది). Non-parametric memory = dense vector index లో ఉన్న బాహ్య documents (గ్రంథాలయ అరలు), దీన్ని neural retriever ద్వారా యాక్సెస్ చేస్తారు. RAG రెండింటినీ కలిపి generation చేస్తుంది.",
-        "limits": "ఈ analogy కి పరిమితులున్నాయి: లక్ష్మి పుస్తకాన్ని పూర్తిగా చదివి అర్థం చేసుకుంటుంది, కానీ retriever కేవలం similarity ఆధారంగా passages ని ఎంచుకుంటుంది — తప్పు లేదా అసంబంధం లేని passages వచ్చే అవకాశం ఉంది, అప్పుడు సమాధానం ఇప్పటికీ తప్పుగా ఉండవచ్చు. అలాగే 'మూలం చూపించడం' అంటేనే సమాధానం ఖచ్చితం అని కాదు — model వెలికితీసిన passage ను తప్పుగా అర్థం చేసుకోవచ్చు. REALM చూపిన accuracy మెరుగుదలలు ఆ నిర్దిష్ట benchmarks కి సంబంధించినవే; మీ use case లో అవి అలాగే వస్తాయని హామీ లేదు.",
-        "source_ids": [
-          "paper-2005.11401",
-          "paper-2002.08909"
-        ]
-      },
-      "news": {
-        "title": "Netomi యొక్క ADX Studio — మొత్తం digital experience ని ఒక intelligent system గా మార్చడం",
-        "overview": "OpenAI ప్రచురించిన customer story ఒకదాని ఆధారంగా ఈ వార్త. ఇది publisher యొక్క కథనం; స్వతంత్ర ధృవీకరణ లేదు.",
-        "items": [
-          {
-            "headline": "Netomi, OpenAI models తో enterprise websites/apps ని real-time లో adapt చేసే ADX Studio ని వివరించింది",
-            "what_happened": "OpenAI customer story (Nov 30, 2026) ప్రకారం, Netomi అనే startup తన Agentic Digital Experience (ADX) Studio ని వివరించింది. ఇది OpenAI models ను వాడి, ఒక brand యొక్క website/app ను pre-built pages కంటే మించి — ప్రతి visitor కి real-time లో మారే digital world గా మారుస్తుందని చెబుతుంది. మూడు భాగాలు: (1) stream-based architecture — turn-by-turn chatbot లాగా కాకుండా, కస్టమర్ interaction, situational events యొక్క continuous flow కి స్పందించడం; (2) graph-structured digital world model — products, content, policies, actions ను nodes/connections గా represent చేయడం; (3) primed reasoning — కస్టమర్ రాకముందే OpenAI models తో brand context మీద reasoning చేసి, దాన్ని నిల్వ చేసి, visit సమయంలో మారిన విషయాలపై మాత్రమే live reasoning చేయడం. ఇందులో GPT‑Live voice, Intelligent UI interactive elements, Experience Simulator (synthetic audiences తో pre-deployment testing), Cortex (natural-language interface) లు కూడా ఉన్నాయని కథనం చెబుతుంది.",
-            "why_it_matters": "Developer దృష్టితో చూస్తే, ఇది RAG concept కి సంబంధించిన ఒక విస్తృత pattern ను చూపుతుంది: ప్రతి నిర్ణయానికీ భారీ model ని live లో పిలవకుండా, ముందుగా తయారు చేసిన నిర్మాణాత్మక జ్ఞానం (graph model) + మారిన విషయాలపై మాత్రమే fresh retrieval/reasoning అనే విధానం. ఇది latency, cost constraints లో LLM లను వాడే ఎవరికైనా పనికొచ్చే idea. ఒక analogy: ఇది caching + invalidation లాంటిది — ప్రతి request కి database ని query చేయకుండా, ముందుగా తయారుచేసిన state ని వాడి, మార్పులప్పుడు మాత్రమే recompute చేయడం. ఇక్కడ మీరు చేయగలిగే దాదాపు దాన్నే: మీ domain knowledge ను graph/index లో ముందే prepare చేసి, runtime లో అవసరమైన చోట్ల మాత్రమే model ని పిలవడం.",
-            "takeaway": "ఇది publisher (OpenAI) యొక్క customer story — స్వతంత్ర review లేదు, performance claims ('billions of visits', 'real time') publisher చెప్పినవే. 'Technical breakthroughs' అనే పదాలు marketing framing కావచ్చు. ప్రయత్నించే ముందు: మీ use case లో ఈ approach అవసరమేనా లేదా సాధారణ RAG/index చాలా, pricing, latency, మరియు real-time content adaptation పై మీ brand/privacy policies ఏమిటో పరిశీలించండి. Experience Simulator లాంటి testing tools ఎలా పనిచేస్తాయో డాక్యుమెంటేషన్ లో చూడండి.",
-            "source_ids": [
-              "news-c342853d324f"
-            ]
-          }
-        ],
-        "exercise": "రెండు నిమిషాలు: మూల article ను తెరవండి (evidence_type feed_excerpt/article ఆధారంగా — మీరు పూర్తి article చదివినట్టు ఊహించకండి). ఈ మూడింటిని గుర్తించండి: (1) ఏ claims కి సంఖ్యలు/benchmarks ఉన్నాయి, (2) ఏవి కేవలం విజన్ statements ('envisions', 'could authorize'), (3) quotes ఎవరు చెప్పారో చూడండి. ఒక claim కి స్వతంత్ర ఆధారం కనిపిస్తుందా అని ఒక search చేసి చూడండి.",
-        "question": "Netomi కథనంలో 'primed reasoning' అంటే ఏమిటి, అది RAG లోని ఏ ఆలోచనను గుర్తు చేస్తుంది?",
-        "answer": "Primed reasoning అంటే కస్టమర్ రాకముందే brand యొక్క products, content, policies మీద reasoning చేసి ఫలితాలను graph model లో నిల్వ చేయడం, visit సమయంలో మారిన విషయాలపై మాత్రమే live reasoning చేయడం. ఇది RAG యొక్క మౌళిక ఆలోచనను గుర్తు చేస్తుంది: అన్ని జ్ఞానాన్ని model parameters లో మోయకుండా, బాహ్య నిర్మాణం (index/graph) లో ఉంచి అవసరమైనప్పుడు వెతికి వాడటం. కానీ ఇది publisher చెప్పిన వర్ణనే, స్వతంత్ర ధృవీకరణ లేదు."
-      },
-      "usage": {
-        "prompt_tokens": 3173,
-        "completion_tokens": 7765,
-        "total_tokens": 10938,
-        "prompt_tokens_details": {
-          "cached_tokens": 0
-        },
-        "completion_tokens_details": {
-          "accepted_prediction_tokens": null,
-          "reasoning_tokens": 22,
-          "rejected_prediction_tokens": null
-        }
-      },
-      "sources": [
-        {
-          "id": "paper-2005.11401",
-          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
-          "url": "https://arxiv.org/abs/2005.11401",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "paper-2002.08909",
-          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
-          "url": "https://arxiv.org/abs/2002.08909",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "news-c342853d324f",
-          "title": "Netomi unlocks the agentic web for the enterprise",
-          "url": "https://openai.com/business/customer-stories/netomi-2026",
-          "publisher": "OpenAI",
-          "published_at": "2026-11-30T08:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "topic": "RAG"
-        }
-      ],
-      "id": "70bb99b55d4c0723"
-    },
     {
       "date": "2026-12-03",
       "timezone": "America/New_York",
@@ -3578,6 +3394,266 @@
         }
       ],
       "id": "a9ba39ef4a1f6a50"
+    },
+    {
+      "date": "2026-12-18",
+      "timezone": "America/New_York",
+      "created_at": "2026-12-18T16:48:22.569590+00:00",
+      "topic": "RAG",
+      "language": "en",
+      "concept": "Why retrieve before answering?",
+      "news_window": "recent",
+      "source_warnings": [],
+      "router_engine": "TF-IDF + logistic regression",
+      "schema_version": 1,
+      "task": "daily_pills",
+      "status": "draft",
+      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
+      "generation_method": "fireworks",
+      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
+      "knowledge": {
+        "title": "Why Retrieve Before Answering?",
+        "summary": "Large language models store facts implicitly in their parameters, which limits how precisely they can access knowledge, how easily that knowledge can be updated, and whether answers can be traced to sources. Retrieval-augmented generation (RAG) addresses this by pairing the model with an external, searchable memory: a retriever fetches relevant documents at inference time, and the generator conditions its output on them. The RAG paper (Lewis et al., 2020) combined a pre-trained seq2seq generator with a dense vector index of Wikipedia accessed by a neural retriever, and showed state-of-the-art results on open-domain QA plus more specific, diverse, and factual generation. REALM (Guu et al., 2020) went further by training the retriever itself during pre-training, using masked language modeling as the learning signal and backpropagating through retrieval over millions of documents, outperforming prior methods on Open-QA benchmarks by 4-16% absolute accuracy while adding interpretability and modularity.",
+        "story": "Maya is a brilliant pharmacist who has memorized thousands of drug facts. Customers love how fast she answers from memory. One day a customer asks about a drug interaction involving a medication approved last month. Maya hesitates: her memory has a cutoff, she cannot cite where she learned each fact, and when she is unsure she sometimes blends two similar drugs into a confident but wrong answer. Meanwhile her colleague Raj keeps a small, well-organized reference shelf. When a question arrives, he looks up the relevant leaflet, reads it aloud, and answers with the page in hand. He is slower per fact he must look up, but his answers are current, traceable to a specific document, and when regulations change he swaps one leaflet instead of re-learning everything. Over time the pharmacy adopts Raj's pattern: Maya still handles phrasing, empathy, and putting facts into plain language, but for anything factual and specific, someone consults the shelf first.",
+        "connection": "Maya is the parametric memory of a pre-trained language model: vast, fast, but implicit, hard to update, and unable to show provenance. Raj's reference shelf is the non-parametric memory: an explicit document index. The act of walking to the shelf before answering is retrieval. Reading the leaflet aloud while answering is the generator conditioning on retrieved passages. Replacing one leaflet when rules change is knowledge update without retraining; pointing to the leaflet is provenance.",
+        "explanation": "The RAG paper formalizes this as combining parametric memory (a pre-trained seq2seq model) with non-parametric memory (a dense vector index of Wikipedia, accessed with a pre-trained neural retriever). It compares two formulations: one that uses the same retrieved passages for the whole generated sequence, and one that can consult different passages per token. Because retrieval happens at inference time, the model's effective knowledge can be refreshed by updating the index rather than retraining parameters. REALM shows the retriever itself can be learned: during pre-training, the model is trained so that the documents it retrieves help it solve masked-language-modeling objectives, with gradients flowing through the retrieval step across millions of documents. Both papers report that retrieval-augmented models beat parametric-only baselines on knowledge-intensive tasks, and RAG specifically notes more factual and specific generation.",
+        "application": "In practice, RAG is the standard pattern for enterprise question answering over private corpora: chunk your documents, embed them into a vector index, retrieve the top-k chunks for each user query, and pass them into the generator as context. This lets a support bot answer from today's policy documents, cite the source page, and incorporate new documentation by re-indexing rather than fine-tuning. The two formulations from the RAG paper map to design choices you make today: fixed context per query (cheaper, simpler) versus per-token or multi-step retrieval (more flexible, more expensive).",
+        "exercise": "Take a question your product's LLM answers today from parameters alone, such as a policy or pricing question. Spend two minutes writing down: (1) what document in your corpus should be retrieved for it, (2) what happens when that document changes, and (3) whether the current answer could show a citation. If any answer is 'it would silently go stale,' you have found your first RAG candidate.",
+        "question": "In RAG, what plays the role of 'non-parametric memory', and why is updating it cheaper than retraining the model?",
+        "answer": "The external document index (e.g., a dense vector index of a corpus) accessed by a neural retriever. Updating knowledge means adding or replacing documents in the index at inference time, rather than changing billions of parameters through retraining or fine-tuning.",
+        "limits": "The pharmacy analogy understates the hard parts. Retrieval is only as good as the index: a dense retriever can miss relevant documents or fetch plausible-looking but wrong ones, and the generator may ignore or contradict what was retrieved. The papers' results are on Wikipedia-scale benchmarks with specific architectures; they do not guarantee similar gains on your domain, and the abstracts alone do not cover failure modes like retrieval noise or stale chunks. Also, 'retrieval gives provenance' only holds if you actually surface which passages were used.",
+        "source_ids": [
+          "paper-2005.11401",
+          "paper-2002.08909"
+        ]
+      },
+      "news": {
+        "title": "Recent AI Developments: Coding Agent Access, Research Year in Review, and Insuring Frontier AI",
+        "overview": "Three recent items: a Google pilot connecting AI Ultra plans to third-party coding agents, a Google Research 2026 retrospective touching on AI-assisted science, and an OpenAI essay proposing insurance as a frontier AI governance mechanism.",
+        "items": [
+          {
+            "headline": "Google AI Ultra subscribers can use Gemini 4 models inside third-party coding agents",
+            "what_happened": "Google announced a pilot (running through January 9, 2027) letting Google AI Ultra subscribers connect their personal plan to eligible third-party coding agents, including Amp, fx from Vercel, Hermes Agent, omp, OpenClaw, OpenCode, and Pi. Subscribers get a separate monthly allowance for Gemini 4 models in these apps, without affecting usage limits in Google Antigravity, the Gemini app, or Google AI Studio. Four models are offered: Gemini 4 Neon, Carbon, Hydrogen, and 3.5 Flash-Lite, aimed at different points in an agentic workflow. The connection grants inference-only permissions and, per Google, does not expose Gmail, Drive, chats, billing, or API keys.",
+            "why_it_matters": "For developers, this lowers the friction of trying frontier models inside the agent tooling you already use, rather than switching IDEs or portals. Think of it like a roaming plan: your home carrier (Google) lets you use your existing allowance on partner networks (third-party agents) without a new contract. If you burn through the allowance, you can fall back to a paid Gemini API key and the monthly API credits included in Ultra.",
+            "takeaway": "This is a time-boxed pilot with real eligibility limits: only individual Ultra subscribers and family plan managers with personal @gmail.com accounts qualify; Pro, Plus, Workspace, Education, and Business plans are excluded, and shared family group members are not eligible. Before connecting, verify the app is on Google's officially listed eligible apps and that you use the built-in 'Google AI Ultra plan' option, since reusing an Antigravity login or unofficial plugins violates Antigravity's Terms of Service. Supported apps, models, and limits may change.",
+            "source_ids": [
+              "news-24af17d4f6e9"
+            ]
+          },
+          {
+            "headline": "Google Research's 2026 retrospective highlights agentic science tools and quantum progress",
+            "what_happened": "Google Research published a year-in-review post describing 2026 work: agentic research tools including Co-Scientist and ERA (both described as published in Nature) for hypothesis generation and empirical software writing, Deep Review for verifying technical manuscripts (used on over 16,000 conference submissions and over 80,000 documents), a fruit fly brain map covering over 166,000 neurons and 125 million synaptic connections, quantum results on Willow including contextuality demonstrations and a 40x error reduction in magic state creation, and Earth AI geospatial applications.",
+            "why_it_matters": "For developers, the relevant thread is agentic verification workflows: tools like Deep Review show a pattern where an AI system checks documents against claims rather than generating new text, which maps to how you might build review, linting, or fact-checking pipelines over your own technical documentation. It is a useful signal of where research organizations are investing effort.",
+            "takeaway": "This is a self-published retrospective by Google about its own work, so treat it as a curated highlight reel, not independent evaluation. The excerpt is a partial page and does not detail methods, benchmarks, or limitations for any individual result. Before citing any specific claim (e.g., the Nature publications or quantum error figures), inspect the underlying papers and posts linked from the retrospective.",
+            "source_ids": [
+              "news-2cd851f0da21"
+            ]
+          },
+          {
+            "headline": "OpenAI essay argues insurance could govern frontier AI risk",
+            "what_happened": "An OpenAI-published essay by Dean Ball (explicitly reflecting the author's own views, not necessarily OpenAI's) proposes insurance as a middle ground between FDA-style model approval and purely advisory third-party assessments. The argument: insurers pricing loss-of-control risk have money on the line, giving them incentives both to keep deployment moving and to avoid underwriting unsafe practices. The essay sketches policies covering damages from losing control of frontier agents during internal deployments, with insurers hiring independent assessment bodies as part of underwriting. It notes the central obstacle plainly: no such insurance product currently exists.",
+            "why_it_matters": "This is a governance argument, not a product launch, but it matters to developers building agentic systems because it predicts where compliance pressure may land: underwriting-style audits of your testing practices, internal infrastructure security, and monitoring tooling. The analogy is professional liability insurance for doctors, where premiums and coverage conditions shape behavior without a government approving each procedure.",
+            "takeaway": "This is one author's opinion piece exploring an idea; the proposed market does not exist, and the essay itself acknowledges catastrophic-risk pricing as a known weakness of insurance. Treat it as a framing for future policy debates, not a standard. If you work on agent deployments, the useful action is to strengthen internal documentation of testing, safeguards, and monitoring, since any assessment regime, insurance-based or otherwise, would likely examine those artifacts.",
+            "source_ids": [
+              "news-07658956d3a4"
+            ]
+          }
+        ],
+        "exercise": "Pick one of the three items and spend two minutes opening the primary source. For the Google pilot, check the eligibility list and confirm whether your account type qualifies. For the retrospective, find one linked underlying paper. For the essay, note the author's disclaimer. Write one sentence on what the publisher claims versus what you can independently verify from the source itself.",
+        "question": "The Google coding-agent pilot grants what scope of permissions to connected third-party apps, and what is its end date?",
+        "answer": "Inference-only permissions to run Gemini model requests on the subscriber's plan; it does not grant access to Gmail, Drive, chats, billing, or API keys. The pilot runs through January 9, 2027."
+      },
+      "usage": {
+        "prompt_tokens": 6635,
+        "completion_tokens": 2430,
+        "total_tokens": 9065,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "reasoning_tokens": 17,
+          "rejected_prediction_tokens": null
+        }
+      },
+      "sources": [
+        {
+          "id": "paper-2005.11401",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "url": "https://arxiv.org/abs/2005.11401",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "paper-2002.08909",
+          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+          "url": "https://arxiv.org/abs/2002.08909",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "news-24af17d4f6e9",
+          "title": "Try your Google AI Ultra plan in eligible coding agents",
+          "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/",
+          "publisher": "blog.google",
+          "published_at": "2026-12-09T00:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "discussion_points": 96,
+          "discovery_channel": "Hacker News link to primary source",
+          "topic": "Other"
+        },
+        {
+          "id": "news-2cd851f0da21",
+          "title": "Google Research 2026: Asking bold questions, accelerating breakthroughs",
+          "url": "https://research.google/blog/asking-bold-questions-accelerating-breakthroughs/",
+          "publisher": "Google Research",
+          "published_at": "2026-12-15T20:59:00+00:00",
+          "evidence_type": "article_excerpt",
+          "topic": "RAG"
+        },
+        {
+          "id": "news-07658956d3a4",
+          "title": "Is insurance the answer?",
+          "url": "https://openai.com/index/is-insurance-the-answer",
+          "publisher": "OpenAI",
+          "published_at": "2026-12-14T18:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "topic": "RAG"
+        }
+      ],
+      "id": "e59e800015cbc7ee"
+    },
+    {
+      "date": "2026-12-18",
+      "timezone": "America/New_York",
+      "created_at": "2026-12-18T16:48:22.569590+00:00",
+      "topic": "RAG",
+      "language": "te",
+      "concept": "Why retrieve before answering?",
+      "news_window": "recent",
+      "source_warnings": [],
+      "router_engine": "TF-IDF + logistic regression",
+      "schema_version": 1,
+      "task": "daily_pills",
+      "status": "draft",
+      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
+      "generation_method": "fireworks",
+      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
+      "knowledge": {
+        "title": "సమాధానం చెప్పే ముందు ఎందుకు వెతకాలి? — Retrieval-Augmented Generation (RAG) పరిచయం",
+        "summary": "పెద్ద language models తమ పారామీటర్లలో (parameters) విశ్వజ్ఞానాన్ని అంతర్గతంగా నిల్వ చేస్తాయి, కానీ ఆ జ్ఞానాన్ని ఖచ్చితంగా యాక్సెస్ చేయడం, నవీకరించడం, మూలం (provenance) చూపించడం కష్టం. RAG ఈ సమస్యకు పరిష్కారం: సమాధానం చెప్పే ముందు బాహ్య corpus నుంచి సంబంధిత passages ను retrieve చేసి, వాటిపై ఆధారపడి generation చేయడం.",
+        "story": "ఒక ఊహాజనిత కథను చూద్దాం. లక్ష్మీ ఒక పట్టణ లైబ్రరీలో పనిచేసే అనుభవజ్ఞురాలైన సహాయకురాలు. ఆమె చాలా పుస్తకాలు చదివి, ఎన్నో విషయాలు తలలో గుర్తుంచుకున్నది. వారం వారం వచ్చే పాఠకుల ప్రశ్నలకు ఆమె గుర్తున్న దాని ఆధారంగా వేగంగా సమాధానం చెప్పేది. కానీ కొన్ని సార్లు జర్నల్ సంవత్సరం లేదా చట్టం సెక్షన్ నంబర్ లాంటి ఖచ్చితమైన వివరాలు అడిగితే, ఆమె గుర్తు తప్పి తప్పు సంఖ్య చెప్పేది — ధైర్యంగా, ఎవరూ అనుమానించకుండా. ఒక రోజు లైబ్రరీ కొత్త నియమం పెట్టింది: ప్రతి ప్రశ్నకు సమాధానం చెప్పే ముందు, ముందుగా షెల్ఫ్ నుంచి సంబంధిత పుస్తకం తీసి, ఆ పేజీ చూసి, తర్వాత సమాధానం చెప్పాలి — అంతేకాదు, ఏ పుస్తకం నుంచి చెప్తున్నావో కూడా చూపించాలి. ఇప్పుడు లక్ష్మీ సమాధానాలు నెమ్మదిగా కొద్దిగా అయినా, ఖచ్చితంగా ఉండేవి. పుస్తకం కొత్త ఎడిషన్ వచ్చినా షెల్ఫ్ లో పెడితే చాలు — ఆమె తల లోపల ఏమీ మార్చాల్సిన అవసరం లేదు. పాత సమాచారం గుర్తులు కాలక్రమేణా పదును కోల్పోయినా, షెల్ఫ్ ఎప్పుడూ తాజాగా ఉంటుంది.",
+        "connection": "ఈ కథలో లక్ష్మీ తలలోని గుర్తులు = model యొక్క parametric memory (పారామీటర్లలో నిల్వైన జ్ఞానం). లైబ్రరీ షెల్ఫ్ = non-parametric memory, అంటే బాహ్య డాక్యుమెంట్ index. 'ముందు పుస్తకం తీసి చూడటం' = retrieval step. 'ఏ పుస్తకం నుంచో చూపించడం' = provenance (మూల సూచన). 'కొత్త ఎడిషన్ షెల్ఫ్ లో పెట్టడం' = model ను మళ్ళీ train చేయకుండా జ్ఞానాన్ని update చేయడం.",
+        "explanation": "RAG పేపర్ (Lewis et al., 2020) ప్రకారం, పెద్ద pre-trained models వాస్తవాలను పారామీటర్లలో నిల్వ చేస్తాయి కానీ knowledge-intensive tasks లో ఖచ్చితంగా యాక్సెస్ చేయలేకపోతాయి; provenance ఇవ్వడం, జ్ఞానాన్ని అప్‌డేట్ చేయడం open problems గా ఉన్నాయి. RAG దీనికి పరిష్కారం: ఒక pre-trained seq2seq model (parametric memory) + Wikipedia యొక్క dense vector index ను చదివే pre-trained neural retriever (non-parametric memory) కలిపి, fine-tune చేస్తారు. రెండు రూపాలున్నాయి: మొత్తం generation కి ఒకే retrieved passages వాడేది, లేదా token కి వేరు వేరు passages వాడేది. ఫలితంగా open-domain QA లో మెరుగైన పనితీరు, generation tasks లో ఎక్కువ specific, diverse, factual అవుట్‌పుట్ వచ్చింది. REALM పేపర్ (Guu et al., 2020) ఇంకో దారి చూపిస్తుంది: pre-training సమయంలోనే latent knowledge retriever ను చేర్చి, masked language modeling ను learning signal గా వాడి, మిలియన్ల డాక్యుమెంట్ల మీదుగా retrieval step లో backpropagate చేయడం. దీని వల్ల Open-QA benchmarks లో 4–16% absolute accuracy మెరుగు, అలాగే interpretability (ఏ డాక్యుమెంట్ ఆధారం అని చూడగలగడం) మరియు modularity (జ్ఞానాన్ని వేరుగా మార్చగలగడం) లభించాయి. సారాంశం: జ్ఞానాన్ని ఒకే పెద్ద network లో ఇన్ని పారామీటర్లలో దాచడం కంటే, అవసరమైనప్పుడు బాహ్య మూలం నుంచి retrieve చేసి attend చేయడం మరింత modular, interpretable, నవీకరించడానికి సులభం.",
+        "application": "ప్రాక్టికల్ ఉపయోగం: మీ కంపెనీ internal docs, ఉత్పత్తి మాన్యువల్స్ లేదా support tickets మీద ఒక QA assistant ని నిర్మించాలంటే — డాక్యుమెంట్లను embeddings గా index చేసి, వినియోగదారు ప్రశ్నకు సంబంధిత chunks ను retrieve చేసి, వాటిని context గా ఇచ్చి model తో సమాధానం generate చేయండి. దీని వల్ల సమాధానాలు మీ తాజా docs కు అనుగుణంగా ఉంటాయి, యూజర్‌కు మూల డాక్యుమెంట్ links చూపించగలరు, కొత్త docs వచ్చినా index ను మాత్రమే update చేస్తే చాలు.",
+        "exercise": "రెండు నిమిషాల వ్యాయామం: మీరు రోజూ వాడే ఏదైనా AI chatbot ను తీసుకోండి. ఒక ఖచ్చితమైన సంఖ్య లేదా ఇటీవలి సంఘటన గురించి అడగండి (ఉదా: 'ఈ వారం ఈ లైబ్రరీ ఎంత సేపు తెరుచుంది?'). ఆ తర్వాత అదే ప్రశ్నను సంబంధిత డాక్యుమెంట్/పేజీ టెక్స్ట్ ను paste చేసి మళ్ళీ అడగండి. రెండు సమాధానాల తేడాను గమనించి, ఏ సందర్భంలో retrieval అవసరమో ఒక వాక్యంలో రాయండి.",
+        "question": "RAG లో parametric memory మరియు non-parametric memory అంటే ఏమిటి? రెండింటినీ ఒక్కొక్క ఉదాహరణతో వివరించండి.",
+        "answer": "Parametric memory అంటే pre-trained model యొక్క పారామీటర్లలో (weights లో) అంతర్గతంగా నిల్వైన జ్ఞానం — ఉదాహరణకు RAG పేపర్ లోని seq2seq model. Non-parametric memory అంటే బాహ్య, explicit జ్ఞాన భండారం — ఉదాహరణకు Wikipedia యొక్క dense vector index, దీన్ని neural retriever తో యాక్సెస్ చేస్తారు. RAG రెండింటినీ కలిపి generation చేస్తుంది.",
+        "limits": "ఈ analogy పరిమితి: లైబ్రరీలో లక్ష్మీ పుస్తకాన్ని పూర్తిగా చదివి అర్థం చేసుకుంటుంది, కానీ RAG లో retriever కేవలం similarity ఆధారంగా passages ను ఎంచుకుంటుంది — సరైన passage retrieve కాకపోతే సమాధానం తప్పుగా ఉండవచ్చు. అలాగే షెల్ఫ్ లోని పుస్తకం ఎప్పుడూ నిజమే అని కాదు; retrieved మూలం సరైనదే అని ధ్రువీకరించడం అనేది విడివైన అంచునాటి పని. అందుకే RAG ఖచ్చితత్వానికి హామీ కాదు, కేవలం grounding కు ఒక యంత్రాంగం.",
+        "source_ids": [
+          "paper-2005.11401",
+          "paper-2002.08909"
+        ]
+      },
+      "news": {
+        "title": "ఈ వారం AI వార్తలు — developer దృష్టికోణం",
+        "overview": "మూడు వార్తా మూలాలు అందించబడ్డాయి: Google AI Ultra plan ను third-party coding agents లో వాడే కొత్త pilot, Google Research 2026 సంవత్సర సమీక్ష, మరియు frontier AI governance కు insurance అనే ఆలోచనపై OpenAI బ్లాగ్ వ్యాసం. ఈ మూడింటిలో మొదటిది మాత్రమే developer tools కు ప్రత్యక్షంగా సంబంధించింది; మిగతా రెండు వ్యాపక సమాచారంగా చదవాలి.",
+        "items": [
+          {
+            "headline": "Google AI Ultra subscribers కోసం third-party coding agents లో Gemini 4 pilot",
+            "what_happened": "Google బ్లాగ్ ప్రకారం (Dec 9, 2026), Google AI Ultra subscribers తమ personal plan తో Amp, fx from Vercel, Hermes Agent, omp, OpenClaw, OpenCode, మరియు Pi వంటి third-party coding agents లో Gemini 4 models ను వాడగలరు. ఇది Jan 9, 2027 వరకు నడిచే 30-day pilot; వారానికి వేరే monthly allowance ఇస్తారు, ఇది Antigravity, Gemini app లేదా AI Studio usage limits కు తగ్గింపు కాదు. అందుబాటులో నాలుగు models: Gemini 4 Neon, Carbon, Hydrogen, మరియు Gemini 3.5 Flash-Lite. Connection అనేది inference-only permissions మాత్రమే ఇస్తుంది — Gmail, Drive, Cloud Billing లేదా API keys కు యాక్సెస్ లేదు. Individual subscribers మరియు family plan managers (@gmail.com accounts) మాత్రమే eligible; Workspace, Education, Business accounts, Pro/Plus plans కాదు.",
+            "why_it_matters": "Developer కు దీని అర్థం: మీరు ఇప్పటికే Ultra subscriber అయి, OpenCode లేదా Amp వంటి agent వాడుతుంటే, అదనపు ఖర్చు లేకుండా అదే plan తో agent లో Gemini 4 ప్రయత్నించవచ్చు. ఇది ఒక subscription bundling అవకాశం — ఒక స్పష్టమైన analogy చెప్పాలంటే: ఒకే gym membership తో వేరే వేరే branches లో వర్కౌట్ చేయగలగడం లాంటిది, కానీ ప్రతి branch కి వేరే కొద్దిగా టోకెన్లు లాగా పరిమితి ఉంటుంది.",
+            "takeaway": "పరిమితులు: ఇది pilot మాత్రమే — supported apps, models, limits మారవచ్చు; allowance అయిపోతే API key connect చేయాల్సి ఉంటుంది. ప్రయత్నించే ముందు: మీ plan type eligible కాదో, మీ region లో Gemini API support ఉందో, మరియు మీరు వాడే app Google యొక్క officially listed eligible apps లో ఉందో తనిఖీ చేయండి. Unofficial plugins లేదా Antigravity login reuse వాడకండి — అది Terms of Service ఉల్లంఘన.",
+            "source_ids": [
+              "news-24af17d4f6e9"
+            ]
+          },
+          {
+            "headline": "Google Research 2026 సంవత్సర సమీక్ష: శాస్త్రీయ tools నుంచి quantum వరకు",
+            "what_happened": "Google Research బ్లాగ్ (Dec 15, 2026) లో వారి 2026 highlights పేర్కొన్నారు: Gemini ఆధారిత multi-agent Co-Scientist system (Nature లో ప్రచురితం), శాస్త్రవేత్తలకు empirical software రాయడంలో సహాయపడే ERA, మరియు technical manuscripts కు verification ఇచ్చే Deep Review — ఇది నాలుగు CS conferences లో 16,000+ manuscripts కు pre-submission feedback ఇచ్చిందని, 80,000+ documents review అయినట్టు వారు చెప్పారు. అలాగే 166,000+ neurons తో పురుగు (fruit fly) brain map, Willow quantum processor పై contextuality demonstration మరియు magic state errors లో 40x తగ్గింపు, MIT లో on-premises quantum computer, మరియు Earth AI geospatial datasets వంటి అంశాలు ఉన్నాయి.",
+            "why_it_matters": "Developer కు ఉపయోగకరమైన భాగం Deep Review: మీరు research papers లేదా technical documents రాస్తుంటే, ఇది ఇప్పుడు legal నుంచి finance వరకు knowledge documents కోసం publicly release చేయబడిందని వారు పేర్కొన్నారు. ఇది document review కు ఒక సాధనంగా పరిగణించవచ్చు — కానీ ఇది reviewer స్థానంలో కాదు, సహాయక స్థానంలో మాత్రమే ఉండాలి.",
+            "takeaway": "పరిమితి: ఇది publisher చేత రాయబడిన స్వయం-ప్రకటన (self-reported year in review); పేర్కొన్న ఫలితాలు (ఉదా: usage counts, benchmarks) Google చెప్పినవే, స్వతంత్ర ధ్రువీకరణ ఈ excerpt లో లేదు. ఏదైనా tool ప్రయత్నించే ముందు దాని అసలు research publication మరియు మీ వినియోగ సందర్భానికి దాని సాధ్యమైన పరిమితులు చూడండి.",
+            "source_ids": [
+              "news-2cd851f0da21"
+            ]
+          },
+          {
+            "headline": "OpenAI వ్యాసం: frontier AI governance కు insurance ఒక యంత్రాంగంగా",
+            "what_happened": "OpenAI బ్లాగ్ (Dec 14, 2026) లో Dean Ball రాసిన opinion వ్యాసం — author స్వంత అభిప్రాయం, OpenAI అధికారిక స్థానం కాదని స్పష్టంగా పేర్కొన్నారు. ప్రతిపాదన: FDA-style top-down approval లేదా purely advisory assessments బదులు, frontier AI developers insurance కొనాలి — ముఖ్యంగా internal deployments లో loss-of-control నష్టాలకు. Insurers తమ డబ్బు risk పై ఉంచడం వల్ల safety ను ధరల ద్వారా price చేస్తారు, independent assessors ను ఎంపిక చేసే బాధ్యత కూడా insurer కి ఇవ్వవచ్చని వాదిస్తారు. అయితే అలాంటి insurance product ప్రస్తుతం ఉన్నట్టు ఆయనే అంగీకరిస్తున్నారు.",
+            "why_it_matters": "Developer కు ఇది నేటికీ ప్రత్యక్ష product కాదు, కానీ భవిష్యత్తులో మీ సంస్థ frontier systems deploy చేస్తే underwriting కోసం testing practices, security, monitoring tooling వంటి documentation సిద్ధం చేయాల్సి రావచ్చు — అంటే మంచి engineering hygiene కి మరో వ్యాపార ప్రేరణ. Analogy: ఇల్లు కట్టేటప్పుడు insurance company వారు building standards తనిఖీ చేయడం లాంటిది.",
+            "takeaway": "పరిమితి: ఇది ఒక వ్యక్తి యొక్క policy proposal మాత్రమే, అమలులో ఉన్న ఏ విధానం కాదు; catastrophic risks కు insurance సహజంగా బలహీనం అని ఆయనే గుర్తించారు. ఈ ఆలోచనను అంచనా వేసే ముందు అసలు వ్యాసం పూర్తిగా చదివి, ఇది author అభిప్రాయమేనా లేక OpenAI స్థానమో తేల్చుకోండి.",
+            "source_ids": [
+              "news-07658956d3a4"
+            ]
+          }
+        ],
+        "exercise": "రెండు నిమిషాల source-check వ్యాయామం: మూడు వార్తలలో ఒకదాన్ని ఎంచుకోండి. అసలు source ను తెరిచి, ఈ మూడు ప్రశ్నలకు సమాధానం రాయండి: (1) ఇది వాస్తవాల నివేదనా, opinion ఆ, product marketing ఆ? (2) ఏ వాదనలు publisher స్వయంగా చెప్పినవి, ఏవి స్వతంత్రంగా ధ్రువీకరించబడ్డాయి? (3) మీరు దీన్ని వాడాలంటే ముందు ఏం తనిఖీ చేయాలి?",
+        "question": "Google AI Ultra pilot లో connection అనేది eligible apps కు ఏ permissions ఇస్తుంది, ఏవి ఇవ్వదు?",
+        "answer": "Connection అనేది eligible apps కు inference-only permissions మాత్రమే ఇస్తుంది — అంటే ఆ app లో Gemini model requests నడిపే అనుమతి. ఇది Gmail, Google Drive, Google Chat, Gemini app chats, Cloud Billing లేదా Gemini API keys కు ఏ యాక్సెస్ ఇవ్వదు."
+      },
+      "usage": {
+        "prompt_tokens": 6635,
+        "completion_tokens": 10658,
+        "total_tokens": 17293,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "reasoning_tokens": 31,
+          "rejected_prediction_tokens": null
+        }
+      },
+      "sources": [
+        {
+          "id": "paper-2005.11401",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "url": "https://arxiv.org/abs/2005.11401",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "paper-2002.08909",
+          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+          "url": "https://arxiv.org/abs/2002.08909",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "news-24af17d4f6e9",
+          "title": "Try your Google AI Ultra plan in eligible coding agents",
+          "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/",
+          "publisher": "blog.google",
+          "published_at": "2026-12-09T00:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "discussion_points": 96,
+          "discovery_channel": "Hacker News link to primary source",
+          "topic": "Other"
+        },
+        {
+          "id": "news-2cd851f0da21",
+          "title": "Google Research 2026: Asking bold questions, accelerating breakthroughs",
+          "url": "https://research.google/blog/asking-bold-questions-accelerating-breakthroughs/",
+          "publisher": "Google Research",
+          "published_at": "2026-12-15T20:59:00+00:00",
+          "evidence_type": "article_excerpt",
+          "topic": "RAG"
+        },
+        {
+          "id": "news-07658956d3a4",
+          "title": "Is insurance the answer?",
+          "url": "https://openai.com/index/is-insurance-the-answer",
+          "publisher": "OpenAI",
+          "published_at": "2026-12-14T18:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "topic": "RAG"
+        }
+      ],
+      "id": "c681f567d22204f0"
     }
   ]
 }
