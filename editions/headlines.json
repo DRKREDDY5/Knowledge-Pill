@@ -1,14 +1,56 @@
 {
   "schema_version": 1,
   "task": "ai_headlines",
-  "checked_at": "2026-12-18T16:48:22.569590+00:00",
+  "checked_at": "2026-12-19T15:55:46.123703+00:00",
   "items": [
+    {
+      "id": "news-d6aa18c5f02f",
+      "title": "Expanding our safeguards on AI research",
+      "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
+      "publisher": "www.anthropic.com",
+      "published_at": "2026-12-18T00:00:00+00:00"
+    },
     {
       "id": "news-24af17d4f6e9",
       "title": "Try your Google AI Ultra plan in eligible coding agents",
       "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/",
       "publisher": "blog.google",
       "published_at": "2026-12-09T00:00:00+00:00"
+    },
+    {
+      "id": "news-64e711f047d9",
+      "title": "Why Europe’s search data sharing mandate puts users’ privacy at risk",
+      "url": "https://research.google/blog/why-europes-search-data-sharing-mandate-puts-users-privacy-at-risk/",
+      "publisher": "Google Research",
+      "published_at": "2026-12-18T22:05:00+00:00"
+    },
+    {
+      "id": "news-c42093e44f56",
+      "title": "Mathematical proof discovery with Gemini",
+      "url": "https://research.google/blog/mathematical-proof-discovery-with-gemini/",
+      "publisher": "Google Research",
+      "published_at": "2026-12-18T19:40:00+00:00"
+    },
+    {
+      "id": "news-8581291c60b6",
+      "title": "Beyond the bottleneck: Rapid AI prototyping with Model Specializer",
+      "url": "https://research.google/blog/beyond-the-bottleneck-rapid-ai-prototyping-with-model-specializer/",
+      "publisher": "Google Research",
+      "published_at": "2026-12-18T16:53:57+00:00"
+    },
+    {
+      "id": "news-88f5bfc0a828",
+      "title": "Staying in the loop: Measuring human oversight of agent-mediated AI research",
+      "url": "https://openai.com/index/human-oversight-of-ai-research",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-18T11:30:00+00:00"
+    },
+    {
+      "id": "news-88243b2551bd",
+      "title": "How we built Intelligent UI in ChatGPT",
+      "url": "https://openai.com/index/how-we-built-intelligent-ui",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-18T08:00:00+00:00"
     },
     {
       "id": "news-59a3bc9939b0",
@@ -25,67 +67,25 @@
       "published_at": "2026-12-18T00:00:00+00:00"
     },
     {
-      "id": "news-87588e29dd02",
-      "title": "Global post-election report",
-      "url": "https://openai.com/index/global-post-election-report",
+      "id": "news-5bd559d36208",
+      "title": "How a small wealth firm puts ChatGPT, Codex, and dots to work",
+      "url": "https://openai.com/business/customer-stories/abundance-wealth-counselors",
       "publisher": "OpenAI",
-      "published_at": "2026-12-17T17:00:00+00:00"
+      "published_at": "2026-12-18T00:00:00+00:00"
     },
     {
-      "id": "news-995fb32450b5",
-      "title": "Mapping the AI Evaluation Ecosystem: Expertise, Access and Openness",
-      "url": "https://huggingface.co/blog/mapping-evaluation-ecosystem",
-      "publisher": "Hugging Face",
-      "published_at": "2026-12-17T00:00:00+00:00"
-    },
-    {
-      "id": "news-41ca1e71c1d1",
-      "title": "SmolSwarm: learning to collaborate through self-distillation",
-      "url": "https://huggingface.co/blog/smolswarm",
-      "publisher": "Hugging Face",
-      "published_at": "2026-12-17T00:00:00+00:00"
-    },
-    {
-      "id": "news-a9e79e8ade0e",
-      "title": "PerfectTed is making AI everyone’s advantage",
-      "url": "https://openai.com/business/customer-stories/perfectted",
+      "id": "news-cafa28babd98",
+      "title": "Qodo reviews code 1.5x as fast with 50% fewer tokens",
+      "url": "https://openai.com/business/customer-stories/qodo",
       "publisher": "OpenAI",
-      "published_at": "2026-12-17T00:00:00+00:00"
+      "published_at": "2026-12-18T00:00:00+00:00"
     },
     {
-      "id": "news-266182f0f725",
-      "title": "Building planetary resilience against disease outbreaks",
-      "url": "https://research.google/blog/building-planetary-resilience-against-disease-outbreaks/",
-      "publisher": "Google Research",
-      "published_at": "2026-12-16T21:50:44+00:00"
-    },
-    {
-      "id": "news-f2fa605e58ec",
-      "title": "Pushing the frontier of natural conversations with Gemini Live 1 and Gemini Live Duplex 1",
-      "url": "https://deepmind.google/blog/introducing-gemini-live-duplex-1-and-gemini-live-1/",
-      "publisher": "Google DeepMind",
-      "published_at": "2026-12-16T20:03:38+00:00"
-    },
-    {
-      "id": "news-ec20092f3711",
-      "title": "Advancing frontier cyber defense with Gemini Titanium",
-      "url": "https://deepmind.google/blog/advancing-frontier-cyber-defense-with-gemini-titanium/",
-      "publisher": "Google DeepMind",
-      "published_at": "2026-12-16T16:00:35+00:00"
-    },
-    {
-      "id": "news-21f8014500f7",
-      "title": "tokenizers v1.0.0: Faster. Correct. Everywhere.",
-      "url": "https://huggingface.co/blog/tokenizers-v1-release",
-      "publisher": "Hugging Face",
-      "published_at": "2026-12-16T00:00:00+00:00"
-    },
-    {
-      "id": "news-b9e09e746230",
-      "title": "How Deutsche Telekom turns conversation into connection",
-      "url": "https://openai.com/business/customer-stories/deutsche-telekom-iaw",
+      "id": "news-d83a856607b5",
+      "title": "Market beyond your means",
+      "url": "https://openai.com/index/market-beyond-your-means",
       "publisher": "OpenAI",
-      "published_at": "2026-12-16T00:00:00+00:00"
+      "published_at": "2026-12-18T00:00:00+00:00"
     }
   ]
 }

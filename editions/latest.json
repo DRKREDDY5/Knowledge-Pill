@@ -1,192 +1,8 @@
 {
   "schema_version": 1,
   "task": "daily_pills_collection",
-  "updated_at": "2026-12-18T16:50:41.944566+00:00",
+  "updated_at": "2026-12-19T15:58:09.621808+00:00",
   "packets": [
-    {
-      "date": "2026-12-03",
-      "timezone": "America/New_York",
-      "created_at": "2026-12-03T13:31:52.590220+00:00",
-      "topic": "RAG",
-      "language": "en",
-      "concept": "What makes a source relevant?",
-      "news_window": "recent",
-      "source_warnings": [],
-      "router_engine": "TF-IDF + logistic regression",
-      "schema_version": 1,
-      "task": "daily_pills",
-      "status": "draft",
-      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
-      "generation_method": "fireworks",
-      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
-      "knowledge": {
-        "title": "What Makes a Source Relevant? Relevance in Retrieval-Augmented Generation",
-        "summary": "Retrieval-augmented generation (RAG) improves language models by fetching documents from an external index at generation time. But retrieval only helps if the fetched sources are actually relevant. This pill explains what relevance means in RAG, how dense retrievers judge it, and why relevance is a learned, task-dependent signal rather than a simple keyword match.",
-        "story": "Imagine a librarian named Priya. A visitor asks, \"How do I fix a leaky faucet?\" Priya doesn't hand over every plumbing book. She considers what the visitor actually needs: a practical repair guide, not the history of plumbing. One day a visitor asks a trickier question: \"Why did faucet designs change in the 1950s?\" The same shelf now contains a different relevant book. Priya's skill is matching the intent behind the question to the content of a document, not just matching words. When she guesses wrong, the visitor gets an answer built on the wrong source, and the answer sounds confident anyway.",
-        "connection": "In RAG, the retriever plays Priya's role. The RAG paper describes a system where a pre-trained seq2seq model (parametric memory) is paired with a dense vector index of Wikipedia accessed by a pre-trained neural retriever (non-parametric memory). The retriever's job is to find passages relevant to the query so the generator can condition on them. REALM takes a related approach, adding a latent knowledge retriever to language model pre-training so the model can retrieve and attend over documents from a large corpus during pre-training, fine-tuning, and inference.",
-        "explanation": "Relevance here is not keyword overlap. Dense retrievers embed queries and documents into a shared vector space, where relevance becomes geometric proximity: documents whose embeddings sit close to the query embedding are considered relevant. Crucially, this notion of relevance is learned. REALM shows the retriever can be trained in an unsupervised way, using masked language modeling as the learning signal and backpropagating through a retrieval step over millions of documents. In other words, a source is relevant if attending to it helps the model produce better output. Relevance is also task-dependent: the RAG paper evaluates on knowledge-intensive tasks like open-domain QA, where precise factual grounding matters, and finds that retrieved passages let models generate more specific, diverse, and factual language than a parametric-only baseline. The same retriever scoring would need rethinking for, say, code search or legal documents, because what counts as helpful context differs.",
-        "application": "When building a RAG system, treat relevance as a measurable property, not an assumption. Build a small evaluation set of real queries with known good source documents, then measure how often your retriever ranks the right document in the top k. If recall is poor, the fix is usually in the retrieval layer: better chunking, domain-tuned embeddings, or hybrid retrieval that combines dense vectors with keyword matching. This matters because the generator will confidently use whatever it is given; a relevant-source miss produces fluent but unsupported answers. The RAG paper's two formulations, conditioning on the same passages for the whole sequence versus different passages per token, are a reminder that even how retrieved context is consumed affects which sources matter.",
-        "exercise": "Take any question you might ask a RAG assistant (for example, about a product you use). Write down the one document that would be the ideal source, then write three distractor documents that share vocabulary but answer a different question. Spend two minutes noting which surface features (shared words, similar phrasing) might fool a keyword matcher but not an intent-based retriever, and vice versa.",
-        "question": "In a dense retrieval system, what does it mean for a document to be 'relevant' to a query, and why is that notion task-dependent?",
-        "answer": "A document is relevant if its embedding is close to the query's embedding in a learned vector space, meaning the model was trained to expect that attending to it improves output quality. It is task-dependent because the training signal defines what 'helps': open-domain QA rewards precise factual passages, while other tasks may reward different kinds of context, so a retriever tuned for one corpus or objective may rank sources poorly for another.",
-        "limits": "The librarian analogy understates the failure modes. Priya knows when she is unsure; a dense retriever simply returns top-k documents with scores, and a poorly matched document can still score highly if it resembles relevant documents in embedding space. The analogy also hides that relevance is judged before the generator sees the document, so retrieval errors propagate silently. Finally, both papers evaluate on research benchmarks; real-world corpora are messier than Wikipedia, and the abstracts do not tell us how these retrievers behave on them.",
-        "source_ids": [
-          "paper-2005.11401",
-          "paper-2002.08909"
-        ]
-      },
-      "news": {
-        "title": "Recent RAG-adjacent news: Netomi's agentic digital experiences",
-        "overview": "One recent item was supplied: an OpenAI customer story about Netomi, published November 30, 2026. It is vendor-published, so treat claims as the company's own framing rather than independent evaluation.",
-        "items": [
-          {
-            "headline": "Netomi builds Agentic Digital Experience Studio using OpenAI models",
-            "what_happened": "OpenAI's customer story describes Netomi's ADX Studio, a platform that adapts a brand's website or app in real time for each visitor. It combines three components the company describes: a stream-based architecture that responds to a continuous flow of interaction events rather than discrete chat turns; a graph-structured digital world model representing products, content, policies, and actions as nodes and connections; and primed reasoning, where OpenAI models pre-reason about how brand elements fit together before a visit, so live reasoning focuses only on what changed. During a visit, the system ingests signals like purchase history, dwell time, and inventory changes, and can adapt layout, offers, and content, including inline conversational prompts it calls micro-elicits. It also uses GPT-Live for spoken exchanges and includes an Experience Simulator for testing changes against synthetic audiences before deployment.",
-            "why_it_matters": "For developers, the interesting pattern is primed reasoning: doing expensive reasoning offline and storing conclusions in a structured model so runtime systems only reason over deltas. That is conceptually similar to precomputing an index in RAG, where you pay an upfront cost so per-query retrieval stays fast and cheap. A concrete use case is any latency- or cost-sensitive system that needs model reasoning over a large, mostly static knowledge base, such as product discovery or support tooling. Analogy: it is like a chef prepping ingredients before service, so during the dinner rush only assembly happens live.",
-            "takeaway": "This is a vendor-published story, not an independent evaluation, and phrases like 'technical breakthroughs' are the companies' own claims. Before trying anything similar, inspect what is actually available to you (the page points to OpenAI's API and startup programs, not to Netomi's internals), what latency and cost the stream-based runtime really requires at your traffic levels, and how the system's personalization decisions are audited, since the article itself notes enterprises must direct and constrain what the system may do. Evidence here is an article excerpt; the full product behavior is not verified.",
-            "source_ids": [
-              "news-c342853d324f"
-            ]
-          }
-        ],
-        "exercise": "Spend two minutes re-reading the Netomi item and listing which claims are measurable (for example, real-time adaptation within latency constraints) versus aspirational (for example, future real-time generation without advance review). Note which claims you would need a demo or benchmark to verify.",
-        "question": "How does Netomi's 'primed reasoning' resemble the indexing step in RAG, and what is one thing you should verify before trusting the article's claims?",
-        "answer": "Both move expensive reasoning ahead of time: RAG precomputes a dense vector index so retrieval at query time is fast, while Netomi pre-reasons about brand structure and stores conclusions in a graph model so live reasoning handles only changes. Before trusting the claims, verify independently what the product actually does, its latency and cost at scale, and how its decisions are controlled and audited, since the source is a vendor-published customer story."
-      },
-      "usage": {
-        "prompt_tokens": 3173,
-        "completion_tokens": 1764,
-        "total_tokens": 4937,
-        "prompt_tokens_details": {
-          "cached_tokens": 0
-        },
-        "completion_tokens_details": {
-          "accepted_prediction_tokens": null,
-          "reasoning_tokens": 0,
-          "rejected_prediction_tokens": null
-        }
-      },
-      "sources": [
-        {
-          "id": "paper-2005.11401",
-          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
-          "url": "https://arxiv.org/abs/2005.11401",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "paper-2002.08909",
-          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
-          "url": "https://arxiv.org/abs/2002.08909",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "news-c342853d324f",
-          "title": "Netomi unlocks the agentic web for the enterprise",
-          "url": "https://openai.com/business/customer-stories/netomi-2026",
-          "publisher": "OpenAI",
-          "published_at": "2026-11-30T08:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "topic": "RAG"
-        }
-      ],
-      "id": "23a82bc9dbf6fa2c"
-    },
-    {
-      "date": "2026-12-03",
-      "timezone": "America/New_York",
-      "created_at": "2026-12-03T13:31:52.590220+00:00",
-      "topic": "RAG",
-      "language": "te",
-      "concept": "What makes a source relevant?",
-      "news_window": "recent",
-      "source_warnings": [],
-      "router_engine": "TF-IDF + logistic regression",
-      "schema_version": 1,
-      "task": "daily_pills",
-      "status": "draft",
-      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
-      "generation_method": "fireworks",
-      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
-      "knowledge": {
-        "title": "సోర్స్ రిలవెన్స్ అంటే ఏమిటి? — RAGలో సరైన డాక్యుమెంట్‌ను ఎలా గుర్తిస్తారు",
-        "summary": "RAG (Retrieval-Augmented Generation) సిస్టమ్‌లో మోడల్ సమాధానం ఇవ్వడానికి ముందు ఒక ఇండెక్స్ నుంచి డాక్యుమెంట్లను వెతికి తెస్తుంది. 'రిలవెన్స్' అంటే — ఆ డాక్యుమెంట్ ప్రశ్నకు సమాధానం ఇవ్వడానికి ఎంతగా ఉపయోగపడుతుంది అనేది. ఈ పాఠంలో రిలవెన్స్‌ను ఒక కథ ద్వారా అర్థం చేసుకుని, దాన్ని dense retrievers, neural retrievers వంటి నిజమైన భాగాలతో మ్యాప్ చేస్తాము.",
-        "story": "ఊహించండి: మీరు ఒక పెద్ద లైబ్రరీలో లైబ్రేరియన్‌ను అడుగుతున్నారు — 'హైడ్రోపోనిక్స్‌తో టమాటా పండించడం ఎలా?' లైబ్రేరియన్ ముందు షెల్ఫ్‌లో మూడు పుస్తకాలు చూస్తారు. ఒకటి టమాటా వంటకాల పుస్తకం — 'టమాటా' అనే పదం చాలా సార్లు ఉంది కానీ పండించడం గురించి ఏమీ లేదు. రెండోది సాధారణ తోటపని గైడ్ — కొంచెం సంబంధం ఉంది కానీ హైడ్రోపోనిక్స్ ప్రస్తావన లేదు. మూడోది ఇంటీరియర్ తోటపని పుస్తకం — పేర్లు తక్కువగా మ్యాచ్ అయినా, నీటి ఆధారిత వ్యవసాయంలో టమాటా గురించి ఒక అధ్యాయం ఉంది. లైబ్రేరియన్ మూడో పుస్తకాన్ని ఇస్తారు, ఎందుకంటే రిలవెన్స్ అంటే పదాలు మ్యాచ్ కావడం కాదు — ప్రశ్న అడిగే 'అర్థం' (intent) డాక్యుమెంట్ కంటెంట్‌తో సరిపోవడం.",
-        "connection": "ఈ కథలోని భాగాలు RAG భాగాలకు ఇలా మ్యాప్ అవుతాయి: మీ ప్రశ్న = user query; లైబ్రేరియన్ = retriever; లైబ్రరీ = non-parametric memory (డాక్యుమెంట్ ఇండెక్స్); 'పదాలు మ్యాచ్ కావడం' = keyword/lexical matching; 'అర్థం సరిపోవడం' = semantic similarity, ఇది dense vector representations తో కొలవబడుతుంది; లైబ్రేరియన్ ఇచ్చిన పుస్తకం = retrieved passage, దీనిపై జనరేషన్ మాడెల్ ఆధారపడి సమాధానం ఇస్తుంది.",
-        "explanation": "RAG పేపర్ (Lewis et al.) ప్రకారం, RAG మోడల్స్ రెండు రకాల మెమరీని కలుపుతాయి: pre-trained seq2seq మోడల్ (parametric memory) మరియు Wikipedia వంటి కార్పస్‌కి చేసిన dense vector index (non-parametric memory), దీన్ని ఒక pre-trained neural retriever యాక్సెస్ చేస్తుంది. అంటే రిలవెన్స్‌ను నిర్ణయించేది ఆ neural retriever — ప్రశ్నను, డాక్యుమెంట్‌ను dense vectorsగా మార్చి, వెక్టర్ స్పేస్‌లో దగ్గరగా ఉన్నవాటిని ఎంచుకుంటుంది. REALM పేపర్ ఇంకో అంశం చూపిస్తుంది: retriever‌ను స్వయంగా unsupervised గా pre-train చేయవచ్చు — masked language modeling‌ను learning signal‌గా వాడి, మిలియన్ల డాక్యుమెంట్లలోకి retrieval step ద్వారా backpropagate చేస్తూ. అంటే 'ఏ డాక్యుమెంట్ రిలవెంట్' అనే నిర్వచనం కూడా నేర్చుకోబడుతుంది. రెండు పేపర్లూ ఇదే సూత్రాన్ని సమర్థిస్తాయి: జ్ఞానాన్ని పారామీటర్లలో మాత్రమే నిల్వ చేయకుండా, explicit డాక్యుమెంట్లను రిట్రీవ్ చేసుకోవడం వల్ల knowledge-intensive tasks లో మెరుగుపడతారు, interpretability మరియు modularity వంటి ప్రయోజనాలు వస్తాయి.",
-        "application": "ప్రాక్టికల్‌గా: మీరు ఒక కంపెనీ docs chatbot నిర్మిస్తున్నారనుకోండి. రిలవెన్స్‌ను మెరుగుపరచడానికి — (1) డాక్యుమెంట్లను చిన్న, ఒకే అంశం ఉన్న chunks గా విభజించండి, ఎందుకంటే పెద్ద పేజీలో రిలవెంట్ భాగం చాలా తక్కువ ఉంటే దాని vector signal కరిగిపోతుంది; (2) hybrid retrieval పరిగణించండి — keyword matching + dense vectors రెండూ, ఎందుకంటే ఖచ్చితమైన పేర్లు, error codes వంటివి lexical matching లో బాగా పనిచేస్తాయి; (3) retrieved passages ని వినియోగదారుకు చూపండి — ఇది provenance ఇస్తుంది, RAG పేపర్ గుర్తించిన ఒక ముఖ్య ప్రయోజనం.",
-        "exercise": "రెండు నిమిషాల వ్యాయామం: మీ ఫోన్‌లో ఒక సాధారణ ప్రశ్న ఎన్నుకోండి (ఉదా: 'పాత ల్యాప్‌టాప్ బ్యాటరీ జీవితం పెంచడం ఎలా?'). ఇప్పుడు మూడు విభిన్న వెబ్ పేజీలను ఊహించి — ఒకటి ల్యాప్‌టాప్ కొనుగోలు గైడ్, ఒకటి బ్యాటరీ కెమిస్ట్రీ వికీపీడియా పేజీ, ఒకటి బ్యాటరీ సేవింగ్ టిప్స్ ఆర్టికల్. ప్రతి ఒక్కటి ప్రశ్న యొక్క intent‌కు ఎంత సరిపోతుందో ఒక్కొక్కటిగా రాయండి. ఏ పేజీలో పదాలు ఎక్కువగా మ్యాచ్ అయినా అది రిలవెంట్ కాకపోవచ్చు — ఇదే dense retrieval నేర్చుకునే పాఠం.",
-        "question": "ఒక డాక్యుమెంట్‌లో ప్రశ్నలోని పదాలు చాలా ఉన్నా అది రిలవెంట్ కాకపోవచ్చు — ఎందుకు? Dense retrieval ఈ సమస్యను ఎలా తగ్గిస్తుంది?",
-        "answer": "పదాల మ్యాచింగ్ (lexical overlap) ప్రశ్న యొక్క ఉద్దేశాన్ని పట్టుకోదు — ఒక వంట పుస్తకంలో 'టమాటా' అనే పదం ఎన్నిసార్లు ఉన్నా అది పంట సాగు ప్రశ్నకు సమాధానం ఇవ్వదు. Dense retrieval ప్రశ్నను, డాక్యుమెంట్‌ను అర్థాన్ని ప్రతిబింబించే dense vectorsగా మార్చి, వెక్టర్ స్పేస్‌లో semantic దగ్గరి సంబంధం ఉన్న డాక్యుమెంట్లను రిట్రీవ్ చేస్తుంది; REALM చూపినట్టుగా ఈ రిట్రీవల్ ప్రవర్తనను pre-training ద్వారా నేర్పించవచ్చు.",
-        "limits": "ఈ లైబ్రరీ కథానిక పరిమితులు: లైబ్రేరియన్ పూర్తి పుస్తకాలను చదివి తీర్పు ఇస్తారు, కానీ retriever సాధారణంగా chunks మధ్య సిమిలారిటీ మాత్రమే కొలుస్తుంది — డాక్యుమెంట్ నిజంగా సరైన సమాధానం కలిగి ఉందో లేదో హామీ ఇవ్వదు. అలాగే కథలో లైబ్రేరియన్ ఒకే ఒక్క సరైన పుస్తకం ఇస్తారు, కానీ నిజమైన సిస్టమ్స్‌లో రిలవెన్స్ ఒక స్కోర్ మాత్రమే — తప్పుగా ర్యాంక్ అయిన డాక్యుమెంట్లు తప్పుడు సమాధానాలకు దారితీయవచ్చు. వెక్టర్ దగ్గరగా ఉండటం = నిజమైన సత్యత అని ఊహించకూడదు.",
-        "source_ids": [
-          "paper-2005.11401",
-          "paper-2002.08909"
-        ]
-      },
-      "news": {
-        "title": "Netomi యొక్క ADX Studio: ఎంటర్‌ప్రైజ్ డిజిటల్ అనుభవాలకు agentic AI",
-        "overview": "ఈ వారం ఒక వార్తా ఐటమ్ ఉంది: OpenAI ప్రచురించిన కస్టమర్ స్టోరీ — Netomi అనే స్టార్టప్ OpenAI మోడల్స్‌పై నిర్మించిన Agentic Digital Experience (ADX) Studio గురించి. ఇది publisher కథనం; స్వతంత్ర ధృవీకరణ లేదు.",
-        "items": [
-          {
-            "headline": "Netomi, OpenAI మోడల్స్‌తో వెబ్‌సైట్లను రియల్-టైమ్‌లో అనుసరించే ADX Studio ని పరిచయం చేసింది",
-            "what_happened": "OpenAI ప్రచురించిన కస్టమర్ స్టోరీ ప్రకారం, Netomi అనే స్టార్టప్ తన Agentic Digital Experience (ADX) Studio ని OpenAI మోడల్స్‌పై నిర్మించింది. ఇది చాట్‌బాట్ లాగా కాకుండా, కస్టమర్ వెబ్‌సైట్ లేదా యాప్‌లో నడిచేటప్పుడు ఆ డిజిటల్ అనుభవాన్ని మొత్తంగా ఆకృతి చేస్తుంది — కంటెంట్, ఆఫర్లు, లేఅవుట్‌ను కలిపి అనుసరిస్తుంది. కథనం ప్రకారం మూడు సాంకేతిక భాగాలు ఉన్నాయి: (1) stream-based AI architecture — turn-by-turn సంభాషణకు బదులు నిరంతర interaction events ప్రవాహానికి స్పందించడం; (2) graph-structured digital world model — బ్రాండ్ ఉత్పత్తులు, కంటెంట్, పాలసీలను nodes మరియు connections గా రిప్రజెంట్ చేయడం; (3) primed reasoning — కస్టమర్ రాకముందే బ్రాండ్ సందర్భాన్ని ముందుగా reason చేసి నిల్వ చేసి, విజిట్ సమయంలో మారిన దానిపై మాత్రమే live reasoning చేయడం. ఇందులో GPT‑Live ద్వారా వాయిస్ ఇంటరాక్షన్లు, Experience Simulator వంటి టెస్టింగ్ టూల్స్, Cortex అనే natural-language ఇంటర్ఫేస్ కూడా ఉన్నాయని కథనం పేర్కొంది.",
-            "why_it_matters": "డెవలపర్ దృష్టితో చూస్తే, ఇక్కడ ఆసక్తికరమైన భాగం primed reasoning + graph-structured world model — ఇది మనం చర్చించిన retrieval ఆలోచనతో సమానంగా ఉంది. ఒక స్పష్టమైన analogy: ఇది RAG లోని non-parametric memory వంటిదే — మోడల్ పారామీటర్లలో జ్ఞానం నిల్వ చేయకుండా, ఒక explicit, structured ఇండెక్స్ (ఇక్కడ బ్రాండ్ గ్రాఫ్) నుంచి సందర్భాన్ని తీసుకుని reasoning చేయడం. రోజువారీ యూస్ కేస్: మీరు ఒక ఇ-కామర్స్ సైట్ నిర్మిస్తే, ప్రతి వినియోగదారుకు పేజీలను ముందుగా డిజైన్ చేయకుండా, ఒక structured బ్రాండ్ మోడల్ + లైవ్ signals ఆధారంగా అనుభవాన్ని అనుసరించవచ్చు. అలాగే 'ముందుగా reason చేసి నిల్వ చేయడం, లైవ్‌లో మార్పులపై మాత్రమే ఖరీదైన reasoning చేయడం' — ఇది latency, cost నియంత్రణకు వర్తించే సాధారణ నమూనా.",
-            "takeaway": "ముఖ్యమైన పరిమితి: ఇది OpenAI ప్రచురించిన vendor కథనం — పనితీవు, ఖర్చు, ఫలితాలపై స్వతంత్ర డేటా లేదు; 'మూడు technical breakthroughs' అనేది కంపెనీ చేసిన ప్రకటన, మా విశ్లేషణ కాదు. దీన్ని ప్రయత్నించే ముందు తనిఖీ చేయండి: ప్రైవసీ పాలసీలు మరియు బ్రాండ్ పాలసీలు ఎలా enforce అవుతాయి (కథనం ప్రకారం real-time generation కి అనుమతి ఇవ్వడం భవిష్యత్తు ఆలోచన), Experience Simulator ఫలితాలు నిజమైన వినియోగదారులకు ఎలా సరిపోతాయి, మరియు బిలియన్ల visits పైన latency/cost నిజంగా స్థిరంగా ఉంటుందో మీ స్వంత workload తో పరీక్షించండి.",
-            "source_ids": [
-              "news-c342853d324f"
-            ]
-          }
-        ],
-        "exercise": "రెండు నిమిషాల source-check వ్యాయామం: పై కథనాన్ని తిరిగి చదివి, ఈ క్రింది వాటిని వేరు చేయండి — (1) కంపెనీ చేసిన claims (ఉదా: 'మూడు technical breakthroughs', 'billions of visits' వద్ద పనిచేస్తుంది), (2) OpenAI ఉద్యోగుల ఉద్ధరణలు, (3) కథనం వివరించే యాంత్రిక వివరణలు (ఉదా: primed reasoning ఎలా పనిచేస్తుంది). ఒక్కో దానికి ఒక ఉదాహరణ గుర్తించండి. ఇది మీకు vendor కథనాలను చదివేటప్పుడు claims vs. mechanisms వేరు చేయడం నేర్పిస్తుంది.",
-        "question": "Netomi యొక్క 'primed reasoning' అనే భావన RAG లోని ఏ భాగాన్ని పోలి ఉంటుంది, ఎందుకు?",
-        "answer": "ఇది RAG లోని non-parametric memory / retrieval భాగాన్ని పోలి ఉంటుంది: జ్ఞానాన్ని మోడల్ పారామీటర్లలో మాత్రమే నిల్వ చేయకుండా, ఒక explicit ఇండెక్స్ (ఇక్కడ graph-structured digital world model) లో ముందుగా సిద్ధం చేసి, అవసరమైనప్పుడు దాని నుంచి సందర్భాన్ని తీసుకుని reasoning చేయడం. రెండూ మోడల్ వెలుపల ఉన్న structured జ్ఞానాన్ని రిట్రీవ్ చేసి వాడే నమూనాను అనుసరిస్తాయి — అయితే ఇది ఒక analogy మాత్రమే; Netomi వివరణలు vendor కథనం ఆధారితమే."
-      },
-      "usage": {
-        "prompt_tokens": 3173,
-        "completion_tokens": 10403,
-        "total_tokens": 13576,
-        "prompt_tokens_details": {
-          "cached_tokens": 0
-        },
-        "completion_tokens_details": {
-          "accepted_prediction_tokens": null,
-          "reasoning_tokens": 40,
-          "rejected_prediction_tokens": null
-        }
-      },
-      "sources": [
-        {
-          "id": "paper-2005.11401",
-          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
-          "url": "https://arxiv.org/abs/2005.11401",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "paper-2002.08909",
-          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
-          "url": "https://arxiv.org/abs/2002.08909",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "news-c342853d324f",
-          "title": "Netomi unlocks the agentic web for the enterprise",
-          "url": "https://openai.com/business/customer-stories/netomi-2026",
-          "publisher": "OpenAI",
-          "published_at": "2026-11-30T08:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "topic": "RAG"
-        }
-      ],
-      "id": "cd010d96787b7271"
-    },
     {
       "date": "2026-12-04",
       "timezone": "America/New_York",
@@ -3654,6 +3470,280 @@
         }
       ],
       "id": "c681f567d22204f0"
+    },
+    {
+      "date": "2026-12-19",
+      "timezone": "America/New_York",
+      "created_at": "2026-12-19T15:55:46.123703+00:00",
+      "topic": "RAG",
+      "language": "en",
+      "concept": "What makes a source relevant?",
+      "news_window": "recent",
+      "source_warnings": [
+        {
+          "publisher": "Google DeepMind",
+          "reason": "ParseError"
+        }
+      ],
+      "router_engine": "TF-IDF + logistic regression",
+      "schema_version": 1,
+      "task": "daily_pills",
+      "status": "draft",
+      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
+      "generation_method": "fireworks",
+      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
+      "knowledge": {
+        "title": "What Makes a Source Relevant? Teaching Retrievers to Pick the Right Page",
+        "summary": "In retrieval-augmented generation (RAG), relevance is not about whether a document is generally good — it is about whether it helps the model produce a better answer for this specific query. This pill explains how dense retrievers learn relevance, why the generator's needs define it, and how to reason about relevance in your own RAG pipeline.",
+        "story": "Imagine a hospital librarian named Priya. A doctor rushes in and asks: 'What's the current dosing guidance for drug X in patients with kidney disease?' Priya has a library of a million documents. A textbook chapter on pharmacology is excellent — but it's 900 pages and mostly about healthy adults. A two-year-old internal memo is short and exactly about drug X and kidney disease. A blog post mentions drug X but only in passing, in a story about a pharmacy in another country. Priya doesn't rank documents by how 'good' they are in the abstract. She ranks them by how much they will help answer this question, right now. The memo wins, the textbook chapter comes second, the blog post is noise. Notice something else: Priya's judgment improves over time. When doctors come back saying 'the memo was perfect' or 'the blog post wasted my time,' she adjusts how she matches questions to documents.",
+        "connection": "Map the story to RAG. The doctor's question is the user query. Priya's library is the document index. Her quick judgment of 'will this help?' is the retriever's relevance score. The doctor writing the final prescription is the generator (the seq2seq language model), and the feedback loop that sharpens Priya's instincts is training the retriever so that retrieved documents actually improve generation.",
+        "explanation": "The RAG paper (Lewis et al.) frames this precisely: a RAG model combines a parametric memory (a pre-trained seq2seq model whose weights store knowledge) with a non-parametric memory (a dense vector index of documents, here Wikipedia), accessed through a pre-trained neural retriever. Relevance is operationalized as a similarity between a dense vector for the query and dense vectors for passages — not keyword overlap. Crucially, the paper describes two formulations: one that retrieves a single set of passages once and conditions the whole generated sequence on them, and one that can consult different passages per token. That second variant makes the point vivid: relevance can be local and dynamic, not a one-shot judgment. The paper reports state-of-the-art results on three open-domain QA tasks and finds RAG models generate more specific, diverse, and factual language than a parametric-only baseline — evidence that retrieving relevant sources, rather than relying on stored parameters alone, measurably improves output quality. The REALM paper (Guu et al.) adds a deeper lesson: the retriever itself can be trained. REALM introduces a latent knowledge retriever used during pre-training, fine-tuning, and inference, trained in an unsupervised way with masked language modeling as the learning signal, backpropagating through a retrieval step over millions of documents. In other words, 'what counts as relevant' is learned from the task: a document is relevant if attending to it helps fill in the masked words — a proxy for helping the downstream task. REALM reports outperforming previous methods on Open-QA benchmarks by 4–16% absolute accuracy, with interpretability and modularity as side benefits. Both papers also name the motivation: knowledge stored only in parameters is hard to update and hard to trace, while retrieved documents give provenance and modularity.",
+        "application": "In a practical RAG system, treat relevance as a pipeline property, not a retriever setting. When answers are wrong, ask: did the retriever return documents that were topically similar but not answer-bearing? A passage that merely mentions the query terms can score highly while being useless. Inspect retrieved chunks before blaming the generator. Prefer retrievers and embeddings evaluated on your task, keep chunks small enough that relevance is concentrated rather than diluted, and log which retrieved passages actually contributed to good answers so you can tune the system with evidence.",
+        "exercise": "Take any RAG demo or notebook you have access to (or imagine one). For a single query, list the top three retrieved passages and, for each, write one line: 'Does this contain the answer, context for the answer, or just shared vocabulary?' Two minutes. If most passages are only vocabulary matches, your relevance signal — not your prompt — is likely the bottleneck.",
+        "question": "In RAG, why is a document's relevance not the same as its general quality or topical similarity to the query?",
+        "answer": "Relevance is defined by usefulness to the generator for the specific query: a document is relevant if conditioning generation on it improves the output. A high-quality or topically similar document that lacks answer-bearing content can score well on similarity yet contribute nothing, which is why retrievers are trained against task signals (like masked language modeling in REALM) rather than judged by surface similarity alone.",
+        "limits": "The librarian analogy breaks down in an important way: Priya reads and understands documents, while dense retrievers compare compressed vectors and can miss relevance that requires multi-step reasoning or that only becomes clear mid-generation. Also, both papers evaluate on knowledge-intensive benchmarks like open-domain QA; their reported gains do not automatically transfer to your domain, corpus, or query mix. And 'relevant' as measured in these papers is still a proxy — the generator can ignore a relevant passage or be misled by an irrelevant one.",
+        "source_ids": [
+          "paper-2005.11401",
+          "paper-2002.08909"
+        ]
+      },
+      "news": {
+        "title": "Recent developments touching retrieval, privacy, and developer access",
+        "overview": "Three recent items: Anthropic's new safeguards on AI research use, Google's pilot bringing Gemini 4 models into third-party coding agents, and Google Research's critique of Europe's search data sharing mandate — the last one directly relevant to how query data can be shared and what that means for privacy in data-driven systems.",
+        "items": [
+          {
+            "headline": "Anthropic expands safeguards blocking LLM pretraining research on Claude",
+            "what_happened": "According to Anthropic's post, starting with its next Opus model the company will block research on LLM pretraining — including pretraining data, tokenizers, model architectures, optimizers, and scaling — at all model sizes. It has also made training-time changes, beginning with Claude Fable 5.2, intended to slow how quickly each released model improves at LLM R&D. Anthropic frames the motivation as limiting the discovery and spread of 'compute multipliers' — algorithmic improvements that reduce the compute needed to train capable models — citing risks of dangerous model proliferation, progress outpacing human control, and geopolitical catch-up. Blocks are described as visible, with fallback to an earlier model, and Anthropic acknowledges they will produce false positives and frustrate some customers. Anthropic also admits a June safeguard that silently weakened responses was a mistake. Its internal research models do not have these limits.",
+            "why_it_matters": "For developers, this is a concrete example of capability restrictions baked into a hosted model: work that looks like ordinary ML engineering — say, experimenting with tokenizer designs — could be flagged and fall back to an older model, changing your results. The useful analogy: it's like a cloud provider silently downgrading your VM tier for certain workloads, except Anthropic says the blocks are visible. If your pipeline depends on consistent model behavior, a fallback event is a silent-unless-watched failure mode.",
+            "takeaway": "The limitation is that blocks 'won't be perfect' by Anthropic's own account, and the training changes are not independently verifiable from the post. Before building on Claude for ML-adjacent work, inspect the documented block categories, confirm whether fallback-to-earlier-model behavior is enabled in your API setup, and test whether your workload triggers it.",
+            "source_ids": [
+              "news-d6aa18c5f02f"
+            ]
+          },
+          {
+            "headline": "Google AI Ultra subscribers can use Gemini 4 models inside third-party coding agents",
+            "what_happened": "Per Google's blog post, a pilot running through January 9, 2027 lets Google AI Ultra subscribers connect their personal plan to listed third-party coding agents — Amp, fx from Vercel, Hermes Agent, omp, OpenClaw, OpenCode, and Pi — with a separate monthly allowance for Gemini 4 model usage that does not affect their Antigravity, Gemini app, or AI Studio limits. The connection grants inference-only permissions; Google states it does not expose Gmail, Drive, chats, billing, or API keys. Eligibility is limited to individual subscribers and family plan managers with personal @gmail.com accounts; Workspace, Education, Business, and shared family members are excluded during the pilot.",
+            "why_it_matters": "This is a billing-and-identity integration pattern worth watching: instead of the agent reselling model access, the user's own subscription follows them into third-party tools. For a developer, it means you could use one paid quota across several agents — but only the listed ones, only on eligible plans, and with a monthly cap after which you'd need an API key.",
+            "takeaway": "The pilot is 30 days, limited to specific plans and regions, and Google notes supported apps, models, and limits may change. Before connecting, verify the app appears on Google's official eligible list and uses the built-in 'Google AI Ultra plan' option — Google warns that reusing an Antigravity login or unofficial plugins violates Antigravity's Terms of Service.",
+            "source_ids": [
+              "news-24af17d4f6e9"
+            ]
+          },
+          {
+            "headline": "Google Research argues Europe's search data sharing mandate risks user privacy",
+            "what_happened": "A Google Research blog post (December 18, 2026) describes the company's evaluation of the European Commission's Digital Markets Act mandate requiring Google to share Europeans' search data — query text, results, clicks, and metadata — with other search engines under specified anonymization measures. Google's paper, 'How Not to Anonymize Search Logs,' argues the measures are insufficient, citing four attack surfaces: directly identifying queries, inference from queries plus metadata, sessionization (linking a user's queries), and joining with external datasets. The post reports findings such as roughly 91.8% of search events being shared with verbatim query text, an AI model pinpointing 79% of local-intent searches in Ireland to a median of 2.9 km, and reidentification examples attributed to other researchers. Google says it cannot change the scheme without the Commission revising the measures.",
+            "why_it_matters": "This is a vivid, real-world lesson in why naive anonymization fails — the same principle behind the 2006 AOL search log de-anonymization. For anyone building RAG or analytics on shared query logs, it shows that per-word popularity filters and coarse location bins do not guarantee anonymity when an attacker has outside information and cheap AI tooling. Note this is Google arguing against a regulatory requirement it must comply with, so treat the framing as an interested party's critique, even though the underlying attack techniques are well-established in the literature.",
+            "takeaway": "The key limitation: we are relying on Google's evaluation and excerpted figures; the Commission's position and independent replication are not in this source. Before citing these numbers or building on such datasets, read the underlying paper, check whether independent researchers confirm the reidentification results, and review exactly which fields and thresholds the mandate specifies.",
+            "source_ids": [
+              "news-64e711f047d9"
+            ]
+          }
+        ],
+        "exercise": "Pick one item above and spend two minutes with the primary source. For the Google Research post, find one specific number (e.g., the share of search events released verbatim) and ask: is this Google's own measurement or an independent finding? Note whether the excerpt is marked as a full article or a partial view.",
+        "question": "Why should Google's critique of the EU search data mandate be read differently from an independent audit?",
+        "answer": "Google is the party required to share the data and argues the mandate's anonymization is inadequate, so it has a direct interest in the outcome. Its technical analysis may be sound — the attack patterns it cites are well documented — but the figures and framing come from an interested party, so independent verification and the Commission's response are needed before treating the conclusions as settled. (Discussion attention, where present, is a discovery signal, not proof of accuracy.)"
+      },
+      "usage": {
+        "prompt_tokens": 7146,
+        "completion_tokens": 2673,
+        "total_tokens": 9819,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "reasoning_tokens": 38,
+          "rejected_prediction_tokens": null
+        }
+      },
+      "sources": [
+        {
+          "id": "paper-2005.11401",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "url": "https://arxiv.org/abs/2005.11401",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "paper-2002.08909",
+          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+          "url": "https://arxiv.org/abs/2002.08909",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "news-d6aa18c5f02f",
+          "title": "Expanding our safeguards on AI research",
+          "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
+          "publisher": "www.anthropic.com",
+          "published_at": "2026-12-18T00:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "discussion_points": 625,
+          "discovery_channel": "Hacker News link to primary source",
+          "topic": "Other"
+        },
+        {
+          "id": "news-24af17d4f6e9",
+          "title": "Try your Google AI Ultra plan in eligible coding agents",
+          "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/",
+          "publisher": "blog.google",
+          "published_at": "2026-12-09T00:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "discussion_points": 96,
+          "discovery_channel": "Hacker News link to primary source",
+          "topic": "Other"
+        },
+        {
+          "id": "news-64e711f047d9",
+          "title": "Why Europe’s search data sharing mandate puts users’ privacy at risk",
+          "url": "https://research.google/blog/why-europes-search-data-sharing-mandate-puts-users-privacy-at-risk/",
+          "publisher": "Google Research",
+          "published_at": "2026-12-18T22:05:00+00:00",
+          "evidence_type": "article_excerpt",
+          "topic": "RAG"
+        }
+      ],
+      "id": "97707410c6576e78"
+    },
+    {
+      "date": "2026-12-19",
+      "timezone": "America/New_York",
+      "created_at": "2026-12-19T15:55:46.123703+00:00",
+      "topic": "RAG",
+      "language": "te",
+      "concept": "What makes a source relevant?",
+      "news_window": "recent",
+      "source_warnings": [
+        {
+          "publisher": "Google DeepMind",
+          "reason": "ParseError"
+        }
+      ],
+      "router_engine": "TF-IDF + logistic regression",
+      "schema_version": 1,
+      "task": "daily_pills",
+      "status": "draft",
+      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
+      "generation_method": "fireworks",
+      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
+      "knowledge": {
+        "title": "RAGలో సోర్స్ రిలవెన్స్ అంటే ఏమిటి?",
+        "summary": "Retrieval-Augmented Generation (RAG) సిస్టమ్స్‌లో, మోడల్ సమాధానం ఇవ్వడానికి ముందు ఒక ఎక్స్‌టర్నల్ నాలెడ్జ్ సోర్స్ నుంచి డాక్యుమెంట్లను వెతికి తెస్తుంది. ఈ పాఠంలో 'ఏ డాక్యుమెంట్ రిలవెంట్?' అనే ప్రశ్నకు సమాధానం ఏమిటో, రిట్రీవర్ ఎలా ఆ నిర్ణయం తీసుకుంటుందో, మరియు రిలవెన్స్ అనేది ఎప్పుడూ పూర్తిగా సరిపోని అంచనా (estimate) మాత్రమేనని నేర్చుకుంటారు.",
+        "story": "ఒక పెద్ద లైబ్రరీలో అన్నయ్య పని చేస్తున్నారనుకోండి. వాళ్ళు పుస్తకాలన్నీ చదవి గుర్తుంచుకోరు; బదులుగా, ఎవరైనా ప్రశ్న అడిగితే, ఆ ప్రశ్నలోని భావాన్ని అర్థం చేసుకుని, వేల షెల్వ్స్‌లో అత్యంత సంబంధమైన పేజీలను ఐదు నిమిషాల్లో వెతికి తెస్తారు. ఒకరోజు ఒక పిల్లాడు 'జాగ్వార్ ఎంత వేగంగా పరుగెడతాడు?' అని అడిగాడు. అన్నయ్య రెండు పేజీలు తెచ్చారు — ఒకటి జంతువు జాగ్వార్ గురించి, రెండో కారు జాగ్వార్ గురించి. రెండూ పదం పరంగా సరిపోయాయి, కానీ పిల్లాడి ఉద్దేశ్యం పరంగా ఒకటి మాత్రమే సరైనది. అన్నయ్య తప్పు చేయలేదు — వాళ్ళకు పిల్లాడి మనసు తెలియదు, ప్రశ్న మాత్రమే తెలుసు. మర్నాడు, అన్నయ్య ప్రశ్నల రకాలను గమనించి, ఏ పదాలు ఏ సందర్భాల్లో ఎక్కువగా వస్తాయో నేర్చుకున్నారు. ఇప్పుడు వాళు తెచ్చే పేజీలు మెరుగైనవి — కానీ ఇప్పటికీ ఎప్పుడైనా తప్పు పేజీ తెచ్చే అవకాశం ఉంది.",
+        "connection": "ఈ కథలో అన్నయ్య = retriever (న్యూరల్ రిట్రీవర్), లైబ్రరీ = dense vector index (డాక్యుమెంట్ల సేకరణ), పేజీలు = retrieved passages, పిల్లాడి ప్రశ్న = user query, మరియు ప్రశ్నల రకాలను నేర్చుకోవడం = retriever కు ట్రైనింగ్ ఇవ్వడం.",
+        "explanation": "RAG అంటే parametric memory (మోడల్ పారామీటర్లలో దాచిన నాలెడ్జ్) మరియు non-parametric memory (డాక్యుమెంట్ ఇండెక్స్) రెండింటినీ కలిపే విధానం. Lewis et al. ప్రకారం, RAG మోడల్స్‌లో pre-trained seq2seq మోడల్ parametric memory గాను, Wikipedia యొక్క dense vector index non-parametric memory గాను, pre-trained neural retriever ద్వారా యాక్సెస్ చేయబడతాయి. 'రిలవెన్స్' అంటే సాధారణంగా కీవర్డ్ మ్యాచ్ కాదు — dense retriever ప్రశ్న మరియు డాక్యుమెంట్‌ను వెక్టర్లుగా (embeddings) మార్చి, వాటి మధ్య సామీప్యత (similarity) కొలుస్తుంది. అంటే అర్థపరమైన దగ్గరితనం (semantic closeness) కొలవబడుతుంది. REALM పేపర్ మరింత ముందుకెళ్తూ, masked language modeling ను learning signal గా వాడి, మిలియన్ల డాక్యుమెంట్ల ద్వారా backpropagate చేసే విధంగా retriever ను unsupervised గా pre-train చేసే పద్ధతిని చూపింది — అంటే రిలవెన్స్ అంచనా వేయడం కూడా నేర్చుకోగలిగే స్కిల్. రెండు పేపర్లూ ఇదే ముఖ్యమైన పాయింట్ చెబుతున్నాయి: రిలవెన్స్ అనేది ఒక learned scoring function — ప్రశ్న మరియు డాక్యుమెంట్ మధ్య సంబంధాన్ని ఒక సంఖ్యగా మార్చే ఫంక్షన్. అది ఉద్దేశ్యాన్ని (intent) నేరుగా తెలుసుకోదు; ట్రైనింగ్ డేటాలో చూసిన నమూనాల ఆధారంగా అంచనా వేస్తుంది. అందుకే కథలో అన్నయ్యలా, పదం ఒక్కటే అయినా రెండు వేర్వేరు అర్థాలున్నప్పుడు తప్పు డాక్యుమెంట్ రావచ్చు.",
+        "application": "ప్రాక్టికల్‌గా: మీరు ఒక internal docs Q&A బాట్ నిర్మిస్తున్నారనుకోండి. 'రిలవెన్స్' అనేది ఒక ట్యూనబుల్ భాగం అని గుర్తుంచుకోవడం ముఖ్యం. మోడల్ తప్పు సమాధానం ఇస్తుంటే, చాలా తరచుగా సమస్య జనరేషన్‌లో కాదు, రిట్రీవల్‌లో ఉంటుంది — తప్పు లేదా సగటు రిలవెన్స్ ఉన్న పేజీలు తెచ్చి పెట్టడం. అప్పుడు చేయవలసినవి: (1) నిజమైన ప్రశ్నల సెట్‌తో రిట్రీవల్ క్వాలిటీని విడిగా కొలవడం, (2) డాక్యుమెంట్లను చిన్న, ఒక్కే ఒక్క అంశం ఉన్న chunks గా విభజించడం — ఎందుకంటే ఒక పెద్ద డాక్యుమెంట్‌లో వేర్వేరు అంశాలు ఉంటే, దాని embedding సగటు అర్థాన్ని సూచిస్తుంది, ఏ ఒక్క ప్రశ్నకూ ఖచ్చితంగా దగ్గరగా ఉండదు, (3) అవసరమైతే డొమైన్ డేటాతో retriever ను fine-tune చేయడం — REALM చూపినట్లుగా, రిట్రీవల్ స్టెప్ ద్వారా బ్యాక్‌ప్రాపగేషన్ సాధ్యమే.",
+        "exercise": "రెండు నిమిషాల వ్యాయామం: మీ ఫోన్ లేదా కంప్యూటర్‌లో ఏదైనా సెర్చ్ బాక్స్ తీసుకోండి. 'python' అనే ఒక్క పదాన్ని టైప్ చేయండి. ఇప్పుడు ఈ మూడు ప్రశ్నలకు ఏ డాక్యుమెంట్ 'రిలవెంట్' అవుతుందో మనసులో ఆలోచించండి: (1) పాము గురించి, (2) ప్రోగ్రామింగ్ లాంగ్వేజ్ గురించి, (3) ఒక టీవీ షో గురించి. ఒకే పదం మూడు వేర్వేరు రిలవెన్స్ లకు దారితీస్తుందని గమనించండి. ఇదే సమస్య dense retriever కూడా ఎదుర్కొంటుంది — అందుకే పూర్తి ప్రశ్న సందర్భం (context) వెక్టర్‌లోకి ఎంత సమాచారం పోస్తుందో అనేదే రిలవెన్స్ క్వాలిటీని నిర్ణయిస్తుంది.",
+        "question": "Dense retriever ఒక డాక్యుమెంట్ 'రిలవెంట్' అని ఎలా నిర్ణయిస్తుంది, మరియు ఆ నిర్ణయం ఎప్పుడు తప్పు కావచ్చు?",
+        "answer": "Dense retriever ప్రశ్న మరియు డాక్యుమెంట్‌ను వెక్టర్ embeddings గా మార్చి, వాటి మధ్య semantic similarity కొలుస్తుంది — అంటే అర్థపరమైన దగ్గరితనాన్ని ఒక స్కోర్‌గా ఇస్తుంది. ఇది learned function కావడంతో, ట్రైనింగ్‌లో చూడని అసలు ఉద్దేశ్యాన్ని తెలుసుకోలేదు. ఒకే పదానికి బహుళ అర్థాలు ఉన్నప్పుడు (ఉదా: 'జాగ్వార్'), లేదా ప్రశ్న సందర్భం embedding లో పూర్తిగా ప్రతిబింబించకపోతే, పదపరంగా సరిపోయే కానీ ఉద్దేశ్యానికి సరిపోని డాక్యుమెంట్ రావచ్చు.",
+        "limits": "ఈ అనలాజీలో అన్నయ్య పేజీలను 'తెచ్చి ఇస్తారు' — కానీ నిజమైన RAG లో రిట్రీవల్ జనరేషన్‌తో మరింత గాఢంగా ముడిపడి ఉంటుంది. Lewis et al. రెండు formulations చూపించారు: ఒకటి మొత్తం జనరేటెడ్ సీక్వెన్స్‌కు ఒకే set of passages వాడతుంది, మరొకటి టోకెన్ ప్రకారం వేర్వేరు passages వాడగలదు. అంటే 'రిలవెన్స్' ఒక్కసారి నిర్ణయించి పూర్తయిపోయే దశ కాకపోవచ్చు. అలాగే, లైబ్రరీ అనలాజీ డాక్యుమెంట్లు స్థిరంగా ఉంటాయని అనుకునేలా చేస్తుంది; వాస్తవానికి ఇండెక్స్ ఎప్పటికప్పుడు అప్‌డేట్ చేయవలసి ఉంటుంది — ఇది ఈ పేపర్లలో పేర్కొన్న provenance మరియు knowledge update సవాళ్లకు సంబంధించినది.",
+        "source_ids": [
+          "paper-2005.11401",
+          "paper-2002.08909"
+        ]
+      },
+      "news": {
+        "title": "ఈ వారం AI వార్తలు",
+        "overview": "ఈ వారం మూడు అంశాలు: Anthropic తన మోడల్స్‌పై LLM పరిశోధనపై కొత్త safeguards ప్రకటించింది; Google AI Ultra సబ్‌స్క్రిప్షన్‌ను third-party coding agents లో వాడే పైలట్ ప్రారంభమైంది; మరియు Google Research, ఐరోపా సెర్చ్ డేటా షేరింగ్ మాండేట్‌లో ప్రైవసీ లోపాలను గుర్తించినట్లు నివేదించింది. మూడో అంశం డేటా యానోనిమైజేషన్ మరియు re-identification ప్రమాదాల గురించి డెవలపర్లకు నేరుగా సంబంధించినది.",
+        "items": [
+          {
+            "headline": "Anthropic, LLM పరిశోధనపై కొత్త safeguards ప్రకటించింది",
+            "what_happened": "Anthropic బ్లాగ్ పోస్ట్ (2026 డిసెంబర్ 18) ప్రకారం, వారి తదుపరి Opus మోడల్ నుంచి LLM pretraining, tokenizers, model architectures, optimizers, మరియు scaling పనులను బ్లాక్ చేయనున్నట్లు ప్రకటించింది. ఈ బ్లాక్స్ visible గా ఉంటాయి మరియు బ్లాక్ అయిన పని ఒక earlier Claude మోడల్‌పై కొనసాగించవచ్చు. దీనికి కారణంగా వారు 'compute multipliers' — తక్కువ compute తో అదే స్థాయి మోడల్స్ ట్రైన్ చేయగలిగే అల్గోరిథమిక్ మెరుగుదలలు — సులభంగా వ్యాపించే ఐడియాలు కావడం, మరియు AI మోడల్స్ వీటిని వేగంగా కనుగొనే సామర్థ్యాన్ని పెంచుతున్నాయని పేర్కొన్నారు. వారి సొంత internal research models కు ఈ పరిమితులు లేవని, కానీ released models పై వాటిని పెట్టడం వల్ల commercial ఖర్చు వస్తున్నదని ఒప్పుకున్నారు. గత జూన్‌లో users కు తెలియకుండా ఒక safeguard వర్తింపజేసిన తప్పును కూడా వారు అంగీకరించారు.",
+            "why_it_matters": "డెవలపర్ దృష్టికోణం నుంచి: మీరు Claude ను వాడుతుంటే, కొన్ని requests లో మీరు అడిగిన పని ఒక earlier మోడల్‌కు fallback అవ్వవచ్చు — ప్రత్యేకించి LLM training కి సంబంధించిన పనుల్లో. Anthropic ప్రకారం ఈ బ్లాక్స్ perfect కావు మరియు ఉద్దేశించని పనులను కూడా ఫ్లాగ్ చేయవచ్చు. ఒక అనలాజీ: ఇది లైబ్రరీలో కొన్ని పుస్తకాలు 'reference only' గా మార్చినట్లు — చదవవచ్చు కానీ అవుట్‌పుట్‌గా తీసుకెళ్ళలేము. మీ పని హఠాత్తుగా నాణ్యత తగ్గినట్లు అనిపిస్తే, ఇది ఒక సాధ్యమైన కారణం.",
+            "takeaway": "ఇది Anthropic తన విధానాన్ని వివరించే ఒక publisher ప్రకటన — దీని ప్రభావం ఎంత మేరకు ఉందో ఇంకా స్వతంత్రంగా పరిశీలించాలి. మీరు AI R&D పనులకు Claude వాడే ముందు, ఏ పనులు బ్లాక్ అవుతాయో, fallback ఎలా పనిచేస్తుందో, మరియు మీ use case ఈ పరిమితులకు లోబడుతుందో లేదో వారి అధికారిక docs లో తనిఖీ చేయండి.",
+            "source_ids": [
+              "news-d6aa18c5f02f"
+            ]
+          },
+          {
+            "headline": "Google AI Ultra ప్లాన్‌ను third-party coding agents లో వాడవచ్చు",
+            "what_happened": "Google బ్లాగ్ పోస్ట్ (2026 డిసెంబర్ 9) ప్రకారం, Google AI Ultra సబ్‌స్క్రైబర్లు Amp, fx from Vercel, Hermes Agent, omp, OpenClaw, OpenCode, మరియు Pi వంటి third-party coding agents లో Gemini 4 మోడల్స్‌ను వాడేందుకు ఒక ప్రత్యేక monthly allowance పొందుతున్నారు. ఈ పైలట్ 2027 జనవరి 9 వరకు నడుస్తుంది. కనెక్షన్ inference-only permissions మాత్రమే ఇస్తుంది — Gmail, Drive, Cloud Billing లేదా API keys కు యాక్సెస్ లేదు. Google Antigravity, Gemini app, AI Studio లోని ఇప్పటి usage limits పై దీని ప్రభావం లేదు. Individual subscribers మరియు family plan managers (@gmail.com accounts) మాత్రమే eligible; Workspace, Education, Business accounts మరియు AI Pro/Plus plans ఈ పైలట్‌కు అర్హం కాదు.",
+            "why_it_matters": "రోజువారీ డెవలపర్‌కు దీని అర్థం: మీరు ఇప్పటికే Ultra సబ్‌స్క్రైబర్ అయి, మీకు ఇష్టమైన coding agent ఈ జాబితాలో ఉంటే, అదనపు ఖర్చు లేకుండా ఆ agent లో Gemini 4 మోడల్స్‌ను ప్రయత్నించవచ్చు — మీ ఇతర Google limits ప్రభావితం కాకుండా. ఒక అనలాజీ: ఇది ఒక gym membership తో భిన్నమైన శాఖల వద్ద కూడా workout చేయగలిగే పాస్ లాంటిది — మొత్తం సభ్యత్వం ఒక్కటే, కానీ వినియోగం విడిగా లెక్కవుతుంది.",
+            "takeaway": "ఇది ఒక 30-రోజుల పైలట్ మాత్రమే; supported apps, models, limits మరియు eligible plans మారవచ్చని Google స్వయంగా హెచ్చరించింది. ప్రయత్నించే ముందు: మీ ఖాతా రకం eligible అవుతుందో, మీ agent అధికారిక జాబితాలో ఉందో, మరియు Google సైన్-ఇన్ స్క్రీన్‌పై ఆ app పేరు కనిపిస్తుందో చూడండి — unofficial plugins వాడటం Terms of Service ఉల్లంఘన.",
+            "source_ids": [
+              "news-24af17d4f6e9"
+            ]
+          },
+          {
+            "headline": "Google Research: ఐరోపా సెర్చ్ డేటా షేరింగ్ మాండేట్‌లో ప్రైవసీ లోపాలు",
+            "what_happened": "Google Research బ్లాగ్ (2026 డిసెంబర్ 18) ప్రకారం, Digital Markets Act (DMA) కింద European Commission నిర్దేశించిన యానోనిమైజేషన్ చర్యలను వారు మూల్యాంకనం చేసి, అవి సరిపోవని తేల్చారు. ఈ నియమాల ప్రకారం సెషన్లు మూడు ప్రశ్నలకు పరిమితం, పొడవాటి క్వెరీలు డ్రాప్, ప్రతి పదం 13 నెలల్లో కనీసం 50 మంది users చేత వెతకబడి ఉండాలి, లొకేషన్ county-స్థాయికి గుండ్రంగా మార్చాలి. Google పరిశోధన ప్రకారం: కేవలం 8.2% సెర్చ్ events మాత్రమే డ్రాప్ అవుతాయి; 30 రోజుల్లో 2.8 బిలియన్లకుపైగా వ్యక్తిగత సమాచారం ఉన్న క్వెరీలు అలాగే షేర్ అవుతాయి; ఒక off-the-shelf AI మోడల్, ఐర్లాండ్‌లో local-intent సెర్చ్‌లలో 79% కు సగటున 2.9 km లోపు ఖచ్చితత్వంతో లొకేషన్ కనుగొనగలిగింది; మరియు క్వెరీ టెక్స్ట్ మరియు metadata ద్వారా users ను sessionize చేయడం (వారి సెర్చ్ చరిత్రను కుట్టడం) సాధ్యమవుతుంది. Sánchez et al., 2026 కూడా users ను re-identify చేయగలిగారని బ్లాగ్ పేర్కొంది.",
+            "why_it_matters": "డెవలపర్లకు ఇది ఒక ముఖ్యమైన పాఠం: ప్రతి పదాన్ని విడివిడిగా పరిశీలించే యానోనిమైజేషన్, పదాల కలయికల ద్వారా వ్యక్తులను గుర్తించే modern AI attacks ను ఆపలేదు. మీరు analytics డేటా, logs లేదా training datasets షేర్ చేసే ఎప్పుడైనా, ఇదే సూత్రం వర్తిస్తుంది. ఒక అనలాజీ: ఒక్కో ఇటుక సాధారణంగా ఉంటే ఇల్లు సాధారణం కాదు — ఇటుకల కలయికే ఇంటి గుర్తును చెబుతుంది. Differential privacy వంటి స్థిరపడిన frameworks తోనే డేటా షేరింగ్ డిజైన్ చేయాలని ఈ పోస్ట్ సూచిస్తుంది.",
+            "takeaway": "ఇది Google స్వయంగా ఒక నియంత్రణ వ్యవస్థపై తీసుకున్న నిలువు — Google కు డేటా షేరింగ్ బాధ్యత తగ్గించుకోవడానికి ఉన్న ఆసక్తి కూడా ఉందని గుర్తుంచుకోవాలి; అయితే వారు ప్రచురించిన పరిశోధన పద్ధతులు మరియు స్వతంత్ర పరిశోధకుల నిర్ధారణలను చూసిన తర్వాతే తుది తీర్పు ఇవ్వాలి. మీరు డేటా రిలీజ్ చేసే ముందు, మీ యానోనిమైజేషన్‌ను అవుట్‌సైడర్ సమాచారంతో join చేయగలిగే attacker దృష్టికోణం నుంచి పరీక్షించండి.",
+            "source_ids": [
+              "news-64e711f047d9"
+            ]
+          }
+        ],
+        "exercise": "రెండు నిమిషాల సోర్స్-చెక్ వ్యాయామం: పై మూడు అంశాల్లో ఏదీ తీసుకోండి (ఉదా: Google సెర్చ్ డేటా పోస్ట్). మూల లింక్ తెరిచి, ఈ మూడు ప్రశ్నలకు సమాధానం ఇవ్వండి: (1) ఇది ప్రకటన నుంచి వచ్చిందా, స్వతంత్ర నివేదిక నుంచా? (2) లెక్కలు లేదా క్లెయిమ్స్ ఎవరు ఇచ్చారు — publisher స్వయంగానా, మూడో పక్షంగానా? (3) పోస్ట్ ఏ పరిమితులు లేదా అనిశ్చితులను ఒప్పుకుంటోంది? ఈ వ్యాయామం అలవాటు చేస్తే, publisher claims మరియు మీ స్వంత విశ్లేషణ మధ్య తేడాను ఎప్పుడూ గుర్తించగలుగుతారు.",
+        "question": "Google Research పోస్ట్ ప్రకారం, Commission యొక్క యానోనిమైజేషన్ నియమాలు ప్రధానంగా ఎందుకు విఫలమవుతున్నాయి?",
+        "answer": "ఎందుకంటే ఆ నియమాలు ప్రతి పదాన్ని లేదా ప్రతి ఫీల్డ్‌ను ఒంటరిగా పరిశీలిస్తాయి — ఒక్కో పదం సాధారణంగా ఉన్నా, పదాల కలయిక (ఉదా: పేరు + చిరునామా), క్వెరీ టెక్స్ట్‌తో కూడిన metadata, మరియు బాహ్య డేటాసెట్లతో join చేయడం ద్వారా వ్యక్తులను re-identify చేయవచ్చు. Google ప్రకారం ఈ నియమాలు k-anonymity లేదా differential privacy వంటి స్థిరపడిన frameworks పై ఆధారపడలేదు, ఫలితంగా క్వెరీ టెక్స్ట్ నేరుగా లీక్, AI-సహాయంతో లొకేషన్ అంచనా, మరియు sessionization వంటి attack surfaces తెరుచుకున్నాయి."
+      },
+      "usage": {
+        "prompt_tokens": 7146,
+        "completion_tokens": 15314,
+        "total_tokens": 22460,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "reasoning_tokens": 40,
+          "rejected_prediction_tokens": null
+        }
+      },
+      "sources": [
+        {
+          "id": "paper-2005.11401",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "url": "https://arxiv.org/abs/2005.11401",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "paper-2002.08909",
+          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+          "url": "https://arxiv.org/abs/2002.08909",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "news-d6aa18c5f02f",
+          "title": "Expanding our safeguards on AI research",
+          "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
+          "publisher": "www.anthropic.com",
+          "published_at": "2026-12-18T00:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "discussion_points": 625,
+          "discovery_channel": "Hacker News link to primary source",
+          "topic": "Other"
+        },
+        {
+          "id": "news-24af17d4f6e9",
+          "title": "Try your Google AI Ultra plan in eligible coding agents",
+          "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/",
+          "publisher": "blog.google",
+          "published_at": "2026-12-09T00:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "discussion_points": 96,
+          "discovery_channel": "Hacker News link to primary source",
+          "topic": "Other"
+        },
+        {
+          "id": "news-64e711f047d9",
+          "title": "Why Europe’s search data sharing mandate puts users’ privacy at risk",
+          "url": "https://research.google/blog/why-europes-search-data-sharing-mandate-puts-users-privacy-at-risk/",
+          "publisher": "Google Research",
+          "published_at": "2026-12-18T22:05:00+00:00",
+          "evidence_type": "article_excerpt",
+          "topic": "RAG"
+        }
+      ],
+      "id": "cec11fb3cc903e4b"
     }
   ]
 }
