@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "task": "ai_headlines",
-  "checked_at": "2026-12-20T16:11:31.837735+00:00",
+  "checked_at": "2026-12-21T20:16:42.342400+00:00",
   "items": [
     {
       "id": "news-d6aa18c5f02f",
@@ -16,6 +16,27 @@
       "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/",
       "publisher": "blog.google",
       "published_at": "2026-12-09T00:00:00+00:00"
+    },
+    {
+      "id": "news-9935b53850ac",
+      "title": "Introducing OpenAI Voyager",
+      "url": "https://openai.com/index/voyager",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-21T14:00:00+00:00"
+    },
+    {
+      "id": "news-446ffdd3202a",
+      "title": "GPT-Ada helps physicists make progress on decades-old problems",
+      "url": "https://openai.com/index/gpt-ada-physics",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-21T06:00:00+00:00"
+    },
+    {
+      "id": "news-7686e777aa82",
+      "title": "The next generation of game development",
+      "url": "https://openai.com/index/next-generation-game-development",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-21T05:44:00+00:00"
     },
     {
       "id": "news-64e711f047d9",
@@ -64,27 +85,6 @@
       "title": "The finest Qwen4 harness adapters: a single LoRA adapter for efficient agentic coding at every reasoning level",
       "url": "https://huggingface.co/blog/qwen4-harness-adapters",
       "publisher": "Hugging Face",
-      "published_at": "2026-12-18T00:00:00+00:00"
-    },
-    {
-      "id": "news-5bd559d36208",
-      "title": "How a small wealth firm puts ChatGPT, Codex, and dots to work",
-      "url": "https://openai.com/business/customer-stories/abundance-wealth-counselors",
-      "publisher": "OpenAI",
-      "published_at": "2026-12-18T00:00:00+00:00"
-    },
-    {
-      "id": "news-cafa28babd98",
-      "title": "Qodo reviews code 1.5x as fast with 50% fewer tokens",
-      "url": "https://openai.com/business/customer-stories/qodo",
-      "publisher": "OpenAI",
-      "published_at": "2026-12-18T00:00:00+00:00"
-    },
-    {
-      "id": "news-d83a856607b5",
-      "title": "Market beyond your means",
-      "url": "https://openai.com/index/market-beyond-your-means",
-      "publisher": "OpenAI",
       "published_at": "2026-12-18T00:00:00+00:00"
     }
   ]
