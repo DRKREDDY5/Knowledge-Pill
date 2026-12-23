@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "task": "ai_headlines",
-  "checked_at": "2026-12-22T17:59:17.750379+00:00",
+  "checked_at": "2026-12-23T17:55:07.378670+00:00",
   "items": [
     {
       "id": "news-3e5bf4c21d68",
@@ -22,7 +22,28 @@
       "title": "Try your Google AI Ultra plan in eligible coding agents",
       "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/",
       "publisher": "blog.google",
-      "published_at": "2026-12-09T00:00:00+00:00"
+      "published_at": "2026-12-09T22:30:00+00:00"
+    },
+    {
+      "id": "news-7d56e53af66c",
+      "title": "Transforming raw NMR spectra into precise molecular structures",
+      "url": "https://research.google/blog/transforming-raw-nmr-spectra-into-precise-molecular-structures/",
+      "publisher": "Google Research",
+      "published_at": "2026-12-23T15:21:10+00:00"
+    },
+    {
+      "id": "news-7c825765ca73",
+      "title": "Animating worlds",
+      "url": "https://openai.com/index/animating-worlds",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-23T00:00:00+00:00"
+    },
+    {
+      "id": "news-485b3725f878",
+      "title": "The new ChatGPT for Financial Services gets smarter with GPT-6.3 Astra",
+      "url": "https://openai.com/index/chatgpt-financial-services-updates",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-22T19:00:00+00:00"
     },
     {
       "id": "news-55a0adcd6d2d",
@@ -30,6 +51,13 @@
       "url": "https://research.google/blog/embedding-free-topic-discovery-in-google-shopping/",
       "publisher": "Google Research",
       "published_at": "2026-12-22T15:57:40+00:00"
+    },
+    {
+      "id": "news-bcb138e27759",
+      "title": "An update on OpenAI’s approach to safety cases",
+      "url": "https://openai.com/index/openai-safety-cases-update",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-22T12:00:00+00:00"
     },
     {
       "id": "news-f0d10c283149",
@@ -58,34 +86,6 @@
       "url": "https://openai.com/index/next-generation-game-development",
       "publisher": "OpenAI",
       "published_at": "2026-12-21T05:44:00+00:00"
-    },
-    {
-      "id": "news-8d12fe1fc953",
-      "title": "Hebbia gets the right answer in 40% fewer steps with GPT-6.3",
-      "url": "https://openai.com/business/customer-stories/hebbia-gpt-6-3-astra",
-      "publisher": "OpenAI",
-      "published_at": "2026-12-21T00:00:00+00:00"
-    },
-    {
-      "id": "news-7bcfd617ed67",
-      "title": "Introducing GPT‑6.2 Cyber and cyber-critical models in Daybreak",
-      "url": "https://openai.com/index/introducing-gpt-6-2-cyber",
-      "publisher": "OpenAI",
-      "published_at": "2026-12-21T00:00:00+00:00"
-    },
-    {
-      "id": "news-64e711f047d9",
-      "title": "Why Europe’s search data sharing mandate puts users’ privacy at risk",
-      "url": "https://research.google/blog/why-europes-search-data-sharing-mandate-puts-users-privacy-at-risk/",
-      "publisher": "Google Research",
-      "published_at": "2026-12-18T22:05:00+00:00"
-    },
-    {
-      "id": "news-c42093e44f56",
-      "title": "Mathematical proof discovery with Gemini",
-      "url": "https://research.google/blog/mathematical-proof-discovery-with-gemini/",
-      "publisher": "Google Research",
-      "published_at": "2026-12-18T19:40:00+00:00"
     }
   ]
 }

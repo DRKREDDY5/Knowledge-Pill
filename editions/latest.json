@@ -1,232 +1,8 @@
 {
   "schema_version": 1,
   "task": "daily_pills_collection",
-  "updated_at": "2026-12-22T18:01:03.690974+00:00",
+  "updated_at": "2026-12-23T17:56:40.014796+00:00",
   "packets": [
-    {
-      "date": "2026-12-07",
-      "timezone": "America/New_York",
-      "created_at": "2026-12-08T00:33:13.303823+00:00",
-      "topic": "RAG",
-      "language": "en",
-      "concept": "Writing a useful retrieval query",
-      "news_window": "recent",
-      "source_warnings": [],
-      "router_engine": "TF-IDF + logistic regression",
-      "schema_version": 1,
-      "task": "daily_pills",
-      "status": "draft",
-      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
-      "generation_method": "fireworks",
-      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
-      "knowledge": {
-        "title": "Writing a Useful Retrieval Query",
-        "summary": "Retrieval-augmented generation (RAG) works only as well as the documents the retriever fetches, and the retriever fetches based on your query. This pill teaches how to write retrieval queries that actually surface the right context, using an everyday story, a mapping to the underlying mechanics, a practical application, and an honest look at where the analogy breaks.",
-        "story": "Priya is a librarian in a large city library. One afternoon a visitor rushes in and says, \"Tell me about the thing with the bridge.\" Priya freezes. Which bridge? The visitor means the collapsed pedestrian bridge in a news story from last year, but the library has hundreds of books mentioning bridges. Priya asks a few clarifying questions, learns the visitor wants engineering reports about the collapse, and rephrases the request internally: \"engineering investigation report, pedestrian bridge collapse, structural failure causes.\" With that sharpened query she walks straight to the right shelf. Later that day, another visitor asks vaguely about \"the new tax rules.\" Priya realizes the visitor actually needs the 2026 small-business deduction changes, not general tax law, and pulls the correct pamphlets. In both cases the library was full of answers; the difference was whether the request given to the librarian was precise enough to find them.",
-        "connection": "In a RAG system, the librarian is the retriever and the library is a document index. The RAG paper by Lewis et al. describes a system that combines a pre-trained seq2seq model (the parametric memory) with a dense vector index of Wikipedia accessed through a pre-trained neural retriever (the non-parametric memory). The REALM paper similarly augments a language model with a latent knowledge retriever that selects documents from a large corpus. In both architectures, what gets retrieved depends on the query representation fed to that retriever. A vague query produces a vague embedding, which lands near vague documents.",
-        "explanation": "Neural retrievers work by comparing vector embeddings: your query is encoded into a vector, and documents whose vectors are close by are returned. This means the query should contain the specific entities, time frame, and intent you care about, not just the general topic. Compare \"bridge collapse\" with \"structural failure causes in the 2025 pedestrian bridge collapse investigation\" — the second gives the encoder far more signal to align with the right passages. Practical habits: include proper nouns and identifiers, state the time period when relevant, name the document type you want (spec, incident report, policy), and avoid piling multiple unrelated questions into one query, because a single embedding cannot sit close to documents about all of them at once. If your first retrieval misses, decompose the task into sub-queries, one per sub-question, and retrieve separately. This matters because, as the RAG paper notes, one of its two formulations retrieves different passages per generated token — an acknowledgment that different parts of an answer may need different evidence.",
-        "application": "Suppose you are building a support assistant over your company's internal docs and a user asks, \"Why is my export failing?\" Do not pass that raw string to the retriever. First have the pipeline enrich it with known context — the product area, the error code from the logs, the version — producing something like \"CSV export failure error E-4021 in reporting module v3.2.\" Then retrieve. If the answer requires both a troubleshooting page and a changelog entry, issue two queries. This small query-engineering step often improves answer quality more than swapping embedding models, because no retriever can return documents that a vague query never pointed at.",
-        "exercise": "Take a question you would realistically ask your own knowledge base, such as a bug report or policy question. Write three versions of the retrieval query for it: (1) the raw user phrasing, (2) a version with entities, dates, and document type added, and (3) a decomposed pair of sub-queries if the question has two parts. For each version, predict which kinds of documents a vector search would rank highly. Time-box this to two minutes.",
-        "question": "Why does stuffing several unrelated questions into a single retrieval query usually hurt RAG quality, and what is the standard fix?",
-        "answer": "Because the query is encoded as one vector, and a single vector cannot be simultaneously close to documents about each unrelated sub-topic, so retrieval quality degrades for all of them. The fix is to decompose the request into separate sub-queries and retrieve for each one independently, then combine the passages.",
-        "limits": "The librarian analogy suggests that a better-phrased request always fixes retrieval, but real systems have limits the story hides. The retriever was trained on particular data, so it may simply lack the vocabulary or domain alignment to match your query to the right passage no matter how well you phrase it. Dense retrieval can also miss exact-match needs — an error code or identifier may require keyword or hybrid search rather than pure vector similarity. Finally, the papers cited describe research systems over curated corpora like Wikipedia; production indexes with messy, duplicated, or stale documents introduce failure modes that query writing alone cannot solve.",
-        "source_ids": [
-          "paper-2005.11401",
-          "paper-2002.08909"
-        ]
-      },
-      "news": {
-        "title": "Recent AI Developments: Capability Metrics and AI-Powered Security Review",
-        "overview": "Two recent items: Anthropic published its pretraining loss curve and argued about using loss to pace AI progress, and Intuit with OpenAI described NightFalcon, an open-sourced AI security-review system for cross-service business workflows.",
-        "items": [
-          {
-            "headline": "Anthropic shares its pretraining loss curve and weighs loss as a frontier pacing metric",
-            "what_happened": "In a December 4, 2026 article, Anthropic's Jared Kaplan responded to OpenAI's Chief Scientist Jakub Pachocki, who had proposed that labs adopt common limits based on pretraining loss. Kaplan published Anthropic's own loss curve and argued that loss is a useful research and forecasting tool but has three drawbacks as a safety limit: it misses capabilities gained through reinforcement learning, it can be gamed, and limiting only pretraining would push labs to scale RL instead. He points to examples where models with similar loss had different capability scores on aggregate indices like the Epoch Capabilities Index, and notes that loss is still a better capability proxy than training compute, citing that most Claude models released this year were trained with less than 1e26 FLOPs.",
-            "why_it_matters": "For developers, this is a window into how labs think about measuring and governing model progress. The concrete lesson is methodological: any single metric — loss, compute, or benchmark scores — captures only part of what a system can do, much like judging a codebase by lines of code alone. Kaplan's argument that RL gains are invisible in pretraining loss parallels how a fine-tuned or agent-wrapped model can outperform its base checkpoint dramatically without any change in the base model's training statistics.",
-            "takeaway": "This is a policy-position piece from one lab responding to another; the loss curves are measured on each lab's own datasets and codebases, so the article itself warns the scales are not comparable across labs, and the 87%-style precision of a single number should not be mistaken for an objective capability measure. Before drawing conclusions, read both labs' original articles and check which metrics are self-reported versus independently verified.",
-            "source_ids": [
-              "news-a01aee818330"
-            ]
-          },
-          {
-            "headline": "Intuit and OpenAI open-source NightFalcon, an AI security reviewer for cross-service workflows",
-            "what_happened": "A December 3, 2026 OpenAI customer story describes NightFalcon, a system Intuit and OpenAI built to find security flaws in business workflows that span multiple services and repositories. It maps an application's services, data, and workflows into a code graph, lets teams supply authorization policies, then uses OpenAI models (via what the story calls Daybreak Red and Daybreak Blue) to investigate potential vulnerabilities such as authorization gaps, excessive permissions, and missing authentication. Higher-severity findings go through adversarial review by separate agents that challenge the evidence before reports with reproduction steps reach engineers. Intuit reports 87% of findings were confirmed and fixed; the system has been open-sourced.",
-            "why_it_matters": "The example in the story is easy to grasp: a reimbursement flow where one service records requests, another approves, and a third pays. If a user can edit an approved amount from $50 to $500 without triggering re-approval, each service passes its own tests but the workflow has a hole. NightFalcon's approach — reasoning across service boundaries with business rules as context — targets exactly the class of bug that unit tests and per-repo scanners miss. Think of it as a security reviewer who reads the whole org chart of your services, not just one file.",
-            "takeaway": "The 87% confirmation figure is Intuit's self-report on its own environment, not an independent benchmark, and the excerpt does not describe false-negative rates — findings the system missed. Before trying it, inspect the open-sourced repository for how the code graph is built, what policy formats it expects, and whether the adversarial review stage is configurable; results will depend heavily on the quality of the workflow and authorization context your team supplies.",
-            "source_ids": [
-              "news-4cb875fa8c03"
-            ]
-          }
-        ],
-        "exercise": "Two-minute source check: open the NightFalcon customer story and find (1) the exact wording of the 87% claim and who is making it, and (2) whether the article reports any measurement of missed vulnerabilities. Then open the Anthropic article and identify one sentence where the author explicitly states a limitation of loss as a metric. Note which claims are publisher self-assessments versus independently verifiable facts.",
-        "question": "Why should you treat Intuit's 87% confirmation rate for NightFalcon findings with caution before adopting the tool?",
-        "answer": "It is a self-reported figure from Intuit about its own environment, published in a vendor customer story; it says nothing about false negatives (missed vulnerabilities), the effort needed to supply policies and context, or how results transfer to other codebases. Inspect the open-source implementation and run it on a known-vulnerable sample before trusting the number."
-      },
-      "usage": {
-        "prompt_tokens": 5431,
-        "completion_tokens": 2197,
-        "total_tokens": 7628,
-        "prompt_tokens_details": {
-          "cached_tokens": 0
-        },
-        "completion_tokens_details": {
-          "accepted_prediction_tokens": null,
-          "reasoning_tokens": 23,
-          "rejected_prediction_tokens": null
-        }
-      },
-      "sources": [
-        {
-          "id": "paper-2005.11401",
-          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
-          "url": "https://arxiv.org/abs/2005.11401",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "paper-2002.08909",
-          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
-          "url": "https://arxiv.org/abs/2002.08909",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "news-a01aee818330",
-          "title": "Measuring model capabilities for pacing the frontier",
-          "url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
-          "publisher": "www.anthropic.com",
-          "published_at": "2026-12-04T00:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "discussion_points": 185,
-          "discovery_channel": "Hacker News link to primary source",
-          "topic": "Agents"
-        },
-        {
-          "id": "news-4cb875fa8c03",
-          "title": "Intuit and OpenAI build NightFalcon to secure complex workflows",
-          "url": "https://openai.com/business/customer-stories/intuit",
-          "publisher": "OpenAI",
-          "published_at": "2026-12-03T14:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "topic": "RAG"
-        }
-      ],
-      "id": "9027122c73356a2a"
-    },
-    {
-      "date": "2026-12-07",
-      "timezone": "America/New_York",
-      "created_at": "2026-12-08T00:33:13.303823+00:00",
-      "topic": "RAG",
-      "language": "te",
-      "concept": "Writing a useful retrieval query",
-      "news_window": "recent",
-      "source_warnings": [],
-      "router_engine": "TF-IDF + logistic regression",
-      "schema_version": 1,
-      "task": "daily_pills",
-      "status": "draft",
-      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
-      "generation_method": "fireworks",
-      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
-      "knowledge": {
-        "title": "RAG లో ఉపయోగకరమైన retrieval query రాయడం",
-        "summary": "Retrieval-Augmented Generation (RAG) లో మోడల్ బాగా పనిచేయడం అనేది చాలావరకు మీరు పంపే query మీద ఆధారపడి ఉంటుంది. ఈ పాఠంలో ఒక ఊహాజనిత కథ ద్వారా మంచి retrieval query ఎలా రాయాలో నేర్చుకుంటాం: స్పష్టమైన కీవర్డ్స్, సందర్భం, మరియు డాక్యుమెంట్ భాషతో సరిపోలడం.",
-        "story": "ఊహించండి: లక్ష్మి ఒక పెద్ద లైబ్రరీలో సహాయకురాలిగా పనిచేస్తోంది. లక్ష్మి పుస్తకాలు చదవలేదు, కానీ టైటిల్స్ మరియు ఇండెక్స్ కార్డ్స్ ఆధారంగా పుస్తకాలు వెతుకుతుంది. ఒకరోజు ఒక రైతు వచ్చి 'పంట ఎందుకు బాగా పెరగట్లేదు?' అని అడిగాడు. లక్ష్మి ఆ మాటలతోనే వెతికితే వెయ్యి పుస్తకాలు వచ్చాయి — పంటల మార్కెట్ ధరల గురించి, పంట చరిత్ర గురించి, ఏదో ఒకటి. ఆపై ఆ రైతు మరింత చెప్పాడు: 'నా టమాటా పంటలో ఆకులు పసుపు రంగులోకి మారాయి, నేల నీరు నిల్వ ఉండట్లేదు.' ఇప్పుడు లక్ష్మి 'టమాటా ఆకులు పసుపు రంగు నీటి పారుదల లోపం' అని వెతకగా సరిగ్గా రెండు పుస్తకాలు దొరికాయి. తర్వాత ఒక విద్యార్థి 'photosynthesis' గురించి అడిగాడు, కానీ తెలుగులో 'కిరణజన్య సంయోగక్రియ' అని వెతికాడు — పుస్తకాలన్నీ ఇంగ్లీష్ టైటిల్స్‌తో ఉన్నాయి కాబట్టి ఏమీ దొరకలేదు. లక్ష్మి నేర్చుకుంది: query లో డాక్యుమెంట్లలో ఉండే పదాలు వాడాలి, సందర్భాన్ని చేర్చాలి, మరియు వాడకందారి అసలు ప్రశ్నను ముందు స్పష్టం చేసుకోవాలి.",
-        "connection": "ఈ కథలో లక్ష్మి = RAG వ్యవస్థలోని retriever. రైతు మొదటి ప్రశ్న = వాడకందారి అస్పష్టమైన input. రైతు ఇచ్చిన వివరాలు = query enrichment లేదా clarification. తెలుగు vs ఇంగ్లీష్ పదాల సమస్య = query భాష మరియు డాక్యుమెంట్ భాష మధ్య mismatch. వెయ్యి పుస్తకాలు రావడం = చెత్త retrieval వల్ల generation దశలో మోడల్ తప్పు సందర్భంతో తప్పు సమాధానం ఇవ్వడం.",
-        "explanation": "RAG మోడల్స్ రెండు భాగాలను కలుపుతాయి: పారామెట్రిక్ మెమరీ (pre-trained seq2seq మోడల్) మరియు నాన్-పారామెట్రిక్ మెమరీ (dense vector index, ఉదాహరణకు Wikipedia పై నిర్మించినది), దీన్ని ఒక pre-trained neural retriever యాక్సెస్ చేస్తుంది. Lewis et al. ప్రకారం, ఈ కలయిక open-domain QA లో state-of-the-art ఫలితాలు ఇచ్చింది మరియు generation మరింత specific, factual అవుతుంది. REALM పేపర్ చూపించింది: పారామీటర్లలో నిల్వ ఉన్న నాలెడ్జ్ మాడ్యులర్ కాదు, పెద్ద నెట్‌వర్క్స్ అవసరం; retriever ఉన్నప్పుడు interpretability మరియు modularity లాభాలు వస్తాయి. కానీ retriever అంత మంచిది మీ query అంత మంచిది. Dense retrievers query మరియు డాక్యుమెంట్ embeddings ను పోల్చుతాయి — query అస్పష్టంగా, సాధారణ పదాలతో ఉంటే embedding కూడా అస్పష్టంగా ఉంటుంది, ఫలితంగా సంబంధం లేని passages వస్తాయి. మంచి query సాధారణంగా: (1) అసలు ఎంటిటీలు మరియు టెక్నికల్ పదాలను కలిగి ఉంటుంది, (2) వాడకందారి ప్రశ్నలో లేని సందర్భాన్ని చేరుస్తుంది, (3) డాక్యుమెంట్ కలెక్షన్ భాష/పదజాలంతో సరిపోతుంది, (4) ఒకేసారి అనేక ప్రశ్నలను కలపదు — ఒక్కో అంశానికి ఒక్కో query మెరుగైన ఫలితాలిస్తుంది.",
-        "application": "ప్రాక్టికల్ ఉపయోగం: మీ అప్లికేషన్‌లో వాడకందారి ప్రశ్నను నేరుగా retriever కి పంపే బదులు, ఒక చిన్న pre-processing దశ చేయండి — LLM తో ప్రశ్నను rewrite చేయించండి: స్పష్టమైన ఎంటిటీలు, టెక్నికల్ పదాలు, మరియు డాక్యుమెంట్ భాషలో పదాలు చేర్చండి. ఉదాహరణకు 'ఇది ఎందుకు పని చేయట్లేదు?' అనే బగ్ రిపోర్ట్‌ను 'PostgreSQL connection pool timeout under concurrent requests' లాగా rewrite చేయడం వల్ల సరైన docs దొరుకుతాయి. అలాగే multi-part ప్రశ్నలను వేర్వేరు sub-queries గా విభజించి, ఫలితాలను కలపవచ్చు.",
-        "exercise": "రెండు నిమిషాల వ్యాయామం: ఈ ప్రశ్నను తీసుకోండి — 'మా యాప్ స్లో అవుతోంది, ఎందుకు?' దీన్ని మూడు వేర్వేరు retrieval queries గా రాయండి, ఒక్కోది ఒక్కో సంభావ్య కారణం కోసం (ఉదా: database latency, frontend bundle size, API rate limits). ప్రతి query లో కనీసం రెండు టెక్నికల్ పదాలు ఉండేలా చూసుకోండి. ఆపై ఆలోచించండి: మీ డాక్యుమెంట్ కలెక్షన్‌లో ఆ పదాలు నిజంగా ఉంటాయా?",
-        "question": "వాడకందారి ప్రశ్నను నేరుగా retriever కి పంపకుండా rewrite చేయడం ఎందుకు ముఖ్యం? రెండు కారణాలు చెప్పండి.",
-        "answer": "1) వాడకందారి ప్రశ్నలో తరచుగా సందర్భం మరియు టెక్నికల్ పదాలు లేవు, కాబట్టి embedding అస్పష్టంగా ఉండి సంబంధం లేని passages వస్తాయి. 2) డాక్యుమెంట్లలో ఉపయోగించే పదజాలం మరియు భాషతో query సరిపోల్చడం వల్ల retriever సరైన డాక్యుమెంట్లను కనుగొనే అవకాశం పెరుగుతుంది.",
-        "limits": "ఈ అనాలజీ పరిమితులు: లక్ష్మి టైటిల్స్ మాత్రమే చూస్తుంది, కానీ dense retrievers పూర్తి టెక్స్ట్ embeddings వాడతాయి — అంటే పదాలు నేరుగా సరిపోలకపోయినా అర్థం పోల్చగలవు, కానీ అది కూడా పరిపూర్ణం కాదు. అలాగే కథలో లక్ష్మి ప్రశ్నలు అడగగలదు; నిజమైన వ్యవస్థలో clarification అనేది పై దశలో మనం నిర్మించాల్సిన అదనపు భాగం. Query rewriting ఖర్చు (అదనపు LLM call) మరియు latency చేరుస్తుంది, మరియు తప్పు rewrite వల్ల retrieval దెబ్బతినవచ్చు.",
-        "source_ids": [
-          "paper-2005.11401",
-          "paper-2002.08909"
-        ]
-      },
-      "news": {
-        "title": "ఈ వారం AI వార్తలు",
-        "overview": "ఇటీవలి రోజుల్లో ప్రచురించబడిన రెండు అంశాలు: Anthropic యొక్క pretraining loss కొలతలపై పరిశోధన మరియు Intuit-OpenAI యొక్క NightFalcon సెక్యూరిటీ సిస్టమ్.",
-        "items": [
-          {
-            "headline": "Anthropic, pretraining loss డేటాను పంచుకుంది — loss ఒక్కటే capability కొలత కాదు",
-            "what_happened": "Anthropic యొక్క Chief Science Officer Jared Kaplan, OpenAI ముందు ప్రచురించిన pretraining loss trend కు ప్రతిస్పందనగా, Anthropic సొంత pretraining loss curve ను 2026 డిసెంబర్ 4న ప్రచురించింది. Pretraining loss (perplexity) అనేది raw pretrained LLM టెక్స్ట్‌ను ఎంత బాగా compress చేయగలదో కొలిచే కొలత; RL దశపై ఆధారపడదు. Kaplan loss పేసింగ్ కొలతగా ఉపయోగపడుతుందని అంగీకరిస్తున్నా, మూడు లోపాలను వివరించాడు: loss లో RL వల్ల వచ్చే capability gains కనిపించవు (ఉదా: GPT-4o, o1, o3 దాదాపు ఒకే loss కానీ AECI స్కోర్లు 127 నుంచి 149 వరకు పెరిగాయి), ఇది game చేయడం సులభం, మరియు loss మాత్రమే limit చేస్తే labs RL వైపు మొగ్గుచూపుతాయి. అతను loss, training compute కంటే మెరుగైన కొలత అని, కానీ aggregate capability metrics (ECI లాంటివి) తో కలిపి వాడాలని సిఫారసు చేశాడు.",
-            "why_it_matters": "డెవలపర్లకు దీని అర్థం: ఒక్క మెట్రిక్ చూసి మోడల్ సామర్థ్యాన్ని అంచనా వేయకండి — ఇది మీ సొంత సిస్టమ్స్‌కు కూడా వర్తిస్తుంది. ఒక స్పష్టమైన analogy: loss అనేది కారు ఇంజిన్ స్పెక్ లాంటిది, కానీ డ్రైవింగ్ నైపుణ్యం (RL) అదే ఇంజిన్‌తో ఎంత మెరుగుగా నడిపించగలదో చూపిస్తుంది. మోడల్ ఎంచుకునేటప్పుడు benchmarks, real-world టెస్ట్స్, మరియు మీ యూజ్ కేస్ ఫలితాలను కలిపి చూడండి.",
-            "takeaway": "పరిమితి: loss విలువలు dataset మరియు codebase పై ఆధారపడతాయి, కాబట్టి Anthropic మరియు OpenAI loss స్కేల్స్ పరస్పరం పోల్చలేము — పేపర్ స్వయంగా ఇది స్పష్టం చేసింది. దీన్ని ప్రయత్నించే ముందు: పూర్తి ఆర్టికల్ చదవండి, ఏ భాగాలు lab యొక్క ప్రకటనలో (వారి సొంత డేటా) మరియు ఏవి స్వతంత్ర ధృవీకరణ లేనివో గుర్తించండి.",
-            "source_ids": [
-              "news-a01aee818330"
-            ]
-          },
-          {
-            "headline": "Intuit మరియు OpenAI, NightFalcon అనే AI సెక్యూరిటీ-రివ్యూ సిస్టమ్‌ను open-source చేశాయి",
-            "what_happened": "2026 డిసెంబర్ 3న OpenAI కస్టమర్ స్టోరీ ప్రకారం, Intuit మరియు OpenAI కలిసి NightFalcon అనే AI-powered security-review సిస్టమ్‌ను నిర్మించారు. ఇది Daybreak Red మరియు Daybreak Blue ద్వారా అందుబాటులో ఉన్న OpenAI మోడల్స్ తో పనిచేస్తుంది. మొదట application యొక్క services, data, workflows ను code graph లో map చేస్తుంది; తర్వాత agents authorization gaps, excessive permissions, missing authentication లాంటి సమస్యల కోసం workflows ను అనుసరిస్తాయి. ఎక్కువ severity ఉన్న findings పై వేర్వేరు agents adversarial review చేస్తాయి. Intuit నివేదిక ప్రకారం 87% findings నిజమైన vulnerabilities గా ధృవీకరించబడి fix చేయబడ్డాయి. Intuit దీన్ని open-source చేసింది.",
-            "why_it_matters": "ఇది సాధారణ స్కానర్లు చూడని విషయాన్ని చూస్తుంది: బిజినెస్ లాజిక్ లోపాలు. ఉదాహరణగా పేపర్ ఇచ్చిన కేస్: reimbursement workflow లో ఒక user మరొకరి approved amount ను $50 నుంచి $500 కి మార్చగలిగితే, ఆ మార్పు కొత్త approval ను trigger చేయకపోతే payment service ఎక్కువ మొత్తాన్ని చెల్లిస్తుంది. డెవలపర్లకు ఇది ఒక మోడల్: సెక్యూరిటీ రివ్యూలో business context (ఎవరు ఏం చేయగలరు, ఏ service ఏ rule ను enforce చేయాలి) ను కోడ్‌తో పాటు ఇవ్వడం వల్ల AI findings ఎక్కువ ఉపయోగకరంగా మారతాయి.",
-            "takeaway": "పరిమితి: 87% అనే సంఖ్య Intuit సొంత వాడకం నుంచి వచ్చిన publisher ప్రకటన — ఇది స్వతంత్రంగా ధృవీకరించబడలేదు మరియు మీ codebase లో అదే ఫలితాలు వస్తాయని హామీ కాదు. ప్రయత్నించే ముందు: open-source repo ను inspect చేయండి — ఏ మోడల్స్/harnesses అవసరం, మీ policies మరియు authorization rules ఎలా supply చేయాలి, మరియు findings నిజంగా engineer review తో validate చేయాల్సి ఉంటుందేమో చూడండి.",
-            "source_ids": [
-              "news-4cb875fa8c03"
-            ]
-          }
-        ],
-        "exercise": "రెండు నిమిషాల source-check వ్యాయామం: రెండు వార్తా అంశాలలో, ఏ సంఖ్యలు లేదా ఫలితాలు కంపెనీ స్వయంగా నివేదించినవో (publisher claims) మరియు ఏవి స్వతంత్ర కొలతలో గానీ విశ్లేషణలో గానీ వచ్చినవో వేరు చేయండి. ఉదాహరణకు: Anthropic యొక్క loss curve వారి సొంత కొలతా, Intuit యొక్క 87% వారి సొంత నివేదికా. ప్రతి అంశానికి ఒక 'ఇది ధృవీకరించబడలేదు' గమనిక రాయండి.",
-        "question": "Anthropic ప్రకారం, pretraining loss ఒక్కటే pacing కొలతగా వాడకూడదనడానికి ప్రధాన కారణం ఏమిటి?",
-        "answer": "RL వంటి pretraining వెలుపలి పురోగతి loss లో కనిపించదు — ఉదాహరణకు GPT-4o, o1, o3 దాదాపు ఒకే loss కలిగి ఉండి, AECI capability స్కోర్లు గణనీయంగా భిన్నంగా ఉన్నాయి. అందుకే loss ను aggregate capability metrics తో కలిపి చూడాలని సిఫారసు చేశారు."
-      },
-      "usage": {
-        "prompt_tokens": 5431,
-        "completion_tokens": 10460,
-        "total_tokens": 15891,
-        "prompt_tokens_details": {
-          "cached_tokens": 0
-        },
-        "completion_tokens_details": {
-          "accepted_prediction_tokens": null,
-          "reasoning_tokens": 24,
-          "rejected_prediction_tokens": null
-        }
-      },
-      "sources": [
-        {
-          "id": "paper-2005.11401",
-          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
-          "url": "https://arxiv.org/abs/2005.11401",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "paper-2002.08909",
-          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
-          "url": "https://arxiv.org/abs/2002.08909",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "news-a01aee818330",
-          "title": "Measuring model capabilities for pacing the frontier",
-          "url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
-          "publisher": "www.anthropic.com",
-          "published_at": "2026-12-04T00:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "discussion_points": 185,
-          "discovery_channel": "Hacker News link to primary source",
-          "topic": "Agents"
-        },
-        {
-          "id": "news-4cb875fa8c03",
-          "title": "Intuit and OpenAI build NightFalcon to secure complex workflows",
-          "url": "https://openai.com/business/customer-stories/intuit",
-          "publisher": "OpenAI",
-          "published_at": "2026-12-03T14:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "topic": "RAG"
-        }
-      ],
-      "id": "6dc08afef8f3733b"
-    },
     {
       "date": "2026-12-08",
       "timezone": "America/New_York",
@@ -3872,6 +3648,284 @@
         }
       ],
       "id": "ffbfcc9050604edf"
+    },
+    {
+      "date": "2026-12-23",
+      "timezone": "America/New_York",
+      "created_at": "2026-12-23T17:55:07.378670+00:00",
+      "topic": "RAG",
+      "language": "en",
+      "concept": "Writing a useful retrieval query",
+      "news_window": "recent",
+      "source_warnings": [
+        {
+          "publisher": "Google DeepMind",
+          "reason": "ParseError"
+        }
+      ],
+      "router_engine": "TF-IDF + logistic regression",
+      "schema_version": 1,
+      "task": "daily_pills",
+      "status": "draft",
+      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
+      "generation_method": "fireworks",
+      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
+      "knowledge": {
+        "title": "Writing a Useful Retrieval Query for RAG",
+        "summary": "Retrieval-augmented generation (RAG) combines a pre-trained generator with a retriever that fetches documents from an external index at inference time. The quality of what comes back depends heavily on the query you send: a vague or keyword-stuffed query retrieves passages that look similar but answer nothing. This pill teaches how to write retrieval queries that actually surface the knowledge your generator needs.",
+        "story": "Imagine a librarian named Priya who runs a vast archive. A visitor rushes in and shouts, 'Tell me about the thing with the water problem!' Priya, wanting to help, pulls three random shelves: a book on plumbing, a novel set during a flood, and a marine biology atlas. The visitor is frustrated — she actually wanted municipal drought regulations for 2021. The next visitor does better: 'I need the 2021 municipal drought restrictions for residential water use in Phoenix.' Priya walks straight to the right shelf. The archive never changed; the query did. A third visitor tries a different trick: instead of one giant question, she asks three small ones — 'What drought rules existed in 2021?', 'Which applied to residences?', 'What penalties were defined?' — and stitches the answers together. Priya can serve each narrow request precisely, and the visitor combines them into the full picture.",
+        "connection": "The archive is your vector index or document store. Priya is the retriever — in the RAG literature, a pre-trained neural retriever that searches a dense vector index of documents. The visitors are your application: whatever text you embed and send as the query determines which passages come back. The shouting visitor is a raw user question dumped into the retriever unchanged. The precise visitor is a rewritten, self-contained query. The third visitor is query decomposition: splitting a multi-part question into focused sub-queries and merging the retrieved context.",
+        "explanation": "RAG models pair a parametric memory (a pre-trained seq2seq generator) with non-parametric memory (a dense document index accessed by a neural retriever), and this combination has set strong results on open-domain QA while producing more specific and factual generation than parametric-only models. But the retriever can only match against what you give it. Dense retrievers embed the query and documents into the same vector space, so a query that omits key entities, uses pronouns with no antecedent ('What about the penalties?'), or bundles several intents at once will land near topically-similar but unhelpful passages. Practical query-writing habits: (1) make the query self-contained — resolve pronouns and add missing context before retrieval; (2) include the specific entities, dates, and terms that distinguish the answer you need; (3) decompose compound questions into one focused query per intent, retrieving separately for each; (4) remember that retrieval and generation are separate stages — a perfect generator cannot compensate for passages that never arrived. REALM showed the retriever itself can even be trained end-to-end through the retrieval step, but at application time you control the query, not the retriever's weights.",
+        "application": "In a support chatbot over internal documentation, don't pass 'it's still failing' to the retriever. Rewrite it as 'Error code E-4472 when syncing Salesforce contacts after 5 pm' before embedding. For a research assistant answering multi-part questions, run one retrieval per sub-question and concatenate the passages, so each retrieved chunk is on-topic rather than a compromise between intents.",
+        "exercise": "Take three real user questions from your product or a public dataset. For each, spend two minutes rewriting it into a self-contained retrieval query: resolve every pronoun, add the domain terms a document would need to contain, and split any question with more than one intent into separate queries. Compare what a keyword search returns for the original versus the rewritten version.",
+        "question": "Why can a strong generator still produce a bad answer in a RAG pipeline, and what query-writing habit addresses it?",
+        "answer": "Because the generator can only use the passages the retriever returned; if the query was vague or multi-intent, the relevant documents were never fetched. Rewriting queries to be self-contained and decomposing compound questions fixes the input to retrieval, which the generator cannot do on its own.",
+        "limits": "The librarian analogy understates one thing: neural retrievers match meaning, not just words, so they sometimes recover useful passages despite sloppy queries — and can also miss exact matches a keyword search would find. Query rewriting helps but is not a guarantee; relevance depends on chunking, embedding model, and corpus quality too. The cited papers describe research systems on Wikipedia-scale QA, not your production corpus, and their benchmarks say little about your domain's retrieval difficulty.",
+        "source_ids": [
+          "paper-2005.11401",
+          "paper-2002.08909"
+        ]
+      },
+      "news": {
+        "title": "Recent AI developments: research teams, safeguards, and coding-agent access",
+        "overview": "Three recent items from primary sources: Mistral's new scientific research team, Anthropic's expanded safeguards on AI research use, and a Google pilot connecting AI Ultra plans to third-party coding agents.",
+        "items": [
+          {
+            "headline": "Mistral launches Mistral Discovery, a research team for open scientific AI",
+            "what_happened": "Mistral announced on December 22, 2026 a new internal team, Mistral Discovery, combining domain scientists, AI researchers, and engineers. Per the company's post, its two missions are conducting fundamental research with internal and external scientists and using hard scientific problems to shape future open models and tools. The company says the team has about a dozen scientists, cites partnerships including CNRS, INRIA, and CERN, and claims its Mistral 5 Flash and Nano models lead open-weight models on physics and math benchmarks such as CritPt and RiemannBench, with cost figures like solving IMO problems for under a dollar.",
+            "why_it_matters": "For developers, the concrete angle is open-weight models positioned as cheap enough for academic hardware — Mistral claims Nano can run research-grade math reasoning on a single laptop. If you build scientific or simulation tooling, an open-weight option with released methodologies and datasets could matter more than leaderboard scores. Treat the benchmark and cost claims as publisher claims: they come from Mistral's own post, citing its chosen harnesses, and are my summary of that material, not independent verification.",
+            "takeaway": "Before trying these models, inspect the cited preprints and benchmark harnesses (the post names Surge Terminus 2 and a December 21, 2026 leaderboard snapshot) and check whether the released weights, datasets, and evaluation code actually match the claims. A team announcement is a plan, not a shipped product.",
+            "source_ids": [
+              "news-3e5bf4c21d68"
+            ]
+          },
+          {
+            "headline": "Anthropic expands safeguards blocking LLM pretraining research on Claude",
+            "what_happened": "In a December 18, 2026 post, Anthropic's Sam McCandlish announced that starting with the next Opus model, Claude will block research on LLM pretraining — data, tokenizers, architectures, optimizers, and scaling — at all model sizes, with blocked requests visibly falling back to an earlier model. Anthropic also says it made training-time changes since Claude Fable 5.2 to limit how much each release improves at LLM R&D, motivated by concern over 'compute multipliers' — algorithmic improvements that reduce training compute — spreading beyond lab control. Internal research models are exempt, and Anthropic acknowledges the blocks will produce false positives and frustrate some customers.",
+            "why_it_matters": "If you use Claude for ML engineering, this changes your tooling surface: work on non-LLM models (fraud detection, recommenders) is reportedly not targeted, but adjacent LLM training work may be flagged by mistake. Unlike a content filter, the training changes are baked into the model rather than triggered per request, so you cannot route around them by rephrasing. The post also admits a past safeguard briefly weakened responses without telling users — a transparency failure Anthropic says it corrected.",
+            "takeaway": "The limitation is false positives and opaque capability limits: Anthropic itself says blocks 'won't be perfect' and expects the approach to be unpopular. Before building ML workflows on Claude, inspect which of your tasks touch the blocked categories, confirm fallback behavior in the API, and consider whether an earlier-model fallback meets your quality bar.",
+            "source_ids": [
+              "news-d6aa18c5f02f"
+            ]
+          },
+          {
+            "headline": "Google pilots AI Ultra plan access inside third-party coding agents",
+            "what_happened": "A December 9, 2026 Google blog post describes a pilot, running through January 9, 2027, letting individual Google AI Ultra subscribers connect their plan to listed third-party coding agents — Amp, fx from Vercel, Hermes Agent, omp, OpenClaw, OpenCode, and Pi — with a separate monthly allowance for Gemini 4 models (Neon, Carbon, Hydrogen, and 3.5 Flash-Lite). Google says the allowance does not affect Antigravity or Gemini app limits, the connection grants inference-only permissions (no Gmail, Drive, or API key access), and business, Workspace, Education, and family-group accounts are excluded.",
+            "why_it_matters": "Practically, this means you can use a subscription you already pay for inside agents you already use, instead of juggling a separate API key — useful for trying a frontier model in a preferred agent without new billing. Analogy: it's like your gym membership finally working at partner gyms, but only the listed ones, and only during the trial.",
+            "takeaway": "Key limits: it is a 30-day pilot with individual personal accounts only, apps may charge for their own features, and Google warns that reusing an Antigravity login or unofficial plugins in third-party apps violates terms. Before connecting, verify the agent appears on Google's official list and sign in through the agent's built-in 'Google AI Ultra plan' option, not a reused credential.",
+            "source_ids": [
+              "news-24af17d4f6e9"
+            ]
+          }
+        ],
+        "exercise": "Pick one item above and open the primary source. Spend two minutes answering: what does the publisher claim, what evidence do they link (preprints, leaderboards, user guides), and what would you need to verify before relying on it in your own work? Note one claim that is a measurement and one that is a promise about the future.",
+        "question": "The Google pilot grants third-party agents access to your AI Ultra plan. What permissions does Google say the connection does and does not grant?",
+        "answer": "It grants inference-only permission to run Gemini model requests on the plan; it does not grant access to Gmail, Drive, Chat, Gemini app chats, Cloud Billing, or Gemini API keys."
+      },
+      "usage": {
+        "prompt_tokens": 7099,
+        "completion_tokens": 2329,
+        "total_tokens": 9428,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "reasoning_tokens": 38,
+          "rejected_prediction_tokens": null
+        }
+      },
+      "sources": [
+        {
+          "id": "paper-2005.11401",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "url": "https://arxiv.org/abs/2005.11401",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "paper-2002.08909",
+          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+          "url": "https://arxiv.org/abs/2002.08909",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "news-3e5bf4c21d68",
+          "title": "Mistral Discovery: Frontier AI in the hands of scientists",
+          "url": "https://mistral.ai/news/mistral-discovery/",
+          "publisher": "mistral.ai",
+          "published_at": "2026-12-22T12:00:42+00:00",
+          "evidence_type": "article_excerpt",
+          "discussion_points": 1545,
+          "discovery_channel": "Hacker News link to primary source",
+          "topic": "Agents"
+        },
+        {
+          "id": "news-d6aa18c5f02f",
+          "title": "Expanding our safeguards on AI research",
+          "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
+          "publisher": "www.anthropic.com",
+          "published_at": "2026-12-18T00:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "discussion_points": 827,
+          "discovery_channel": "Hacker News link to primary source",
+          "topic": "Other"
+        },
+        {
+          "id": "news-24af17d4f6e9",
+          "title": "Try your Google AI Ultra plan in eligible coding agents",
+          "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/",
+          "publisher": "blog.google",
+          "published_at": "2026-12-09T22:30:00+00:00",
+          "evidence_type": "article_excerpt",
+          "discussion_points": 96,
+          "discovery_channel": "Hacker News link to primary source",
+          "topic": "Other"
+        }
+      ],
+      "id": "7d1dad8fd24421ae"
+    },
+    {
+      "date": "2026-12-23",
+      "timezone": "America/New_York",
+      "created_at": "2026-12-23T17:55:07.378670+00:00",
+      "topic": "RAG",
+      "language": "te",
+      "concept": "Writing a useful retrieval query",
+      "news_window": "recent",
+      "source_warnings": [
+        {
+          "publisher": "Google DeepMind",
+          "reason": "ParseError"
+        }
+      ],
+      "router_engine": "TF-IDF + logistic regression",
+      "schema_version": 1,
+      "task": "daily_pills",
+      "status": "draft",
+      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
+      "generation_method": "fireworks",
+      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
+      "knowledge": {
+        "title": "ఉపయోగకరమైన retrieval query రాయడం",
+        "summary": "RAG systems లో మీ query ఎంత స్పష్టంగా ఉంటే retriever అంత సరైన documents ను కనుగొంటుంది. ఈ పాఠంలో query రూపకల్పన ఎందుకు ముఖ్యమో, దాన్ని ఎలా మెరుగుద్దామో నేర్చుకుంటారు.",
+        "story": "ఊహించండి: లైబ్రరీ అసిస్టెంట్ దగ్గర మీరు 'ఆ పుస్తకం ఇవ్వండి' అని అంటే, ఆయన ఏ పుస్తకం ఇవ్వాలో తెలుసుకోలేడు. '2019 లో వచ్చిన, వర్షపు నీటి సేకరణ గురించిన తెలుగు పుస్తకం' అని అంటే మాత్రమే సరైన పుస్తకం వస్తుంది. మీ స్నేహితుడు రోజూ అస్పష్టంగా అడిగి తప్పు పుస్తకాలు తెచ్చుకుని, ఆ తప్పు సమాచారంతోనే నివేదిక రాస్తున్నాడు — తప్పు అని కూడా తెలియకుండా. ఒక రోజు అతను ముందుగా తన ప్రశ్నను స్పష్టంగా రూపొందించి, అసిస్టెంట్ ఇచ్చిన పుస్తకాల జాబితాను చూసి, అవి సరిపోకపోతే ప్రశ్నను మళ్లీ సవరించాడు. అప్పుడే అతని నివేదిక నాణ్యం మారింది.",
+        "connection": "ఈ కథలోని అసిస్టెంట్ = retriever (dense vector index నుంచి documents వెలికితీసే neural retriever). స్నేహితుడి ప్రశ్న = user query. తెచ్చిన పుస్తకాలు = retrieved passages. నివేదిక రాయడం = generator ఆ passages ఆధారంగా answer ఉత్పత్తి చేయడం. ప్రశ్నను సవరించడం = query reformulation.",
+        "explanation": "RAG అంటే Retrieval-Augmented Generation: pre-trained seq2seq మోడల్ (parametric memory) తో పాటు, ఒక dense vector index (non-parametric memory) నుంచి pre-trained neural retriever ద్వారా passages ను తెచ్చుకుని generation చేసే విధానం. ఇక్కడ ముఖ్యమైన అంశం — retriever మీ query ను embedding గా మార్చి, index లోని document embeddings తో పోలుస్తుంది. Query అస్పష్టంగా లేదా అంశం నుంచి దూరంగా ఉంటే, సంబంధం లేని passages వస్తాయి; generator వాటి ఆధారంగా రాసినా ఫలితం తప్పుగా లేదా నిస్సారంగా ఉంటుంది. కాబట్టి useful query అంటే: (1) మీకు కావాల్సిన సమాచారాన్ని పేర్కొనే పదాలు కలిగి ఉండాలి, (2) సంభాషణ సందర్భం (pronouns వంటివి) పరిష్కరించబడి ఉండాలి, (3) ఒకే query లో అనేక ప్రశ్నలను కలపకూడదు — విడివిడిగా అడగడం మెరుగు. ప్రత్యామ్నాయ పదాలతో (synonyms) రెండు-మూడు variants ప్రయత్నించడం, లేదా మొదటి ఫలితాలను చూసి query ను మళ్లీ రూపొందించడం (iterative retrieval) సాధారణ పద్ధతులు.",
+        "application": "మీ టీమ్ internal docs మీద RAG chatbot నిర్మిస్తున్నారని ఊహించండి. User 'అది ఎలా configure చేయాలి?' అని అడిగితే, 'అది' ఏమిటో retriever కి తెలియదు. పరిష్కారం: చాట్ చరిత్రను ఉపయోగించి ఒక చిన్న LLM call తో standalone query ని రూపొందించడం — 'Kafka consumer group lag ని ఎలా configure చేయాలి' లాగా. అలాగే evaluation సమయంలో retrieved passages ను చూసి, తక్కువ recall ఉన్న queries ను గుర్తించి, వాటి phrasing ను మెరుగుద్దవచ్చు. ఇది మోడల్ మార్చకుండానే ఫలితాలను గణనీయంగా మెరుగుపరుస్తుంది.",
+        "exercise": "రెండు నిమిషాలు: మీ ప్రాజెక్ట్ docs లో ఒక నిజమైన ప్రశ్న తీసుకోండి. దాన్ని మూడు సార్లు రాయండి — అసలు రూపం, సందర్భం పూరించిన రూపం, ఒక కీలక పదాన్ని synonym తో మార్చిన రూపం. ఏ రూపంలో మీరు కావాల్సిన document పేరు/పదాలు నేరుగా కనిపిస్తాయో గమనించండి.",
+        "question": "RAG pipeline లో query నాణ్యత ఎలాంటి రెండు దశలను ప్రభావితం చేస్తుంది?",
+        "answer": "Retrieval దశను (సరైన passages వస్తాయో లేవో) మరియు generation దశను (తప్పు passages ఆధారంగా తప్పు లేదా నిస్సారమైన answer వచ్చే ప్రమాదం) రెండింటినీ ప్రభావితం చేస్తుంది.",
+        "limits": "ఈ లైబ్రరీ ఉపమానంలో అసిస్టెంట్ అర్థం చేసుకునే తెలివి చూపిస్తాడు, కానీ dense retrievers కేవలం embedding similarity మీద ఆధారపడతాయి — ఉద్దేశాన్ని అర్థం చేసుకోవు. అంతేకాదు, మంచి query ఉన్నా corpus లో ఆ సమాచారమే లేకపోతే ఏమీ చేయలేం; query engineering అనేది పేలవమైన index లేదా తప్పు chunking సమస్యలకు పూర్తి పరిష్కారం కాదు.",
+        "source_ids": [
+          "paper-2005.11401",
+          "paper-2002.08909"
+        ]
+      },
+      "news": {
+        "title": "ఈ వారం AI వార్తలు",
+        "overview": "మూడు అంశాలు: Mistral యొక్క కొత్త scientific research team, Anthropic యొక్క AI research safeguards, మరియు Google AI Ultra plan ను coding agents లో వాడే pilot.",
+        "items": [
+          {
+            "headline": "Mistral Discovery: శాస్త్రీయ పరిశోధన కోసం కొత్త బృందం",
+            "what_happened": "Mistral AI 2026 డిసెంబర్ 22 న ప్రకటించిన ప్రకారం, Mistral Discovery అనే కొత్త research team — domain scientists, AI researchers, engineers కలిసి physics simulations, scientific reasoning, open models పై పని చేస్తుంది. CNRS, INRIA, CERN వంటి భాగస్వామ్యాలు, open-weight models పై benchmark ఫలితాలు, CERN తో LHC collision data మీద ప్రత్యేక model నిర్మాణం గురించి statement of intent — ఇవన్నీ publisher చెప్పిన వివరాలు.",
+            "why_it_matters": "Developer దృష్టికోణంలో: open weights, datasets, thinking traces release చేస్తే, మీరు పరిమిత hardware పై కూడా scientific/reasoning workloads ప్రయోగించవచ్చు. ఒక analogy చెప్పాలంటే — ఇది ప్రైవేట్ oracle కాదు, పబ్లిక్ లైబ్రరీలోని శక్తివంతమైన telescope లాంటిది. అయితే benchmark స్కోర్లు publisher చెప్పినవే; స్వతంత్ర ధృవీకరణ అవసరం.",
+            "takeaway": "ఇది team ప్రకటనే తప్ప విశ్వవ్యాప్త విప్లవం కాదు. ప్రయత్నించే ముందు: ఏ open weights నిజంగా అందుబాటులో ఉన్నాయో, license terms, benchmark harness వివరాలు చూడండి.",
+            "source_ids": [
+              "news-3e5bf4c21d68"
+            ]
+          },
+          {
+            "headline": "Anthropic: Claude పై AI research కు కొత్త safeguards",
+            "what_happened": "Anthropic 2026 డిసెంబర్ 18 న ప్రకటించిన ప్రకారం, వచ్చే Opus model నుంచి LLM pretraining పరిశోధన (data, tokenizers, architectures, optimizers, scaling) ను block చేస్తారు; blocks visible గా ఉండి earlier model కు fallback అవుతాయి. అలాగే training changes ద్వారా కొత్త models LLM R&D లో వేగంగా మెరుగుపరచకుండా పరిమితం చేస్తున్నట్లు చెప్పారు. కారణంగా 'compute multipliers' వేగంగా వ్యాపించే ప్రమాదాన్ని పేర్కొన్నారు.",
+            "why_it_matters": "మీరు Claude తో ML work చేస్తుంటే — LLM training కాని పనులు (financial models, recommendation systems) target చేయబడవని publisher అంటున్నారు. కానీ false positives సంభవిస్తాయి; blocked work ను earlier model పై కొనసాగించవచ్చు. ఇది ఒక విధమైన content filter లాంటిది — కొన్నిసార్లు అక్కర్లేని చోట పనిచేస్తుంది.",
+            "takeaway": "ఇది ఒక కంపెనీ విధానం, పరిశ్రమ-వ్యాప్త నియమం కాదు. మీ workflow పై ప్రభావం అర్థం చేసుకోవడానికి: మీ పని ఏ categories కి చెందుతుందో, fallback ఎలా పనిచేస్తుందో, API లో opt-in ఎలాంటిదో official docs లో చూడండి. జూన్ లో invisible safeguard విషయంలో తప్పు జరిగిందని publisher స్వయంగా ఒప్పుకున్నారు — ఆ సందర్భాన్ని గుర్తుంచుకోండి.",
+            "source_ids": [
+              "news-d6aa18c5f02f"
+            ]
+          },
+          {
+            "headline": "Google AI Ultra plan ను coding agents లో వాడే కొత్త pilot",
+            "what_happened": "Google 2026 డిసెంబర్ 9 న pilot ప్రకటించింది: Google AI Ultra subscribers Amp, fx from Vercel, Hermes Agent, omp, OpenClaw, OpenCode, Pi వంటి third-party coding agents లో Gemini 4 models ను ప్రత్యేక monthly allowance తో వాడవచ్చు. Pilot January 9, 2027 వరకు; Antigravity/Gemini app limits పై ప్రభావం లేదని, connection inference-only permissions మాత్రమే ఇస్తుందని publisher చెప్పారు.",
+            "why_it_matters": "రోజువారీ use case: మీరు ఇప్పటికే Ultra subscriber అయి, OpenCode లేదా Amp వాడుతుంటే, అదనపు API billing లేకుండా Gemini 4 models ను ఆ agent లోపల ప్రయత్నించవచ్చు. ఇది ఒక streaming subscription తో వివిధ apps లో చూడగలగడం లాంటిది — ఒకే చెల్లింపు, బహుళ ప్రవేశ మార్గాలు.",
+            "takeaway": "పరిమితులు ముఖ్యం: pilot కాలం పరిమితం, individual @gmail.com accounts కే వర్తిస్తుంది (Workspace/Business accounts కాదు), limits మారవచ్చు. ప్రయత్నించే ముందు eligibility list, అధికారిక eligible apps జాబితా, మరియు allowance ఎలా కొలిచేదో చూడండి.",
+            "source_ids": [
+              "news-24af17d4f6e9"
+            ]
+          }
+        ],
+        "exercise": "రెండు నిమిషాల source-check: మూడింటిలో ఏదీ publisher ప్రకటన ఆధారంగానే వ్రాయబడింది. ఒక ఎంపిక చేసి, అసలు source తెరిచి — ప్రకటన తేదీ, ఏమి ఇప్పుడే అందుబాటులో ఉంది వర్సెస్ భవిష్యత్తు ప్రణాళిక, మరియు ఏ benchmark/ఫలితాలు ఎవరు కొలిచారో గుర్తించండి.",
+        "question": "Publisher చెప్పిన benchmark స్కోర్లను చూసినప్పుడు మీరు మొదట ఏమి తనిఖీ చేయాలి?",
+        "answer": "ఆ స్కోర్లు ఎవరు, ఏ harness/పద్ధతిలో కొలిచారో, స్వతంత్ర ధృవీకరణ ఉందా లేదా అని — అనగా attribution ను verification గా పరిగణించకూడదని తనిఖీ చేయాలి."
+      },
+      "usage": {
+        "prompt_tokens": 7099,
+        "completion_tokens": 7783,
+        "total_tokens": 14882,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "reasoning_tokens": 34,
+          "rejected_prediction_tokens": null
+        }
+      },
+      "sources": [
+        {
+          "id": "paper-2005.11401",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "url": "https://arxiv.org/abs/2005.11401",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "paper-2002.08909",
+          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+          "url": "https://arxiv.org/abs/2002.08909",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "news-3e5bf4c21d68",
+          "title": "Mistral Discovery: Frontier AI in the hands of scientists",
+          "url": "https://mistral.ai/news/mistral-discovery/",
+          "publisher": "mistral.ai",
+          "published_at": "2026-12-22T12:00:42+00:00",
+          "evidence_type": "article_excerpt",
+          "discussion_points": 1545,
+          "discovery_channel": "Hacker News link to primary source",
+          "topic": "Agents"
+        },
+        {
+          "id": "news-d6aa18c5f02f",
+          "title": "Expanding our safeguards on AI research",
+          "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
+          "publisher": "www.anthropic.com",
+          "published_at": "2026-12-18T00:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "discussion_points": 827,
+          "discovery_channel": "Hacker News link to primary source",
+          "topic": "Other"
+        },
+        {
+          "id": "news-24af17d4f6e9",
+          "title": "Try your Google AI Ultra plan in eligible coding agents",
+          "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/",
+          "publisher": "blog.google",
+          "published_at": "2026-12-09T22:30:00+00:00",
+          "evidence_type": "article_excerpt",
+          "discussion_points": 96,
+          "discovery_channel": "Hacker News link to primary source",
+          "topic": "Other"
+        }
+      ],
+      "id": "657be24af36f19fb"
     }
   ]
 }
