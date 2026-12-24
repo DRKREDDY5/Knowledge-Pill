@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "task": "ai_headlines",
-  "checked_at": "2026-12-23T17:55:07.378670+00:00",
+  "checked_at": "2026-12-24T17:47:07.883309+00:00",
   "items": [
     {
       "id": "news-3e5bf4c21d68",
@@ -18,13 +18,6 @@
       "published_at": "2026-12-18T00:00:00+00:00"
     },
     {
-      "id": "news-24af17d4f6e9",
-      "title": "Try your Google AI Ultra plan in eligible coding agents",
-      "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/",
-      "publisher": "blog.google",
-      "published_at": "2026-12-09T22:30:00+00:00"
-    },
-    {
       "id": "news-7d56e53af66c",
       "title": "Transforming raw NMR spectra into precise molecular structures",
       "url": "https://research.google/blog/transforming-raw-nmr-spectra-into-precise-molecular-structures/",
@@ -35,6 +28,13 @@
       "id": "news-7c825765ca73",
       "title": "Animating worlds",
       "url": "https://openai.com/index/animating-worlds",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-23T00:00:00+00:00"
+    },
+    {
+      "id": "news-4fab33da7871",
+      "title": "A Sonnet for Another Machine",
+      "url": "https://openai.com/index/surprising-agent-behavior-in-eim1",
       "publisher": "OpenAI",
       "published_at": "2026-12-23T00:00:00+00:00"
     },
@@ -51,6 +51,13 @@
       "url": "https://research.google/blog/embedding-free-topic-discovery-in-google-shopping/",
       "publisher": "Google Research",
       "published_at": "2026-12-22T15:57:40+00:00"
+    },
+    {
+      "id": "news-3df0162a4f68",
+      "title": "Bringing real-time security oversight to AI agents",
+      "url": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/",
+      "publisher": "Google DeepMind",
+      "published_at": "2026-12-22T14:02:46+00:00"
     },
     {
       "id": "news-bcb138e27759",
@@ -79,13 +86,6 @@
       "url": "https://openai.com/index/gpt-ada-physics",
       "publisher": "OpenAI",
       "published_at": "2026-12-21T06:00:00+00:00"
-    },
-    {
-      "id": "news-7686e777aa82",
-      "title": "The next generation of game development",
-      "url": "https://openai.com/index/next-generation-game-development",
-      "publisher": "OpenAI",
-      "published_at": "2026-12-21T05:44:00+00:00"
     }
   ]
 }
