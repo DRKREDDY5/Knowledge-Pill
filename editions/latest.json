@@ -1,242 +1,8 @@
 {
   "schema_version": 1,
   "task": "daily_pills_collection",
-  "updated_at": "2026-12-24T17:49:12.980406+00:00",
+  "updated_at": "2026-12-25T17:50:45.304468+00:00",
   "packets": [
-    {
-      "date": "2026-12-09",
-      "timezone": "America/New_York",
-      "created_at": "2026-12-10T01:32:01.502976+00:00",
-      "topic": "RAG",
-      "language": "en",
-      "concept": "Knowing when evidence is missing",
-      "news_window": "recent",
-      "source_warnings": [
-        {
-          "publisher": "Google DeepMind",
-          "reason": "ParseError"
-        }
-      ],
-      "router_engine": "TF-IDF + logistic regression",
-      "schema_version": 1,
-      "task": "daily_pills",
-      "status": "draft",
-      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
-      "generation_method": "fireworks",
-      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
-      "knowledge": {
-        "title": "Knowing When Evidence Is Missing: The RAG Skill Nobody Teaches",
-        "summary": "Retrieval-augmented generation (RAG) grounds a language model in documents fetched at query time, but the real skill is recognizing when the retrieved evidence is absent, irrelevant, or insufficient — and having the system say so instead of guessing.",
-        "story": "Imagine a librarian named Priya. A visitor asks, \"What was the attendance at the Riverside town meeting last March?\" Priya searches the archive. She finds a folder on Riverside town meetings, but the March minutes are missing — someone borrowed them and never returned them. A careless librarian might hand over the nearest-looking document anyway, or worse, answer from memory of similar towns. A good librarian says: \"I found the folder, but the specific record you need isn't here. I can tell you about February and April, or help you contact the town clerk.\" The difference between these two librarians is not search skill — it is the honesty to distinguish \"I found the answer\" from \"I found something nearby.\"",
-        "connection": "That distinction maps directly onto RAG systems. The retriever is Priya searching the archive: it fetches passages from an index. The generator is the librarian speaking to the visitor: it composes an answer. The RAG paradigm, introduced for knowledge-intensive NLP tasks, combines a pre-trained seq2seq model (parametric memory) with a dense vector index accessed by a neural retriever (non-parametric memory), and was shown to produce more specific and factual generation than a parametric-only baseline. REALM took a similar approach, adding a latent knowledge retriever to language model pre-training and noting benefits like interpretability and modularity. But neither paper eliminates the core failure mode: the retriever always returns something, because it is built to rank and fetch, not to declare emptiness. The March minutes problem — the query's answer simply not existing in the corpus — is invisible unless the system is explicitly designed to detect it.",
-        "explanation": "In a RAG pipeline, \"evidence is missing\" can mean several distinct things. First, the corpus genuinely lacks the fact (the minutes were never filed). Second, the retriever failed to surface the right document even though it exists — dense retrieval is approximate, and a semantically similar but wrong passage can outrank the correct one. Third, the evidence exists but is insufficient: it partially addresses the question or conflicts with other passages. Each case demands a different response, from expanding the corpus to tuning the retriever to abstaining. Systems that conflate them produce confident-sounding answers built on thin or absent grounding, which is precisely the failure RAG was meant to prevent.",
-        "application": "In practice, build an explicit evidence-sufficiency check into your pipeline. Set a retrieval score threshold below which the system abstains or asks a clarifying question. Prompt the generator to cite which retrieved passages support each claim, and flag answers where no passage directly supports the core assertion. Log queries that trigger abstentions — they are your corpus gap report, telling you what documents to add. For a customer-support bot, this is the difference between \"I don't have that policy detail, let me connect you to a human\" and a confidently invented refund rule.",
-        "exercise": "Take any RAG demo you have access to (or imagine one over a small document set). Spend two minutes writing down three test questions: one the corpus can answer, one it partially answers, and one it cannot answer at all. Run or trace them mentally and note where the pipeline would break — does the retriever return low scores, or does the generator paper over the gap with plausible text? Write one sentence describing how your system should behave differently in each case.",
-        "question": "A RAG system's retriever returns three passages with low similarity scores for a query. Why is returning them anyway often worse than returning nothing, and what should the system do instead?",
-        "answer": "Because the generator will likely weave the weak passages into a confident answer even though they do not actually support it, producing an ungrounded response that looks grounded. The system should treat low scores as a signal of missing evidence and abstain, ask for clarification, or escalate — and log the query as a corpus gap.",
-        "limits": "The librarian analogy understates the difficulty of the real problem. Priya knows when a folder is empty; a retriever's similarity scores are continuous and noisy, with no clean boundary between \"weak evidence\" and \"no evidence.\" Thresholds are corpus- and embedding-dependent, and a passage can score highly while being subtly wrong. The analogy also hides that the generator itself has parametric knowledge that can leak into answers regardless of retrieval quality — the original RAG paper's motivation was precisely that parametric memory alone is limited, but it never disappears.",
-        "source_ids": [
-          "paper-2005.11401",
-          "paper-2002.08909"
-        ]
-      },
-      "news": {
-        "title": "Recent Developments: Capability Metrics and AI-Assisted Vulnerability Response",
-        "overview": "Two recent items from AI labs: one on using pretraining loss as a frontier-pacing metric, and one on using coding agents to coordinate responses to critical software vulnerabilities. Both are publisher accounts of their own work, so treat claims as self-reported.",
-        "items": [
-          {
-            "headline": "Anthropic publishes pretraining loss curves and argues loss alone cannot pace AI progress",
-            "what_happened": "In a December 4, 2026 article, Anthropic's Jared Kaplan responds to OpenAI's chief scientist sharing pretraining loss trends, and publishes Anthropic's own loss curve. Pretraining loss measures how well a raw pretrained model compresses text, before the reinforcement learning stage. Kaplan argues loss is useful for forecasting but has three drawbacks as a safety limit: it misses capability gains from RL, it can be gamed, and limiting only pretraining would push labs to scale RL instead. He points to examples where models with near-identical losses scored differently on a capability index, and notes most frontier Claude models this year were reportedly trained with less than 1e26 FLOPs.",
-            "why_it_matters": "For developers, this is a reminder that a single training metric rarely tells you how a model will behave on your task. Two models with similar pretraining loss can differ meaningfully after post-training — so benchmark on your own workload rather than inferring capability from training statistics. Analogy: judging a chef only by how fast they chop vegetables ignores everything that happens in the oven.",
-            "takeaway": "This is a lab's own argument about its own measurements; loss scales are not comparable across labs because datasets and codebases differ. Before citing these numbers, read the full article for how the capability index was constructed and which comparisons the authors themselves flag as not like-for-like.",
-            "source_ids": [
-              "news-a01aee818330"
-            ]
-          },
-          {
-            "headline": "OpenAI describes using Codex to trace and coordinate response to a .NET vulnerability",
-            "what_happened": "A December 8, 2026 OpenAI post describes working with Searchlight Cyber after a researcher found a vulnerability chain, named NemesIIS, in .NET software shared by Microsoft Exchange Server and SharePoint Server. OpenAI says Codex was used to analyze binaries for both products, that findings were independently verified in controlled environments on systems OpenAI owned, and that the impact differed: unauthenticated remote code execution on the tested Exchange server, but authenticated access required on the tested SharePoint server. Findings were reported to Microsoft and CISA, and Microsoft has released a security update that OpenAI says indicates the issue extends beyond those two products.",
-            "why_it_matters": "The concrete value for security teams is triage speed: the same underlying flaw can affect products differently depending on configuration, and AI assistance may shorten the work of determining which of your servers are exposed and in what way. For a small organization, the practical action is the same as ever — apply the vendor's security update and check where affected .NET Framework versions are installed.",
-            "takeaway": "This is a vendor's account of its own tooling in its own lab; the verification claims are OpenAI's, not independently audited here. Before relying on AI-assisted vulnerability analysis, confirm the official Microsoft advisory and patch guidance, and note that AI-discovered flaws also lower the barrier for attackers, which OpenAI itself acknowledges.",
-            "source_ids": [
-              "news-ed1489c8631c"
-            ]
-          }
-        ],
-        "exercise": "Pick either article and spend two minutes locating the primary source yourself. Identify one claim that is the publisher's own report (for example, internal test results or loss measurements) and one externally checkable fact (such as a public security advisory). Note which claims you could verify independently today.",
-        "question": "Why should you treat a lab's published loss curve or internal vulnerability testing differently from an independently verified result?",
-        "answer": "Both are self-reported by the party with the strongest incentive to look good, and key details — datasets, test environments, methodology — are not fully auditable from outside. They are useful signals and starting points, but conclusions should be checked against independent evidence such as public advisories, reproducible benchmarks, or third-party analysis before being relied on."
-      },
-      "usage": {
-        "prompt_tokens": 5158,
-        "completion_tokens": 1985,
-        "total_tokens": 7143,
-        "prompt_tokens_details": {
-          "cached_tokens": 0
-        },
-        "completion_tokens_details": {
-          "accepted_prediction_tokens": null,
-          "reasoning_tokens": 62,
-          "rejected_prediction_tokens": null
-        }
-      },
-      "sources": [
-        {
-          "id": "paper-2005.11401",
-          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
-          "url": "https://arxiv.org/abs/2005.11401",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "paper-2002.08909",
-          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
-          "url": "https://arxiv.org/abs/2002.08909",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "news-a01aee818330",
-          "title": "Measuring model capabilities for pacing the frontier",
-          "url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
-          "publisher": "www.anthropic.com",
-          "published_at": "2026-12-04T00:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "discussion_points": 186,
-          "discovery_channel": "Hacker News link to primary source",
-          "topic": "Agents"
-        },
-        {
-          "id": "news-ed1489c8631c",
-          "title": "Scaling a coordinated response to critical vulnerabilities",
-          "url": "https://openai.com/index/vulnerability-response-with-ai",
-          "publisher": "OpenAI",
-          "published_at": "2026-12-08T18:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "topic": "RAG"
-        }
-      ],
-      "id": "5693b0d9e0cc559e"
-    },
-    {
-      "date": "2026-12-09",
-      "timezone": "America/New_York",
-      "created_at": "2026-12-10T01:32:01.502976+00:00",
-      "topic": "RAG",
-      "language": "te",
-      "concept": "Knowing when evidence is missing",
-      "news_window": "recent",
-      "source_warnings": [
-        {
-          "publisher": "Google DeepMind",
-          "reason": "ParseError"
-        }
-      ],
-      "router_engine": "TF-IDF + logistic regression",
-      "schema_version": 1,
-      "task": "daily_pills",
-      "status": "draft",
-      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
-      "generation_method": "fireworks",
-      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
-      "knowledge": {
-        "title": "RAGలో సాక్ష్యం లేనప్పుడు గుర్తించడం",
-        "summary": "Retrieval-Augmented Generation (RAG) వ్యవస్థల్లో మోడల్ వద్ద ఉన్న పరామితిపరమైన (parametric) జ్ఞానంతో పాటు, బాహ్య ఇండెక్స్ నుంచి డాక్యుమెంట్లను వెలికితీసి (retrieve) ఉపయోగించుకుంటారు. కానీ రిట్రీవర్ ఎప్పుడైనా సరైన సాక్ష్యాన్ని తెస్తాడనే హామీ లేదు. సాక్ష్యం లేని సందర్భాల్లో వ్యవస్థ నిశ్చయాత్మకంగా 'తెలియదు' అని చెప్పేలా డిజైన్ చేయడం, దానిని ఎలా పరీక్షించడం అనేదే ఈ పాఠం యొక్క కేంద్ర ఆలోచన.",
-        "story": "ఒక ఊరిలో లైబ్రరీ అసిస్టెంట్ అయిన లత పని చేస్తుంది. పాఠశాల పిల్లలు ప్రశ్నలు తీసుకువస్తే, ఆమె అరల్లో పుస్తకాలు వెతికి సమాధానం చెబుతుంది. ఒకరోజు ఒక విద్యార్థి 'మా గ్రామంలో 1972లో ఎన్ని కుటుంబాలు ఉండేవి?' అని అడిగాడు. లత అరల్లో వెతికింది — దగ్గరగా అనిపించే పుస్తకాలు దొరికాయి, కానీ అందులో ఆ సంఖ్య లేదు. ఇదిగో అన్నట్టు తన అంచనాను సమాధానంగా చెబితే? చెప్పకూడదు. ఆమె చేసిన సరైన పని: 'ఈ పుస్తకాల్లో ఆ సమాచారం లేదు, జనగణన కార్యాలయం చూడు' అని చెప్పడం. మరోసారి మరో విద్యార్థి రసాయన శాస్త్రం ప్రశ్న అడిగాడు; లతకు ఆ ప్రశ్న అర్థం కాలేదు, కానీ పక్కనున్న పుస్తకం పేరు చూసి దాన్నే ఇచ్చింది — అది తప్పు పని. సాక్ష్యం లేదని గుర్తించడం, దొరికిన దానిలో సమాధానం లేదని గుర్తించడం — ఇవి రెండు వేర్వేరు నైపుణ్యాలు.",
-        "connection": "ఈ కథలో లత రిట్రీవర్ + జనరేటర్ కాంబినేషన్ లాంటిది. అరలు = డాక్యుమెంట్ ఇండెక్స్ (non-parametric memory). ఆమె తల్లిదండ్రుల నుంచి విన్న పాత కథలు = మోడల్ పరామితుల్లో దాగిన జ్ఞానం (parametric memory). 'పుస్తకం దొరికింది కానీ సమాధానం లేదు' అనే పరిస్థితి = retrieved contextలో సమాధానం లేకపోవడం. 'అర్థం కాకపోయినా పుస్తకం ఇచ్చేసింది' = సంబంధం లేని passages మీద hallucination చేయడం.",
-        "explanation": "RAG పరిశోధన ప్రకారం, పెద్ద భాషా మోడల్స్ వాస్తవాలను పరామితుల్లో నిల్వ చేస్తాయి కానీ ఆ జ్ఞానాన్ని ఖచ్చితంగా యాక్సెస్ చేయడంలో, అప్‌డేట్ చేయడంలో, మూలాలు (provenance) చూపడంలో పరిమితులు ఉన్నాయి. అందుకే Lewis తదితరుల RAG పనిలో pre-trained seq2seq మోడల్ (parametric memory) తో పాటు dense vector index (Wikipedia లాంటి కార్పస్) ను neural retriever తో యాక్సెస్ చేసే నాన్-పరామితిపరమైన మెమరీ కలుపబడింది. REALM కూడా latent knowledge retriever ద్వారా పెద్ద కార్పస్ నుంచి డాక్యుమెంట్లను retrieve చేసి attend చేస్తుంది; దీని వల్ల interpretability, modularity లాంటి ప్రయోజనాలు వస్తాయి. కానీ రెండు విధానాల్లోనూ రిట్రీవర్ సరైన డాక్యుమెంట్ తెచ్చాడో లేదో చూసే మెకానిజం అవసరం. సాక్ష్యం లేనప్పుడు గుర్తించడం అంటే మూడు చెక్‌లు: (1) retrieval స్కోర్లు — అన్ని passages తక్కువ similarity తో ఉన్నాయా, (2) grounding check — జనరేట్ చేసిన వాక్యంలోని వాదనలు retrieved context లో నిజంగా ఉన్నాయా, (3) abstention path — రెండూ విఫలమైతే 'తెలియదు' అని చెప్పే స్పష్టమైన మార్గం.",
-        "application": "మీ టీమ్ internal docs మీద Q&A బాట్ నిర్మిస్తుంటే: retrieval తర్వాత top-k passages యొక్క similarity scores ఒక threshold కంటే తక్కువ ఉంటే జనరేటర్‌కు వెళ్ళకుండా 'సంబంధిత డాక్యుమెంట్ కనబడలేదు' అని రిటర్న్ చేయండి. జవాబు వచ్చాక, ప్రతి ముఖ్య వాదనకు source citation ఉందో లేదో తనిఖీ చేసే సాధారణ grounding check జోడించండి. ఇలా చేస్తే ఇండెక్స్‌లో లేని విషయాల గురించి బాట్ విశ్వసనీయంగా అనిపించే కల్పిత సమాధానాలు ఇవ్వడం తగ్గుతుంది.",
-        "exercise": "రెండు నిమిషాల వ్యాయామం: మీ కంప్యూటర్ ముందు కూర్చొని, మీ RAG సిస్టమ్ (లేదా ప్లాన్ చేస్తున్నది) గురించి మూడు ప్రశ్నలు రాయండి — ఒకటి ఇండెక్స్‌లో ఖచ్చితగా ఉండేది, ఒకటి పాక్షికంగా ఉండేది, ఒకటి అస్సలు లేనిది. ప్రతి దానికి సిస్టమ్ ఏ ప్రవర్తన చూపిస్తుందో (సరైన జవాబు / పాక్షిక జవాబు / 'తెలియదు') ఊహించి రాయండి. అవకాశం ఉంటే నిజంగా రన్ చేసి ఊహలతో పోల్చండి.",
-        "question": "RAG సిస్టమ్‌లో 'సాక్ష్యం లేదు' అని నిర్ణయించడానికి ఉపయోగించే మూడు చెక్‌లు ఏమిటి?",
-        "answer": "(1) Retrieval similarity scores తక్కువగా ఉన్నాయో లేదో చూడటం, (2) జనరేట్ చేసిన వాదనలు retrieved context లో నిజంగా ఉన్నాయో లేదో grounding check చేయడం, (3) రెండూ విఫలమైతే 'తెలియదు' అని చెప్పే స్పష్టమైన abstention మార్గం ఉంచడం.",
-        "limits": "ఈ ఉపమానం పరిమితం: లతకు పుస్తకంలో సమాధానం లేదని చదివి తెలుస్తుంది; కానీ నిజమైన మోడల్స్‌లో 'సమాధానం లేదు' అని సూటిగా చెప్పే సిగ్నల్ లేదు — similarity score తక్కువగా ఉన్నా సమాధానం ఉండే అవకాశం, ఎక్కువగా ఉన్నా సంబంధం లేకపోవడం జరుగుతుంది. Threshold లు dataset, embedding model మీద ఆధారపడతాయి; ఒకే సిగ్నల్ మీద ఆధారపడకూడదు. అలాగే పరామితిపరమైన జ్ఞానం (మోడల్ తనకున్నది) వల్ల వచ్చే సమాధానాలను grounding check పూర్తిగా పట్టుకోకపోవచ్చు.",
-        "source_ids": [
-          "paper-2005.11401",
-          "paper-2002.08909"
-        ]
-      },
-      "news": {
-        "title": "ఇటీవలి అభివృద్ధులు: capability కొలతలు, AI-ఆధారిత vulnerability response",
-        "overview": "ఈ వారం రెండు మూలాలు: Anthropic pretraining loss ను pacing కొలతగా వాడే అంశంపై విశ్లేషణ ప్రచురించింది; OpenAI Codex, Daybreak మోడల్స్‌ను ఉపయోగించి .NET లోని ఒక తీవ్రమైన vulnerability కు coordinated response ఎలా నడిపిందో వివరించింది. రెండూ ప్రచురణకర్తల వాదనలే; స్వతంత్ర ధృవీకరణ లేదు.",
-        "items": [
-          {
-            "headline": "Anthropic: pretraining loss ఒక పేసింగ్ కొలతగా — ప్రయోజనాలు, లోపాలు",
-            "what_happened": "Anthropic చీఫ్ సైన్స్ ఆఫీసర్ Jared Kaplan రాసిన వ్యాసం ప్రకారం, OpenAI చీఫ్ సైంటిస్ట్ ముందుగా pretraining loss trend ను షేర్ చేయడంపై స్పందనగా, Anthropic తన సొంత pretraining loss curve ను ప్రచురించింది. Loss అంటే raw pretrained LLM టెక్స్ట్‌ను ఎంత బాగా compress చేయగలదో కొలిచే సూచిక; RL దశ మీద ఆధారపడదు. వ్యాసం loss మూడు లోపాలను పేర్కొంటుంది: RL తెచ్చిన capability పెరుగుదలను loss చూపదు, దీన్ని game చేయడం సులభం, loss మీద మాత్రమే పరిమితులు పెడితే labs RL వైపు మళ్లుతాయి. ఉదాహరణగా, GPT-4.5 loss o3 కంటే తక్కువగా ఉన్నా, AECI స్కోర్లలో o3 (149) GPT-4.5 (137) కంటే ఎక్కువని వ్యాసం చెబుతుంది.",
-            "why_it_matters": "డెవలపర్లకు పాఠం: ఒకే ఒక్క అగ్రిగేట్ నెంబర్ మీద ఆధారపడి సిస్టమ్ సామర్థ్యాన్ని అంచనా వేయకూడదు. RAG సందర్భంలో ఇది నేరుగా వర్తిస్తుంది — retrieval score ఒకే ఒక్క మెట్రిక్‌గా వాడితే, అది మిస్ చేసే అంశాలు (grounding, freshness, abstention) కనిపించవు. ఇది ఒక స్పష్టమైన ఉపమానం లాగే: loss = ఒకే థర్మామీటర్‌తో ఆరోగ్యాన్ని అంచనా వేయడం లాంటిది.",
-            "takeaway": "ఇది ప్రచురణకర్త సొంత డేటా, స్వతంత్రంగా ధృవీకరించబడలేదు; వ్యాసమే కూడా loss curves ల్యాబ్‌ల మధ్య పోల్చదగినవి కావని అంగీకరిస్తుంది. ప్రయత్నించే ముందు: మీ సిస్టమ్‌లో ఏ మెట్రిక్స్ ఏ అంశాన్ని కొలుస్తున్నాయి, ఏవి game చేయబడగలవో, RL/ఫైన్-ట్యూనింగ్ వంటి తర్వాతి దశలు ఆ కొలతలో కనిపిస్తాయో లేదో సమీక్షించండి.",
-            "source_ids": [
-              "news-a01aee818330"
-            ]
-          },
-          {
-            "headline": "OpenAI: Codex, Daybreak మోడల్స్‌తో .NET vulnerability (NemesIIS) కు coordinated response",
-            "what_happened": "OpenAI డిసెంబర్ 8, 2026 పోస్ట్ ప్రకారం, Searchlight Cyber పరిశోధకుడు Adam Kues Codex, OpenAI Daybreak మోడల్స్ ఉపయోగించి Windows లోని .NET లో తీవ్రమైన vulnerability (NemesIIS) కనుగొన్నారు. OpenAI కథనం చెప్పేది: Microsoft Exchange Server, SharePoint Server ఒకే సాఫ్ట్‌వేర్‌ను వేర్వేరుగా వాడటంతో, ఒకదానికి ఉన్న రిస్క్ మరొకదానికి వర్తించకపోవచ్చు. OpenAI Codex తో రెండు ప్రొడక్ట్ల బైనరీలను విశ్లేషించి, తమ స్వంత నియంత్రిత వాతావరణాల్లో ధృవీకరించారు: Exchange లో unauthenticated RCE, SharePoint లో అధికారం ఉన్న ఖాతా అవసరం. Microsoft కు నివేదించి, CISA కు తెలియజేసి, patch వచ్చే వరకు తాత్కాలిక రక్షణలు రూపొందించి పరీక్షించారు. Microsoft security update ఈ vulnerability Exchange, SharePoint కు మించి విస్తరించి ఉండవచ్చని సూచిస్తుంది.",
-            "why_it_matters": "భద్రతా టీమ్‌లకు ఇది ముఖ్యమైన కేస్ స్టడీ: ఒకే flaw వేర్వేరు ప్రొడక్ట్లలో వేర్వేరు ప్రభావాలు చూపగలదు, కాబట్టి మీ వాతావరణంలో ఏ వెర్షన్లు, ఏ configurations ప్రభావితమయ్యాయో వేరుగా తనిఖీ చేయాలి. ఉపమానంగా: ఇది ఒకే వ్యాధి వేర్వేరు రోగులలో వేర్వేరు లక్షణాలు చూపడం లాంటిది — ఒక రోగి నుంచి తీర్పు మిగతా వారికి పూర్తిగా వర్తించదు. RAG దృష్టికోణంలో, ఇది 'సాక్ష్యం ఎక్కడ ఉంది, ఎక్కడ లేదు' అనే ప్రశ్నే నిర్ణయాన్ని మార్చేస్తుందని చూపుతుంది.",
-            "takeaway": "ఇది OpenAI సొంత వివరణ; పరీక్షల ఫలితాలను మేము స్వతంత్రంగా ధృవీకరించలేదు, మరియు ఈ ఎక్స్‌ట్రాక్ట్ ఆధారంగా పూర్తి కథనం చదివినట్లు భావించకూడదు. ప్రయత్నించే ముందు: Microsoft అధికారిక security advisory, మీ వాతావరణంలో .NET Framework ఎక్కడ ఇన్‌స్టాల్ అయి ఉందో, వర్తించే అప్‌డేట్లు ఏమిటో చూడండి; AI సాధనాల వాదనలను ప్రాథమిక మూలాలతో సరిపోల్చండి.",
-            "source_ids": [
-              "news-ed1489c8631c"
-            ]
-          }
-        ],
-        "exercise": "రెండు నిమిషాల సోర్స్-చెక్ వ్యాయామం: రెండు కథనాలను తెరిచి, ప్రతి దానికి ఈ మూడు ప్రశ్నలకు ఒక్కొక్క పదంలో జవాబు రాయండి — (1) ఇది ప్రచురణకర్త సొంత వాదనా, స్వతంత్ర ధృవీకరణా? (2) కథనం స్వయంగా ఏ పరిమితులను అంగీకరిస్తుంది? (3) మీరు దీన్ని ఉపయోగించాలంటే మొదట ఏ ప్రాథమిక మూలాన్ని చూడాలి?",
-        "question": "Anthropic వ్యాసం ప్రకారం, pretraining loss ఒకే పేసింగ్ కొలతగా వాడకూడని మూడు లోపాలు ఏమిటి?",
-        "answer": "(1) RL వంటి pretraining వెలుపలి పురోగతిని loss పట్టినియాకట్ట చేయదు, (2) దీన్ని game చేయడం లేదా Goodhart చేయడం సులభం, (3) pretraining మీద మాత్రమే పరిమితులు పెడితే labs RL వైపు ఎక్కువగా మళ్లే ప్రోత్సాహకం వస్తుంది."
-      },
-      "usage": {
-        "prompt_tokens": 5158,
-        "completion_tokens": 10793,
-        "total_tokens": 15951,
-        "prompt_tokens_details": {
-          "cached_tokens": 0
-        },
-        "completion_tokens_details": {
-          "accepted_prediction_tokens": null,
-          "reasoning_tokens": 34,
-          "rejected_prediction_tokens": null
-        }
-      },
-      "sources": [
-        {
-          "id": "paper-2005.11401",
-          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
-          "url": "https://arxiv.org/abs/2005.11401",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "paper-2002.08909",
-          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
-          "url": "https://arxiv.org/abs/2002.08909",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "news-a01aee818330",
-          "title": "Measuring model capabilities for pacing the frontier",
-          "url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
-          "publisher": "www.anthropic.com",
-          "published_at": "2026-12-04T00:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "discussion_points": 186,
-          "discovery_channel": "Hacker News link to primary source",
-          "topic": "Agents"
-        },
-        {
-          "id": "news-ed1489c8631c",
-          "title": "Scaling a coordinated response to critical vulnerabilities",
-          "url": "https://openai.com/index/vulnerability-response-with-ai",
-          "publisher": "OpenAI",
-          "published_at": "2026-12-08T18:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "topic": "RAG"
-        }
-      ],
-      "id": "a6088ff35de5c2b1"
-    },
     {
       "date": "2026-12-10",
       "timezone": "America/New_York",
@@ -3956,6 +3722,280 @@
         }
       ],
       "id": "beeaaac4df8d8703"
+    },
+    {
+      "date": "2026-12-25",
+      "timezone": "America/New_York",
+      "created_at": "2026-12-25T17:48:50.655237+00:00",
+      "topic": "RAG",
+      "language": "en",
+      "concept": "Knowing when evidence is missing",
+      "news_window": "recent",
+      "source_warnings": [
+        {
+          "publisher": "Google DeepMind",
+          "reason": "ParseError"
+        }
+      ],
+      "router_engine": "TF-IDF + logistic regression",
+      "schema_version": 1,
+      "task": "daily_pills",
+      "status": "draft",
+      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
+      "generation_method": "fireworks",
+      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
+      "knowledge": {
+        "title": "Knowing When Evidence Is Missing: The RAG Skill of Saying 'I Don't Have It'",
+        "summary": "Retrieval-augmented generation (RAG) grounds a language model in documents fetched from an external index, but retrieval can return nothing useful. This pill teaches how to design and evaluate systems that recognize missing evidence instead of confidently answering anyway.",
+        "story": "Priya works at a pharmacy counter. A customer asks whether a new cough syrup interacts with a blood thinner. Priya checks the store's reference binder. The binder has a section on cough syrups, but this particular brand isn't in it. She has two options: guess based on similar syrups she half-remembers, or tell the customer honestly, 'I can't find this specific product in our references — let me call the pharmacist.' A colleague, Dev, faces the same gap but answers anyway, blending general knowledge about 'most cough syrups.' Most of the time Dev is fine. Once, he isn't. The difference between Priya and Dev isn't knowledge — it's knowing when the evidence in front of them is insufficient and saying so.",
+        "connection": "A RAG system is Dev and Priya combined. The retriever is the act of flipping through the binder: it fetches passages from a document index. The generator is the person reading those passages and composing an answer. The original RAG paper (Lewis et al., 2020) frames this as combining parametric memory (what the model learned during training) with non-parametric memory (a dense vector index of documents accessed by a neural retriever). REALM (Guu et al., 2020) makes the same move during pre-training, showing that retrieving and attending over documents improves open-domain question answering while adding interpretability and modularity. But neither paper removes the core failure mode: the retriever can return passages that look plausible yet don't actually answer the question — like Dev finding a section on 'cough syrups' that never mentions the brand asked about.",
+        "explanation": "Knowing when evidence is missing has three layers. First, retrieval failure: the index simply lacks relevant documents, so similarity scores are low or the top hits are off-topic. Second, grounding failure: documents were retrieved but don't contain the specific fact, so the generator must either abstain or fall back on parametric memory — exactly the blend that makes RAG outputs hard to trust. Third, calibration: the system (and its developer) needs a threshold or behavior that distinguishes 'answered from retrieved evidence' from 'answered despite weak evidence.' Practical signals include low retrieval similarity scores, retrieved passages that don't entail the generated claims, and the model's own stated citations not matching what the passages actually say. A well-designed RAG pipeline treats 'no good evidence found' as a first-class output, not an error.",
+        "application": "In a support-chatbot over internal documentation, add an evidence check between retrieval and generation: if the top passages score below a similarity threshold, or an entailment check finds the answer isn't supported, return 'I couldn't find this in our docs' and route to a human. Log these abstentions — they double as a gap report showing which documentation to write next. This turns missing evidence from a hallucination risk into an actionable signal.",
+        "exercise": "Take any RAG demo you have (or imagine one). For five minutes, write three test questions: one the corpus definitely answers, one it partially answers, and one it cannot answer at all. Run or trace them and note where the pipeline should have abstained. If you can't tell from the output whether evidence was found, that's your first fix to make.",
+        "question": "In a RAG system, what is the difference between retrieval failure and grounding failure, and why does conflating them make outputs less trustworthy?",
+        "answer": "Retrieval failure is when the index contains no relevant documents for the query; grounding failure is when documents are retrieved but don't actually support the generated answer. Conflating them hides which component to fix, and lets the generator silently substitute parametric memory for missing evidence — producing confident answers that look grounded but aren't.",
+        "limits": "The pharmacy analogy understates the problem: a human knows what 'this brand isn't in the binder' means, but a retriever's similarity scores don't cleanly separate 'relevant' from 'merely topically adjacent,' and thresholds are corpus- and embedding-dependent. The analogy also can't capture that both papers' benchmarks (open-domain QA) measure accuracy, not abstention quality — so the source papers motivate the architecture but don't hand you a missing-evidence detector. Treat any specific threshold or calibration technique as something to validate on your own data.",
+        "source_ids": [
+          "paper-2005.11401",
+          "paper-2002.08909"
+        ]
+      },
+      "news": {
+        "title": "Recent developments: scientific AI access, research safeguards, and search-data privacy",
+        "overview": "Three recent items relevant to developers: Mistral announces a scientific research team with open-model claims, Anthropic expands safeguards blocking LLM-pretraining research in its models, and Google Research argues the EU's search data sharing mandate fails at anonymization. Each connects to knowing what evidence a system actually has — and what it withholds.",
+        "items": [
+          {
+            "headline": "Mistral launches 'Discovery' team for open, science-focused AI",
+            "what_happened": "A December 22, 2026 Mistral blog post announces Mistral Discovery, a research team pairing domain scientists with AI researchers, with partnerships including CNRS, INRIA, and CERN. The publisher claims its Mistral 5 Flash and Nano models lead open-weight models on physics and math benchmarks such as CritPt and RiemannBench, cites low-cost results on competition problems, and commits to releasing methodologies, datasets, and thinking traces. These are publisher claims; the post is promotional and the benchmark figures come from leaderboards and internal trials described by Mistral itself.",
+            "why_it_matters": "For developers, the interesting claim is accessibility: the post argues frontier reasoning should run on academic hardware, even a laptop. If you build RAG or agent pipelines for scientific users, cheaper small models change what you can deploy locally. Analogy: it's like a library promising not just books but a reading room anyone can enter — the value depends on whether the access claims hold up in practice.",
+            "takeaway": "Benchmark leadership and openness are claims from the vendor, not independent verification. Before trying it, inspect the actual released weights, the cited benchmark harnesses (the post references a third-party leaderboard and named harnesses), and whether the promised datasets and training reports are genuinely published.",
+            "source_ids": [
+              "news-3e5bf4c21d68"
+            ]
+          },
+          {
+            "headline": "Anthropic will block LLM-pretraining research in upcoming Claude models",
+            "what_happened": "A December 18, 2026 Anthropic post by Sam McCandlish describes two safeguards: starting with the next Opus model, requests for work on LLM pretraining (data, tokenizers, architectures, optimizers, scaling) will be blocked with a visible fallback to an earlier model, and training changes limit how much each new model improves at LLM R&D. The stated motivation is preventing easy discovery and spread of 'compute multipliers' — algorithmic improvements that reduce training compute. Anthropic acknowledges blocks will produce false positives and that its internal research models lack these limits.",
+            "why_it_matters": "If your product uses Claude for ML tooling, adjacent work (kernels for games, non-LLM models) is mostly unaffected per the post, but LLM-training-adjacent requests may be visibly blocked and fall back to an older model — a behavior change your users could notice mid-workflow. It's also a concrete example of a vendor deliberately limiting what its model 'knows,' which matters when you assume a model's capabilities are uniform across topics.",
+            "takeaway": "Blocks 'won't be perfect,' by Anthropic's own admission, and one prior safeguard was applied invisibly before being corrected. Before building on these models, inspect the documented fallback behavior, test your actual workloads against the next Opus release, and note that the effectiveness of these safeguards is a vendor claim, not an externally audited fact.",
+            "source_ids": [
+              "news-d6aa18c5f02f"
+            ]
+          },
+          {
+            "headline": "Google Research argues the EU search data sharing mandate risks user privacy",
+            "what_happened": "A December 18, 2026 Google Research blog post summarizes a paper, 'How Not to Anonymize Search Logs,' evaluating the European Commission's DMA-mandated scheme for sharing search data with other engines. Google argues the prescribed measures (per-word popularity filters, coarse location, capped sessions) fail against four attack surfaces: directly identifying queries, inference from queries and metadata, sessionization, and joining with external datasets — citing examples like reidentification via local-intent queries and AI-assisted location inference. This is Google's evaluation of a regulator's requirement, so it comes from an interested party, though it cites independent work (Sánchez et al., 2026) finding similar vulnerabilities.",
+            "why_it_matters": "For developers, this is a vivid case study in why ad-hoc anonymization fails: each field looked safe in isolation, but combinations of common words plus metadata re-identified people. The same combinatorial reasoning applies to your own logs, telemetry, or RAG query histories — 'each field is generic' does not mean the record is anonymous.",
+            "takeaway": "This is one side of a regulatory dispute, and Google cannot unilaterally change the scheme. Before drawing conclusions, inspect the underlying paper's methods and the Commission's actual decision text, and note the excerpt here is an article summary, not the full paper.",
+            "source_ids": [
+              "news-64e711f047d9"
+            ]
+          }
+        ],
+        "exercise": "Pick one of the three items and spend two minutes finding the primary artifact it references (the benchmark leaderboard, Anthropic's documentation of fallback behavior, or the anonymization paper). Note one claim in the announcement that the artifact either supports, qualifies, or doesn't address.",
+        "question": "All three items involve a gap between what a system claims and what can be verified. What is one concrete verification step you could take before relying on any of them?",
+        "answer": "Go to the primary artifact rather than the announcement: check the released weights and benchmark harness for Mistral's claims, test your own workloads against the documented Claude fallback behavior, or read the full anonymization paper and the Commission's decision to see which attacks were actually demonstrated."
+      },
+      "usage": {
+        "prompt_tokens": 8128,
+        "completion_tokens": 2262,
+        "total_tokens": 10390,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "reasoning_tokens": 33,
+          "rejected_prediction_tokens": null
+        }
+      },
+      "sources": [
+        {
+          "id": "paper-2005.11401",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "url": "https://arxiv.org/abs/2005.11401",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "paper-2002.08909",
+          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+          "url": "https://arxiv.org/abs/2002.08909",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "news-3e5bf4c21d68",
+          "title": "Mistral Discovery: Frontier AI in the hands of scientists",
+          "url": "https://mistral.ai/news/mistral-discovery/",
+          "publisher": "mistral.ai",
+          "published_at": "2026-12-22T12:00:42+00:00",
+          "evidence_type": "article_excerpt",
+          "discussion_points": 1589,
+          "discovery_channel": "Hacker News link to primary source",
+          "topic": "Agents"
+        },
+        {
+          "id": "news-d6aa18c5f02f",
+          "title": "Expanding our safeguards on AI research",
+          "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
+          "publisher": "www.anthropic.com",
+          "published_at": "2026-12-18T00:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "discussion_points": 827,
+          "discovery_channel": "Hacker News link to primary source",
+          "topic": "Other"
+        },
+        {
+          "id": "news-64e711f047d9",
+          "title": "Why Europe’s search data sharing mandate puts users’ privacy at risk",
+          "url": "https://research.google/blog/why-europes-search-data-sharing-mandate-puts-users-privacy-at-risk/",
+          "publisher": "Google Research",
+          "published_at": "2026-12-18T22:05:00+00:00",
+          "evidence_type": "article_excerpt",
+          "topic": "RAG"
+        }
+      ],
+      "id": "a1892a53e06776d7"
+    },
+    {
+      "date": "2026-12-25",
+      "timezone": "America/New_York",
+      "created_at": "2026-12-25T17:48:50.655237+00:00",
+      "topic": "RAG",
+      "language": "te",
+      "concept": "Knowing when evidence is missing",
+      "news_window": "recent",
+      "source_warnings": [
+        {
+          "publisher": "Google DeepMind",
+          "reason": "ParseError"
+        }
+      ],
+      "router_engine": "TF-IDF + logistic regression",
+      "schema_version": 1,
+      "task": "daily_pills",
+      "status": "draft",
+      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
+      "generation_method": "fireworks",
+      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
+      "knowledge": {
+        "title": "RAGలో సాక్ష్యం లేనప్పుడు గుర్తించడం",
+        "summary": "Retrieval-Augmented Generation (RAG) వ్యవస్థలు మోడల్ పారామిత్రిక జ్ఞానాన్ని బాహ్య డాక్యుమెంట్ ఇండెక్స్‌తో కలిపి సమాధానాలు ఇస్తాయి. కానీ రిట్రీవర్ సరైన ఆధారాలు కనుగొనకపోతే — లేదా ఆ ఆధారాలు అసలు ఉన్నాయో లేదో తెలియకపోతే — మోడల్ నమ్మకంగా అనిపించే తప్పు సమాధానం ఇవ్వవచ్చు. ఈ పాఠంలో 'సాక్ష్యం లేదు' అని వ్యవస్థ ఎలా గుర్తించాలో, ఎందుకు ముఖ్యమో నేర్చుకుంటాం.",
+        "story": "ఒక ఊరిలో లైబ్రరీ అసిస్టెంట్ అయిన లత పని చేస్తుంది. వచ్చే ప్రతి ప్రశ్నకు ఆమె వెనుక ఉన్న పెద్ద ఆర్కైవ్‌లో సంబంధిత పేపర్లు వెతుకుతుంది. ఒక రోజు ఒక విద్యార్థి 'ఈ ఊరి పాత బావి ఎప్పుడు తవ్వారు?' అని అడిగాడు. లతకు ఆ ప్రశ్నకు సంబంధించిన రికార్డు ఏదీ దొరకలేదు. ఆమెకు రెండు ఆప్షన్లు: ఒకటి — 'నాకు ఈ సమాచారం లేదు' అని చెప్పడం; రెండు — తనకు తెలిసిన ఇతర ఊళ్ల బావుల కథల ఆధారంగా ఒక తేదీ ఊహించి చెప్పడం. రెండో ఆప్షన్ వినేవారికి నమ్మకంగా వినిపిస్తుంది, కానీ అది పూర్తిగా ఊహ. మంచి అసిస్టెంట్ అంటే ఎప్పుడూ సమాధానం చెప్పేవారు కాదు — సాక్ష్యం లేనప్పుడు దాన్ని ఒప్పుకునేవారు.",
+        "connection": "ఈ కథలో లత = జనరేటివ్ మోడల్; ఆర్కైవ్ = non-parametric memory అంటే డాక్యుమెంట్ ఇండెక్స్; వెతకడం = రిట్రీవల్; 'తెలియదు' అని చెప్పడం = evidence-missing detection. విద్యార్థి ప్రశ్న = user query. లత ఊహించి చెప్పడం = మోడల్ తన పారామిత్రిక జ్ఞానంతో (లేదా తప్పుగా రిట్రీవ్ చేసిన డాక్యుమెంట్లతో) hallucinate చేయడం.",
+        "explanation": "RAG పునాది పేపర్లు ఈ సమస్యను నేరుగా చూపుతాయి. Lewis తదితరుల RAG పేపర్ (arXiv:2005.11401) ప్రకారం, పెద్ద pre-trained మోడల్స్ వాస్తవాలను పారామిత్రుల్లో నిల్వ చేస్తాయి, కానీ ఆ జ్ఞానాన్ని ఖచ్చితంగా యాక్సెస్ చేయడం, provenance (ఏ ఆధారం మీద ఆధారపడ్డామో చూపడం) ఇవి పరిమితులుగా ఉన్నాయి — అందుకే బాహ్య ఇండెక్స్‌కు differentiable access అవసరం. REALM పేపర్ (arXiv:2002.08909) ఇంకో అంశం చెబుతుంది: పారామిత్రుల్లో నిలిచిన జ్ఞానం implicit మరియు interpretable కాదు, అందుకే explicit డాక్యుమెంట్లను రిట్రీవ్ చేసి attend చేయడం వల్ల modularity, interpretability వస్తాయి. కానీ రిట్రీవల్ పైన ఆధారపడటం అంటే — రిట్రీవర్ ఏమీ పట్టుకోకపోతే, లేదా సంబంధం లేని డాక్యుమెంట్లు తెచ్చినా — జనరేటర్ దాన్ని గమనించకపోతే తప్పు సమాధానం వస్తుంది. అందుకే ప్రాక్టికల్ RAG సిస్టమ్స్‌లో రిట్రీవ్ చేసిన డాక్యుమెంట్ల relevance score తక్కువగా ఉంటే, లేదా జనరేటెడ్ ఆన్సర్‌లో citations డాక్యుమెంట్లకు సరిపోకపోతే 'సాక్ష్యం లేదు' అని తిరిగి ఇవ్వడం ఒక డిజైన్ నిర్ణయంగా తీసుకోవాలి.",
+        "application": "మీరు కంపెనీ internal docs మీద Q&A బాట్ నిర్మిస్తున్నారనుకోండి. ప్రాక్టికల్ స్టెప్స్: (1) రిట్రీవర్ ఇచ్చే top-k డాక్యుమెంట్ల similarity/relevance scores ను threshold తో తనిఖీ చేయండి — అన్నీ తక్కువగా ఉంటే జనరేటర్‌కు పంపకుండా 'సంబంధిత డాక్యుమెంట్ దొరకలేదు' అని రిటర్న్ చేయండి. (2) జనరేటెడ్ ఆన్సర్‌లోని ప్రతి వాదన రిట్రీవ్ చేసిన డాక్యుమెంట్లలో నిజంగా ఉందో grounding check చేయండి. (3) 'తెలియదు' అనే రెస్పాన్స్‌ను విఫలంగా కాకుండా, విశ్వసనీయ ఫీచర్‌గా డిజైన్ చేయండి — ఇది provenance అవసరాన్ని తీరుస్తుంది, ఇది RAG పేపర్ గుర్తించిన ముఖ్యమైన అవసరం.",
+        "exercise": "రెండు నిమిషాల వ్యాయామం: మీరు తరచుగా వాడే ఏదైనా AI చాట్ టూల్‌లో మీ డాక్యుమెంట్లలో లేని ఒక ప్రశ్న అడగండి (ఉదా: మీ ప్రాజెక్ట్‌లో లేని ఒక ఫీచర్ గురించి). రిస్పాన్స్‌ను గమనించండి: సాక్ష్యం లేదని చెప్పిందా, లేదా ఖచ్చితంగా వినిపించే ఊహ ఇచ్చిందా? ఒక వాక్యంలో రాయండి: మీ RAG సిస్టమ్‌లో ఈ కేసును పట్టుకోవడానికి ఏ check చేర్పిస్తారు?",
+        "question": "RAG వ్యవస్థలో రిట్రీవర్ తక్కువ relevance score తో డాక్యుమెంట్లను మాత్రమే తెచ్చినట్టయితే, జనరేటర్‌ను ప్రశ్నకు సమాధానం ఇప్పించడం ఎందుకు ప్రమాదకరం?",
+        "answer": "ఎందుకంటే జనరేటర్ ఆ సంబంధం లేని డాక్యుమెంట్లను ఆధారంగా చూపి, లేదా తన పారామిత్రిక జ్ఞానంతో ఊహించి, నమ్మకంగా వినిపించే కానీ ఆధారరహితమైన సమాధానం ఇవ్వవచ్చు. సాక్ష్యం లేదని స్పష్టంగా చెప్పడమే సరైన ప్రవర్తన.",
+        "limits": "ఈ కథ లతను స్పృహ ఉన్న వ్యక్తిగా చూపుతుంది — నిజమైన మోడల్‌కు 'నాకు తెలీదు' అనే అవగాహన లేదు; అది మనం డిజైన్ చేసే thresholds, checks ద్వారా మాత్రమే వస్తుంది. అలాగే relevance score అన్ని విఫల రిట్రీవల్స్‌ను పట్టుకోదు — తప్పుగా కానీ ఎక్కువ score కలిగిన డాక్యుమెంట్లు ఇంకా తప్పు ఆన్సర్లకు దారితీయవచ్చు. పేపర్లు చెప్పినది రిట్రీవల్ వల్ల ఖచ్చితత్వం, interpretability మెరుగవుతుందని; 'evidence-missing detection' అనేది వాటి నుంచి చేసే విశ్లేషణ, వాటిలో నేరుగా లేని ఫీచర్ కాదు.",
+        "source_ids": [
+          "paper-2005.11401",
+          "paper-2002.08909"
+        ]
+      },
+      "news": {
+        "title": "ఈ వారం AI వార్తలు",
+        "overview": "ఇటీవలి రోజుల్లో ప్రచురించబడిన మూడు అంశాలు: Mistral యొక్క సైంటిఫిక్ రీసెర్చ్ టీమ్, Anthropic యొక్క AI రీసెర్చ్ safeguards, మరియు యూరోపియన్ search data sharing mandate పై Google Research విశ్లేషణ. ప్రతి అంశానికీ ప్రచురణకర్త చెప్పినవి, మరియు మన విశ్లేషణ విడిగా ఉన్నాయి.",
+        "items": [
+          {
+            "headline": "Mistral Discovery: సైంటిఫిక్ రీసెర్చ్ కోసం కొత్త టీమ్",
+            "what_happened": "Mistral AI 2026 డిసెంబర్ 22న ప్రచురించిన బ్లాగ్ ప్రకారం, Mistral Discovery అనే కొత్త రీసెర్చ్ టీమ్‌ను ప్రకటించింది. ఇది డొమైన్ సైంటిస్టులు, AI రీసెర్చర్లు, ఇంజనీర్లను కలిపి భౌతిక శాస్త్ర సిమ్యులేషన్లు, సైంటిఫిక్ reasoning workflows పై పని చేస్తుంది. కంపెనీ ప్రకారం ఈ టీమ్ కొన్ని నెలలుగా పనిచేస్తోంది, CNRS, INRIA, CERN వంటి భాగస్వామ్యాలను పేర్కొంది. ఓపెన్ weights, reproducibility పై దృష్టి ఉందని, వారి చిన్న మోడల్స్ physics/math benchmarks లో ఓపెన్-weight వర్గంలో ముందున్నాయని కూడా బ్లాగ్ చెబుతోంది.",
+            "why_it_matters": "డెవలపర్లకు దీని అర్థం: సైంటిఫిక్ కంప్యూటేషన్ (సిమ్యులేషన్లు, డేటా విశ్లేషణ) కోసం ఓపెన్-weight మోడల్స్ ఎక్కువగా అందుబాటులోకి రావచ్చు. ఒక స్పష్టమైన analogy: ఇది ఒక ల్యాబ్ పరికరాన్ని కొనేయకుండా, అదే పరికరం డిజైన్ బ్లూప్రింట్ ఓపెన్‌గా దొరకడం లాంటిది — ఎవరైనా దాన్ని తమ అవసరాలకు అనుగుణంగా మార్చుకోవచ్చు. గమనిక: benchmarks, ఖర్చు సంఖ్యలు అన్నీ Mistral చెప్పినవే; వేరే మూలం నుంచి స్వతంత్రంగా ధృవీకరించలేదు.",
+            "takeaway": "ఇది ఒక టీమ్ ప్రకటన మింజా ఏదీ ఇంకా రుజువు కాదు — ప్రయత్నించే ముందు ఓపెన్‌గా విడుదల చేసిన మోడల్ weights, రిపోర్ట్లు, benchmark harnesses నిజంగా అందుబాటులో ఉన్నాయో లేదో, మరియు స్వతంత్ర leaderboards లో ఆ ఫలితాలు రిప్రొడ్యూస్ అవుతున్నాయో చూడండి.",
+            "source_ids": [
+              "news-3e5bf4c21d68"
+            ]
+          },
+          {
+            "headline": "Anthropic: Claude పై LLM రీసెర్చ్ కు కొత్త safeguards",
+            "what_happened": "Anthropic 2026 డిసెంబర్ 18న ప్రచురించిన పోస్ట్ ప్రకారం, వచ్చే Opus మోడల్ నుంచి LLM pretraining, tokenizers, architectures, optimizers, scaling పరిశోధనను బ్లాక్ చేయడం మొదలుపెడుతుంది. బ్లాక్‌లు యూజర్‌కు కనిపిస్తాయి, పాత మోడల్‌కు fallback ఉంటుంది. అలాగే పబ్లిక్‌గా విడుదల చేసే మోడల్స్‌లో LLM R&D లో వేగంగా మెరుగవుతారు కాదు అనేందుకు training changes చేసినట్టు చెబుతోంది. కారణంగా 'compute multipliers' — తక్కువ compute తో శక్తివంతమైన మోడల్స్ నిర్మించే అల్గారిథమిక్ ఆవిష్కరణలు — వేగంగా వ్యాపించే ప్రమాదాన్ని పేర్కొంది. జూన్‌లో యూజర్లకు తెలియజేయకుండా ఒక safeguard ప్రవర్తించిన దానికి కూడా పోస్ట్ ఒప్పుకుంటుంది.",
+            "why_it_matters": "డెవలపర్ కోణంలో: మీరు Claude తో LLM training సంబంధిత పనులు చేస్తే (ఉదా: tokenizer experiments), ఆ రిక్వెస్ట్‌లు భవిష్యత్తులో బ్లాక్ కావచ్చు లేదా పాత మోడల్‌కు fallback అవ్వవచ్చు. ఇది 'మోడల్ ఏం చేయలేదో' కాకుండా 'మోడల్ ఏం తెలుసు' అనే స్థాయిలో పరిమితి విధించిన మొదటి ప్రకటనలలో ఒకటి — ఇది మన విశ్లేషణ. గమనిక: training changes యొక్క ప్రభావం గురించి ఇచ్చిన evaluation ఫలితాలు Anthropic చెప్పినవే.",
+            "takeaway": "బ్లాక్‌లు perfect కావు అని Anthropic స్వయంగా చెబుతోంది — legitimate పని కూడా పట్టుబడవచ్చు. ప్రయత్నించే ముందు: మీ యూజ్ కేసు బ్లాక్ చేసిన వర్గాల్లో పడుతుందో చూడండి, fallback ప్రవర్తనను API docs లో తనిఖీ చేయండి, మరియు మీ workflow లో ఒకే మోడల్ పై ఆధారపడకుండా alternatives ఉన్నాయో పరిశీలించండి.",
+            "source_ids": [
+              "news-d6aa18c5f02f"
+            ]
+          },
+          {
+            "headline": "Google Research: యూరోప్ search data sharing mandate పై ప్రైవసీ ఆందోళనలు",
+            "what_happened": "Google Research 2026 డిసెంబర్ 18న ప్రచురించిన బ్లాగ్ ప్రకారం, Digital Markets Act కింద యూరోపియన్ Commission నిర్దేశించిన anonymization measures యూజర్లను re-identification ప్రమాదంలో పడేస్తాయని వారి పేపర్ ('How Not to Anonymize Search Logs') కనుగొన్నట్టు చెబుతోంది. ప్రకటించిన ఆందోళనలు: నేరుగా గుర్తించే queries (పేర్లు, టాక్స్ కోడ్‌లు), query+metadata నుంచి inference, sessionization, మరియు బాహ్య datasets తో joining. AI సహాయంతో ఈ attacks చవకగా చేయగలరని, ఒక ఉదాహరణగా Ireland లో local-intent searches లో 79% locations సగటు 2.9 km లోపు pinpoint చేయగలిగారని పేర్కొంది.",
+            "why_it_matters": "RAG నిర్మాతలకు ఇది నేరుగా సంబంధించింది: search logs, usage logs వంటి డేటాను రిట్రీవల్ ఇండెక్స్ లేదా fine-tuning డేటాగా వాడే ప్రతివారూ — సాధారణ word-level filters సరిపోవు అని ఇది గుర్తు చేస్తుంది. సాధారణ పదాల కలయికే వ్యక్తిని గుర్తింపజేయగలదు. ఇది మన విశ్లేషణ: మీ సొంత లాగ్స్ పై కూడా ఇదే ప్రమాదం వర్తిస్తుంది. గమనిక: ఇది Google చేసిన evaluation — Google కు mandate నుంచి తప్పించుకునే ఆసక్తి ఉంది కాబట్టి దాన్ని పరిగణనలోకి తీసుకోవాలి; అయితే పేపర్‌లోని attack methods వివరణలు సాంకేతికంగా సహేతుకమైనవిగా అనిపిస్తాయి.",
+            "takeaway": "ఇది mandate ను రద్దు చేయాలని చెప్పే ఒక పక్షపాతం కలిగిన పార్టీ అంచనా — universal నిర్ధారణ కాదు. ప్రయత్నించే ముందు: పేపర్‌లోని attack methodology, మీ డేటాపై అదే రకమైన sessionization/joining attacks సాధ్యమేమో, మరియు differential privacy వంటి ప్రామాణిక frameworks మీ pipeline లో ఉన్నాయో లేదో పరిశీలించండి.",
+            "source_ids": [
+              "news-64e711f047d9"
+            ]
+          }
+        ],
+        "exercise": "రెండు నిమిషాల source-check వ్యాయామం: పై మూడు అంశాల్లో ఏదో ఒకటి ఎంచుకోండి. ఆ primary source ని తెరిచి, ఈ మూడు ప్రశ్నలకు సమాధానం రాయండి: (1) ఈ క్లెయిమ్ ప్రచురణకర్త చెప్పినదా, స్వతంత్రంగా ధృవీకరించబడిందా? (2) ప్రచురణకర్తకు ఈ ఫలితంపై ఏదైనా ఆసక్తి ఉందా (ఉదా: తమ ప్రొడక్ట్ ప్రమోషన్, లేదా నియమావళి నుంచి తప్పించుకోవడం)? (3) ప్రచురించిన తేదీ ఏమిటి, ఇది కొత్తదా పాతదా?",
+        "question": "Google Research యొక్క search data privacy విశ్లేషణను అంగీకరించే ముందు మనం ఏ పార్టీ చేసిన evaluation ఇదని, వారికి ఏ ఆసక్తి ఉంది అని తనిఖీ చేయాలి?",
+        "answer": "ఇది Google చేసిన evaluation — Google కు ఈ mandate నుంచి తలెత్తే నియంత్రణ భారం నుంచి తప్పించుకునే వ్యాపార ఆసక్తి ఉంది. అందుకే దీన్ని పక్షపాతం కలిగిన పార్టీ అంచనాగా చదవాలి, పేపర్‌లోని attack methods ను స్వతంత్రంగా పరిశీలించిన తర్వాతే నిర్ధారణకు రావాలి."
+      },
+      "usage": {
+        "prompt_tokens": 8128,
+        "completion_tokens": 12543,
+        "total_tokens": 20671,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "reasoning_tokens": 45,
+          "rejected_prediction_tokens": null
+        }
+      },
+      "sources": [
+        {
+          "id": "paper-2005.11401",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "url": "https://arxiv.org/abs/2005.11401",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "paper-2002.08909",
+          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+          "url": "https://arxiv.org/abs/2002.08909",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "news-3e5bf4c21d68",
+          "title": "Mistral Discovery: Frontier AI in the hands of scientists",
+          "url": "https://mistral.ai/news/mistral-discovery/",
+          "publisher": "mistral.ai",
+          "published_at": "2026-12-22T12:00:42+00:00",
+          "evidence_type": "article_excerpt",
+          "discussion_points": 1589,
+          "discovery_channel": "Hacker News link to primary source",
+          "topic": "Agents"
+        },
+        {
+          "id": "news-d6aa18c5f02f",
+          "title": "Expanding our safeguards on AI research",
+          "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
+          "publisher": "www.anthropic.com",
+          "published_at": "2026-12-18T00:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "discussion_points": 827,
+          "discovery_channel": "Hacker News link to primary source",
+          "topic": "Other"
+        },
+        {
+          "id": "news-64e711f047d9",
+          "title": "Why Europe’s search data sharing mandate puts users’ privacy at risk",
+          "url": "https://research.google/blog/why-europes-search-data-sharing-mandate-puts-users-privacy-at-risk/",
+          "publisher": "Google Research",
+          "published_at": "2026-12-18T22:05:00+00:00",
+          "evidence_type": "article_excerpt",
+          "topic": "RAG"
+        }
+      ],
+      "id": "5714df8161164d30"
     }
   ]
 }
