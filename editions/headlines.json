@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "task": "ai_headlines",
-  "checked_at": "2026-12-27T17:24:17.069539+00:00",
+  "checked_at": "2026-12-28T21:32:22.893915+00:00",
   "items": [
     {
       "id": "news-3e5bf4c21d68",
@@ -29,7 +29,7 @@
       "title": "Transforming raw NMR spectra into precise molecular structures",
       "url": "https://research.google/blog/transforming-raw-nmr-spectra-into-precise-molecular-structures/",
       "publisher": "Google Research",
-      "published_at": "2026-12-23T15:21:10+00:00"
+      "published_at": "2026-12-23T15:21:00+00:00"
     },
     {
       "id": "news-7c825765ca73",
