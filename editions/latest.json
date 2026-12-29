@@ -1,272 +1,8 @@
 {
   "schema_version": 1,
   "task": "daily_pills_collection",
-  "updated_at": "2026-12-28T21:34:59.242420+00:00",
+  "updated_at": "2026-12-29T18:56:35.668123+00:00",
   "packets": [
-    {
-      "date": "2026-12-13",
-      "timezone": "America/New_York",
-      "created_at": "2026-12-14T02:30:27.915506+00:00",
-      "topic": "RAG",
-      "language": "en",
-      "concept": "Why citations need checking",
-      "news_window": "recent",
-      "source_warnings": [],
-      "router_engine": "TF-IDF + logistic regression",
-      "schema_version": 1,
-      "task": "daily_pills",
-      "status": "draft",
-      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
-      "generation_method": "fireworks",
-      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
-      "knowledge": {
-        "title": "Why RAG Citations Need Checking",
-        "summary": "Retrieval-augmented generation (RAG) grounds a model's answers in retrieved documents and can surface citations, but a citation is a pointer, not a proof. The retrieved passage may not actually support the generated sentence, so developers must verify that cited sources back the claims they accompany.",
-        "story": "Priya is a new library assistant. A patron asks a question about local history. Priya walks to the archive, pulls three folders, and writes a one-page answer with footnotes pointing to those folders. The patron leaves satisfied. A week later, the city historian reviews the page and finds a problem: footnote two points to a folder about bridge construction, but the sentence it is attached to describes a ferry route. Priya did retrieve a real document, and she did cite it, but the connection between the claim and the source was loose. She had picked a plausible-looking folder, not necessarily the one that proved the specific statement. The citation existed; the support did not.",
-        "connection": "Map the story to RAG. Priya's trip to the archive is the retriever: a dense vector index searched with a neural retriever, as described in the RAG paper, where a pre-trained seq2seq model is combined with a non-parametric memory of documents. Her one-page answer is the generator's output. The footnotes are the citations a RAG system can attach. The historian's review is the verification step that production systems often lack. The REALM paper highlights why retrieval helps at all: knowledge stored implicitly in model parameters is hard to inspect or update, while retrieving documents gives interpretability and modularity. But interpretability only helps if the link between output and document is real.",
-        "explanation": "RAG models retrieve passages and condition generation on them, and the original RAG work reported more factual, specific generation than a parametric-only baseline. That is a statistical tendency, not a guarantee per sentence. Two failure modes matter. First, wrong attribution: the model generates a true-sounding claim and attaches a nearby retrieved passage that does not actually contain it, like Priya's ferry footnote. Second, partial support: the passage is on topic but does not state the specific detail, number, or date in the answer. Retrieval narrows the model's attention to relevant text, but the generator still produces tokens, and nothing in the standard pipeline forces each sentence to be entailed by its cited chunk. Provenance was explicitly named as an open research problem in the RAG paper, and it remains a place where careful engineering is needed.",
-        "application": "In practice, treat citations as claims to test, not decorations. If you build a RAG feature, add an evaluation step: sample generated answers, and for each cited sentence check whether the cited chunk entails it, either manually for a small set or with an entailment-checking model at scale. Log retrieval scores and which chunks were used per token or per sentence so you can audit mismatches. When a user reports a wrong answer, trace it to the chunk and ask whether retrieval failed (wrong document) or generation failed (right document, unsupported claim), because the fixes differ: better indexing and queries versus stricter prompting or constrained generation.",
-        "exercise": "Set a two-minute timer. Take any RAG-powered assistant you use, ask it a factual question, and pick one citation. Open the cited source and search for the specific claim in the answer. Note whether the source states the claim exactly, partially, or not at all. Write down which failure mode you observed, if any.",
-        "question": "In a RAG system, why does a citation appearing next to an answer not guarantee the answer is supported by that source?",
-        "answer": "Because retrieval and generation are separate steps: the retriever fetches plausible passages, and the generator produces text that is only statistically influenced by them. Nothing in the standard pipeline enforces that each generated sentence is entailed by its cited passage, so citations can be misattributed or only partially supportive and must be verified.",
-        "limits": "The library analogy understates the scale problem: Priya cited three folders, while a RAG system may retrieve from millions of documents and generate thousands of answers a day, so manual checking does not scale. The analogy also implies a single correct source per claim, but real questions can have multiple valid supports, and judging entailment is itself a hard, sometimes subjective task.",
-        "source_ids": [
-          "paper-2005.11401",
-          "paper-2002.08909"
-        ]
-      },
-      "news": {
-        "title": "Recent developer-relevant items",
-        "overview": "Three recent items from the supplied sources: a Google pilot for using AI Ultra plans in third-party coding agents, an Anthropic research post on using pretraining loss to pace frontier AI progress, and OpenAI's housing financing commitment in San Francisco. Only the first is a product change developers can act on directly; the other two are included because they were supplied as recent sources.",
-        "items": [
-          {
-            "headline": "Google AI Ultra subscribers can connect Gemini 4 models to third-party coding agents in a 30-day pilot",
-            "what_happened": "A Google blog post dated December 9, 2026 announces a pilot running through January 9, 2027. Google AI Ultra subscribers with personal accounts get a separate monthly allowance to use Gemini 4 models (Neon, Carbon, Hydrogen, and Gemini 3.5 Flash-Lite) inside listed third-party coding agents: Amp, fx from Vercel, Hermes Agent, omp, OpenClaw, OpenCode, and Pi. Google says the allowance does not affect usage limits in Google Antigravity, the Gemini app, or Google AI Studio, and that the connection grants inference-only permissions without access to Gmail, Drive, billing, or API keys. Individual subscribers and family plan managers with @gmail.com accounts are eligible; Workspace, Education, Business, Pro, and Plus plans are not. Google notes apps may charge for their own optional features and that supported apps, models, and limits may change.",
-            "why_it_matters": "For developers, this is a billing-and-access integration: you can point an agent you already use at Google-hosted models without managing a separate API key, and switch back to an API key when the allowance runs out. A useful analogy is a transit pass that works on partner bus lines: the pass is yours, but each partner sets its own rules. The practical use case is trying frontier models inside an agent like OpenCode or Amp for a month before committing to a paid API setup.",
-            "takeaway": "This is a time-limited pilot, not a permanent plan tier, and eligibility is narrow. Before connecting, verify that your agent appears on Google's officially listed eligible apps, check whether your account type qualifies, and read how the app itself handles the inference-only permission; Google explicitly warns that reusing an Antigravity login or unofficial plugins in third-party apps violates Antigravity's Terms of Service.",
-            "source_ids": [
-              "news-24af17d4f6e9"
-            ]
-          },
-          {
-            "headline": "Anthropic shares its pretraining loss curve and argues loss alone is a flawed pacing metric",
-            "what_happened": "An Anthropic research post by Jared Kaplan, dated December 4, 2026, responds to OpenAI's earlier publication of its pretraining loss trend. Anthropic publishes its own loss curve and argues that while loss is a useful forecasting tool, it has three drawbacks as the basis for safety-related pacing limits: it misses capability gains from large-scale RL (citing examples where similar losses corresponded to different capability-index scores), it can be gamed, and limiting only pretraining would push labs to scale RL instead. Anthropic also notes its loss figures are measured on its own codebase and datasets, so they are not comparable across labs, and states that most Claude models released this year were trained with less than 1e26 FLOPs.",
-            "why_it_matters": "This is a research and policy discussion, not a product release, and my summary is interpretation of the published excerpt. For developers, the relevant lesson is methodological: single aggregate metrics, whether loss or benchmark composites, hide important variation, and the same caution applies to how you evaluate your own models and RAG pipelines. The post is also a rare example of a lab publishing internal training metrics, which matters for anyone tracking how frontier capability claims are evidenced.",
-            "takeaway": "The loss numbers across labs are explicitly not comparable because datasets and units differ, and the capability index has its own saturation problems. Before citing these curves as evidence of anything, inspect the paper's own caveats about measurement settings and note that the excerpt is a partial article, not the full text.",
-            "source_ids": [
-              "news-a01aee818330"
-            ]
-          },
-          {
-            "headline": "OpenAI commits up to $100 million in loans for San Francisco housing construction",
-            "what_happened": "An OpenAI post dated December 10, 2026 describes a commitment of up to $100 million in loans to the SF Housing Catalyst Fund, led by the Housing Accelerator Fund with City support, aimed at providing lower-cost financing so stalled housing projects can begin construction. The first planned investment is $30 million for Mercy Housing California to build affordable senior housing on Treasure Island. The post also mentions prior support for two California ballot measures in November 2026 and parallel programs for local businesses and digital skills.",
-            "why_it_matters": "This is a corporate philanthropy and financing announcement rather than a technology development; it is included because it was supplied as a recent source. Its relevance to developers is indirect, mainly as context on how AI companies are deploying capital in their home regions. The concrete mechanism is debt financing to move already-approved projects past high construction and financing costs, per the post's own description.",
-            "takeaway": "The figures are commitments and plans, not completed housing, and the descriptions come from the companies and partners involved, which are interested parties. Before treating the impact as established, look for independent reporting on how much of the fund is actually deployed and what gets built.",
-            "source_ids": [
-              "news-41662e5aecd5"
-            ]
-          }
-        ],
-        "exercise": "Set a two-minute timer. Pick the Google pilot item and open the original blog post. Confirm three things from the primary source, not from summaries: the pilot's end date, which account types are excluded, and what permissions connecting your plan does and does not grant. This practice of checking primary sources against summaries is the same citation-checking habit from this lesson's knowledge pill.",
-        "question": "The Anthropic post says pretraining loss is not comparable between OpenAI and Anthropic. Why does that matter when reading headlines about either lab's curve?",
-        "answer": "Because each lab measures loss on its own datasets and codebase, so the absolute values and scales differ; only within-lab patterns are meaningful. Comparing the two labs' loss numbers directly, as some headlines might, would be an unsupported claim, which is exactly the kind of citation mismatch this lesson warns about."
-      },
-      "usage": {
-        "prompt_tokens": 5957,
-        "completion_tokens": 2336,
-        "total_tokens": 8293,
-        "prompt_tokens_details": {
-          "cached_tokens": 0
-        },
-        "completion_tokens_details": {
-          "accepted_prediction_tokens": null,
-          "reasoning_tokens": 33,
-          "rejected_prediction_tokens": null
-        }
-      },
-      "sources": [
-        {
-          "id": "paper-2005.11401",
-          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
-          "url": "https://arxiv.org/abs/2005.11401",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "paper-2002.08909",
-          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
-          "url": "https://arxiv.org/abs/2002.08909",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "news-24af17d4f6e9",
-          "title": "Try your Google AI Ultra plan in eligible coding agents",
-          "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/",
-          "publisher": "blog.google",
-          "published_at": "2026-12-09T00:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "discussion_points": 95,
-          "discovery_channel": "Hacker News link to primary source",
-          "topic": "Other"
-        },
-        {
-          "id": "news-a01aee818330",
-          "title": "Measuring model capabilities for pacing the frontier",
-          "url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
-          "publisher": "www.anthropic.com",
-          "published_at": "2026-12-04T00:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "discussion_points": 187,
-          "discovery_channel": "Hacker News link to primary source",
-          "topic": "Agents"
-        },
-        {
-          "id": "news-41662e5aecd5",
-          "title": "Investing in San Francisco",
-          "url": "https://openai.com/index/investing-in-san-francisco-housing",
-          "publisher": "OpenAI",
-          "published_at": "2026-12-10T15:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "topic": "RAG"
-        }
-      ],
-      "id": "db99bd66231f4377"
-    },
-    {
-      "date": "2026-12-13",
-      "timezone": "America/New_York",
-      "created_at": "2026-12-14T02:30:27.915506+00:00",
-      "topic": "RAG",
-      "language": "te",
-      "concept": "Why citations need checking",
-      "news_window": "recent",
-      "source_warnings": [],
-      "router_engine": "TF-IDF + logistic regression",
-      "schema_version": 1,
-      "task": "daily_pills",
-      "status": "draft",
-      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
-      "generation_method": "fireworks",
-      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
-      "knowledge": {
-        "title": "RAG citations ఎందుకు తనిఖీ చేయాలి: retrieval అంటే proof కాదు",
-        "summary": "Retrieval-Augmented Generation (RAG) మోడల్స్ సమాధానాలతో పాటు sources ఇస్తాయి, కానీ retrieval జరిగిందంటే ఆ source నిజంగా ఆ claim కి support చేస్తుందని కాదు. Citations ఎప్పుడూ verify చేయాలి.",
-        "story": "ఒక ఊరిలో లైబ్రరీ అసిస్టెంట్ ఉన్నాడు. నువ్వు 'మా ఊరి జనాభా ఎంత?' అని అడిగితే, అతను వెంటనే ఒక పుస్తకం తీసి మీకు ఇస్తాడు: 'ఇది చూడు, ఈ పుస్తకంలో ఉంది.' నువ్వు పుస్తకం తెరిచి చూస్తే — అది 1991 census report. అసిస్టెంట్ అబద్ధం చెప్పలేదు; అతను నిజంగా ఒక పుస్తకాన్ని retrieve చేశాడు. కానీ ఆ పుస్తకం పాతది, సమాధానం తప్పుగా ఉంది. మరోసారి అడిగితే అతను వేరే పుస్తకం తీస్తాడు — సరైన పేజీ కాకపోవచ్చు, సరైన chapter కాకపోవచ్చు. పుస్తకం చేతిలో ఉంది అనేది 'సమాధానం ఆ పుస్తకంలో ఉంది' అని కాదు.",
-        "connection": "ఈ కథలో అసిస్టెంట్ = retriever, పుస్తకం = retrieved document, నువ్వు చెప్పుకున్న సమాధానం = generated answer. పుస్తకం తీసుకురావడం (retrieval) ఒక step; ఆ పుస్తకంలో సరైన సమాధానం ఉందో లేదో చూడటం (verification) వేరొక step. RAG లో ఈ రెండూ వేర్వేరు భాగాలు, ఒకటి రెండింటినీ guarantee చేయదు.",
-        "explanation": "RAG అనే idea మొదటి పేపర్ (Lewis et al., 2020) ప్రకారం: ఒక pre-trained seq2seq మోడల్ (parametric memory) తో ఒక dense vector index (non-parametric memory, ఉదా: Wikipedia) ని neural retriever తో కలిపి generation చేయడం. ఇది knowledge-intensive tasks లో మెరుగైన results ఇస్తుంది, మరియు provenance (ఎక్కడి నుంచి వచ్చిందో చూపించడం) అనే open problem ని partially address చేస్తుంది. REALM పేపర్ కూడా ఇదే సూటిపోవడం చూపిస్తుంది: knowledge ని parameters లో implicit గా store చేయకుండా, retriever తో explicit documents నుంచి తీసుకుంటే interpretability, modularity లాంటి benefits వస్తాయి. కానీ రెండు పేపర్లలోనూ గమనించాల్సిన point: retrieval అనేది relevance ఆధారంగా పనిచేసే mechanism — అది factual correctness కి guarantee ఇవ్వదు. Retriever తప్పుగా లేదా పాత documents ని కూడా తీసుకురావచ్చు; generator ఆ documents లో లేని విషయాలను కూడా కల్పించి చెప్పే risk ఉంది. అందుకే citation కనిపించినప్పుడల్లా 'retrieval జరిగింది, కాబట్టి నిజం' అనుకోకూడదు. Citation అంటే 'ఇక్కడి నుంచి తీసుకున్నాను' అనే pointer మాత్రమే; ఆ pointer సరైన claim కి point చేస్తుందో చూడటం మన బాధ్యత.",
-        "application": "మీరు internal docs మీద RAG chatbot build చేస్తున్నారనుకోండి. Practical approach: (1) ప్రతి answer తో source chunks ని UI లో చూపించండి, (2) కనీసం sample queries మీద manually చెక్ చేయండి — answer లోని ప్రతి claim ఆ chunk లో నిజంగా ఉందా, (3) retrieval quality ని విడిగా measure చేయండి — సరైన document retrieve అవుతుందో లేదో చూసే test set పెట్టుకోండి. ఇలా చేస్తే 'citation ఉంది కాబట్టి trustworthy' అనే భ్రమ నుంచి తప్పించుకోవచ్చు.",
-        "exercise": "రెండు నిమిషాల exercise: మీకు తెలిసిన ఏదైనా RAG tool లేదా AI search product తీసుకోండి. ఒక సారాంశ ప్రశ్న అడగండి (ఉదా: 'X ఎలా పనిచేస్తుంది?'). వచ్చిన citation ఒక్కింటినైనా తెరిచి, answer లోని ఒక specific claim ఆ source లో అక్షరాలా లేదా అర్థంలో ఉందో గుర్తించండి. Match అయితే, మరో claim తో repeat చేయండి. ఒక claim కూడా source లో లేకపోతే — అదే ఈ lesson యొక్క point.",
-        "question": "RAG సిస్టమ్ ఒక answer తో పాటు source document ని cite చేస్తే, ఆ citation ఏమి guarantee చేయదు?",
-        "answer": "ఆ source లో answer లోని claims నిజంగా ఉన్నాయని guarantee చేయదు. Citation retrieval జరిగిందని మాత్రమే చూపిస్తుంది; claim-source match ని విడిగా verify చేయాలి.",
-        "limits": "ఈ analogy కి పరిమితి: లైబ్రరీ అసిస్టెంట్ పుస్తకం చదవడం మానేస్తాడు, కానీ RAG generator ఆ document ని చదివి దాని ఆధారంగా కొత్త వాక్యాలు generate చేస్తుంది — అంటే hallucination risk అసిస్టెంట్ కంటే ఎక్కువ. అలాగే ఇక్కడ చెప్పినవి 2020 నాటి పేపర్ల ఆధారంగా; నేటి RAG systems లో reranking, verification steps లాంటి improvements ఉండవచ్చు, కానీ అవి కూడా verification అవసరాన్ని పూర్తిగా తొలగించవు.",
-        "source_ids": [
-          "paper-2005.11401",
-          "paper-2002.08909"
-        ]
-      },
-      "news": {
-        "title": "ఈ వారం AI news: coding agents, model pacing, SF housing",
-        "overview": "ఈ రోజు మూడు recent items ఉన్నాయి: Google AI Ultra plan ని third-party coding agents లో వాడే pilot, Anthropic pretraining loss మీద ఒక research post, మరియు OpenAI San Francisco housing కి financial commitment. మూడింటిలోనూ publisher claims vs. మన interpretation ని వేరు చేసుకుంటాము.",
-        "items": [
-          {
-            "headline": "Google AI Ultra subscribers కి third-party coding agents లో Gemini 4 access pilot",
-            "what_happened": "Google blog (Dec 9, 2026) ప్రకారం, Google AI Ultra subscribers తమ personal plan ని Amp, fx (Vercel), Hermes Agent, omp, OpenClaw, OpenCode, Pi లాంటి third-party coding agents లో connect చేసుకోవచ్చు. ఇది Jan 9, 2027 వరకు ఉండే 30-day pilot; separate monthly allowance ఇస్తారు, Google Antigravity/Gemini app limits మీద impact లేదు. Connection అనేది inference-only permissions మాత్రమే — Gmail, Drive, API keys access ఇవ్వదు. Individual @gmail.com Ultra subscribers కి మాత్రమే; Workspace, Business, Pro plans eligible కాదు.",
-            "why_it_matters": "Developer కోసం అర్థం: మీ subscription ఉన్న మోడల్స్ ని మీకు ఇష్టమైన agent tool లో వాడవచ్చు — ప్రతి tool కి విడిగా API billing setup చేయకుండా. Analogy: ఒక gym membership తో అన్ని branch locations లో workout చేయగలగడం లాంటిది, ప్రతి branch కి కొత్త membership కావాల్సిన బదులు. ఇదారినా universal breakthrough కాదు — పరిమిత కాలం, పరిమిత plans, పరిమిత apps ఉన్న pilot.",
-            "takeaway": "ప్రధాన limitation: pilot period, eligible plans, supported apps అన్నీ మారవచ్చు అని Google స్వయంగా చెప్పింది. Try చేసే ముందు: మీ plan type eligible కాదో, మీ ఉపయోగించే agent officially listed apps లో ఉందో, మరియు monthly allowance మీ workload కి సరిపోతుందో చూడండి. Commercial/work code కి paid Gemini API key అని Google సూచించింది.",
-            "source_ids": [
-              "news-24af17d4f6e9"
-            ]
-          },
-          {
-            "headline": "Anthropic: pretraining loss అనే metric తో AI progress ని pace చేయడం గురించి",
-            "what_happened": "Anthropic research post (Jared Kaplan, Dec 4, 2026) OpenAI Chief Scientist ముందు propose చేసిన idea కి response గా వచ్చింది: labs pretraining loss ఆధారంగా shared limits పెట్టుకోవచ్చు. Anthropic తమ స్వంత loss curve publish చేసింది. కానీ post లోనే మూడు drawbacks చెప్పారు: loss లో RL-driven capability gains కనిపించవు (GPT-4o, o1, o3 లకు loss దాదాపు ఒకటే ఉండి AECI scores పెరిగాయి), loss ని game చేయడం సులభం, మరియు loss-only limits labs ని ఎక్కువ RL వైపు push చేయవచ్చు.",
-            "why_it_matters": "Developer కోసం everyday lesson: ఏ single metric అయినా partial picture ఇస్తుంది. మీ మోడల్ evals లో కూడా ఇదే వర్తిస్తుంది — ఒక benchmark score మెరుగైతే మోడల్ overall మెరుగయిందని కాదు. Analogy: ఒక student కి ఒకే subject లో marks చూస్తే overall ability తెలియదు. Loss vs. capability index వంటి aggregate measures మధ్య తేడా అర్థం చేసుకోవడం useful.",
-            "takeaway": "Limitation: ఇది research opinion piece — loss curves లాగే datasets, units lab-to-lab compare చేయలేమని post స్వయంగా స్పష్టంగా చెప్పింది. ఈ post ని చదివే ముందు: ఇది Anthropic యొక్క position అని, ECI/AECI benchmarks కూడా saturate అవుతున్నాయని, మరియు ఇది policy కాదు research discussion అని గుర్తుంచుకోండి.",
-            "source_ids": [
-              "news-a01aee818330"
-            ]
-          },
-          {
-            "headline": "OpenAI San Francisco housing కి $100M వరకు loans commit చేసింది",
-            "what_happened": "OpenAI announcement (Dec 10, 2026) ప్రకారం, SF Housing Catalyst Fund (Housing Accelerator Fund lead చేస్తున్నది) కి up to $100M loans commit చేసింది. ఇది housing projects కి lower-cost financing ఇచ్చి construction start చేయించడమే లక్ష్యం. మొదటి investment: Mercy Housing California కి Treasure Island మీద senior affordable homes కోసం $30M. ఇది loan commitment — donation కాదు, మరియు ఇది AI product/technology news కాదు.",
-            "why_it_matters": "Developer relevance పరిమితం, కానీ context గా: AI companies పెద్ద capital తో local policy లో ప్రభావం చూపుతున్నాయి — మీ నివసించే city లో ఇలాంటి initiatives గురించి తెలుసుకోవడం useful. Analogy: ఒక పెద్ద employer తన ఊరి infrastructure లో invest చేయడం లాంటిది; అది దాని core product కి సంబంధించినది కాదు.",
-            "takeaway": "Limitation: 'up to $100M' అంటే మొత్తం ఇచ్చిన డబ్బు కాదు — commitment. ఇది OpenAI యొక్క స్వంత announcement; independent verification ఈ source లో లేదు. Try/evaluate చేసే ముందు inspect చేయాల్సింది ఏమిటంటే: HAF మరియు City యొక్క separate statements, మరియు ఇది loans (repay అయ్యేవి) అని గుర్తించడం.",
-            "source_ids": [
-              "news-41662e5aecd5"
-            ]
-          }
-        ],
-        "exercise": "రెండు నిమిషాల source-check exercise: మూడు items లో ఒకదానిని ఎంచుకోండి. ఆ source లో publisher తన product/claim ని ఏ విధంగా describe చేసిందో ఒక వాక్యంలో రాయండి. తర్వాత అదే claim లో publisher స్వయంగా చెప్పిన limitation లేదా eligibility restriction ఒకటి గుర్తించండి. ఇది claims vs. caveats ని వేరు చేయడం practice చేస్తుంది.",
-        "question": "Google AI Ultra pilot లో connection అనేది ఏ apps కి ఏ permissions ఇస్తుంది, ఏవి ఇవ్వదు?",
-        "answer": "Inference-only permissions (Gemini model requests run చేయడానికి) మాత్రమే ఇస్తుంది; Gmail, Google Drive, Google Chat, Gemini app chats, Cloud Billing, లేదా Gemini API keys కి access ఇవ్వదు — Google blog ప్రకారం."
-      },
-      "usage": {
-        "prompt_tokens": 5957,
-        "completion_tokens": 7353,
-        "total_tokens": 13310,
-        "prompt_tokens_details": {
-          "cached_tokens": 0
-        },
-        "completion_tokens_details": {
-          "accepted_prediction_tokens": null,
-          "reasoning_tokens": 41,
-          "rejected_prediction_tokens": null
-        }
-      },
-      "sources": [
-        {
-          "id": "paper-2005.11401",
-          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
-          "url": "https://arxiv.org/abs/2005.11401",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "paper-2002.08909",
-          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
-          "url": "https://arxiv.org/abs/2002.08909",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "news-24af17d4f6e9",
-          "title": "Try your Google AI Ultra plan in eligible coding agents",
-          "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/",
-          "publisher": "blog.google",
-          "published_at": "2026-12-09T00:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "discussion_points": 95,
-          "discovery_channel": "Hacker News link to primary source",
-          "topic": "Other"
-        },
-        {
-          "id": "news-a01aee818330",
-          "title": "Measuring model capabilities for pacing the frontier",
-          "url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
-          "publisher": "www.anthropic.com",
-          "published_at": "2026-12-04T00:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "discussion_points": 187,
-          "discovery_channel": "Hacker News link to primary source",
-          "topic": "Agents"
-        },
-        {
-          "id": "news-41662e5aecd5",
-          "title": "Investing in San Francisco",
-          "url": "https://openai.com/index/investing-in-san-francisco-housing",
-          "publisher": "OpenAI",
-          "published_at": "2026-12-10T15:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "topic": "RAG"
-        }
-      ],
-      "id": "2acb66b20d38d94a"
-    },
     {
       "date": "2026-12-15",
       "timezone": "America/New_York",
@@ -4000,6 +3736,270 @@
         }
       ],
       "id": "b6c2112a91584670"
+    },
+    {
+      "date": "2026-12-29",
+      "timezone": "America/New_York",
+      "created_at": "2026-12-29T18:54:23.581194+00:00",
+      "topic": "RAG",
+      "language": "en",
+      "concept": "Why citations need checking",
+      "news_window": "recent",
+      "source_warnings": [],
+      "router_engine": "TF-IDF + logistic regression",
+      "schema_version": 1,
+      "task": "daily_pills",
+      "status": "draft",
+      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
+      "generation_method": "fireworks",
+      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
+      "knowledge": {
+        "title": "Why citations need checking: RAG gives provenance, not proof",
+        "summary": "Retrieval-Augmented Generation (RAG) lets a language model fetch documents and cite them, which makes answers more factual and traceable. But a citation only shows where an answer came from — it does not guarantee the answer is correct. This pill explains why retrieved sources must still be verified, using a library-clerk story, and how to build checking into your RAG pipeline.",
+        "story": "Imagine a huge library with a clerk at the front desk. The clerk has read many books over the years, but her memory is fuzzy — she sometimes blends details from different books. To help, the library installs a system: when you ask a question, a runner fetches a few relevant pages, and the clerk answers using those pages, telling you which book she used. One day you ask, \"What year did the town bridge open?\" The runner brings back a page from the town history book, and the clerk confidently says, \"1911 — see the town history.\" You check the page: it actually says 1917. The clerk had skimmed the page, mixed it with a half-remembered fact, and still cited the book. The citation was real; the answer was wrong. The runner found the right shelf; the clerk still had to read it correctly — and you still had to look.",
+        "connection": "In RAG, the runner is the retriever: a dense vector index of documents (in the original RAG paper, Wikipedia) searched by a pre-trained neural retriever. The clerk is the generator: a pre-trained seq2seq language model that conditions its output on the retrieved passages. The citation is the provenance — the pointer to the passage the model used. The RAG paper's authors explicitly note that providing provenance for decisions was a key motivation, and found RAG models generate more specific, diverse, and factual language than a parametric-only baseline. REALM similarly shows that retrieving and attending over documents gives interpretability and modularity benefits: you can see which documents the model attended over. But interpretability is not correctness. The generator can still misread a passage, blend it with parametric knowledge, or cite a passage that only partially supports the claim.",
+        "explanation": "Three failure modes explain why citations need checking. First, grounding errors: the model reads the passage but gets the detail wrong, like the clerk's 1911 vs 1917. Second, partial support: the cited passage supports part of the answer but not all of it, and the model papers over the gap. Third, retrieval errors: the retriever surfaces plausible-looking but wrong documents, and the model faithfully cites the wrong source. RAG reduces hallucination by giving the model explicit, non-parametric memory to consult, and it makes errors auditable because you can trace answers to passages. Auditability is the real gift — it converts \"trust me\" into \"check this,\" which is a much better position than a purely parametric model, but it is not the same as being right.",
+        "application": "In a production RAG system, treat citations as a verification interface, not a trust signal. Show retrieved passages alongside answers (or on hover) so users can spot-check. For high-stakes domains, add an automated checking step: a second model pass that verifies each claim against its cited passage, or extractive highlighting that maps answer spans to source spans. Log retrieval scores and which passages were used, so when an answer is wrong you can diagnose whether the retriever or the generator failed. When you evaluate, measure faithfulness (does the answer match the cited passages?) separately from relevance (did retrieval find the right documents?) — a system can be strong on one and weak on the other.",
+        "exercise": "Take any RAG-style answer with a citation (from your own tool, a chatbot, or a search assistant). Spend two minutes: open the cited source and check one specific fact — a number, date, or name — against the passage. Note whether the passage fully supports the claim, partially supports it, or contradicts it. Repeat once if time allows. You are training the habit of treating citations as starting points for verification.",
+        "question": "A RAG system cites a Wikipedia passage for its answer. What does that citation guarantee, and what does it not guarantee?",
+        "answer": "It guarantees provenance: you can see which passage the model drew on, making the answer auditable. It does not guarantee correctness — the model may have misread the passage, only partially supported the claim, or retrieved the wrong document in the first place. The citation must still be checked.",
+        "limits": "The library-clerk analogy understates one thing: real retrievers and generators are statistical, not deliberate. The clerk can be said to \"misread\"; the model has no reading intention, just learned patterns that correlate with correct reading most of the time. The analogy also suggests the runner and clerk are separate people, when in RAG the retriever and generator are trained together (end-to-end), so their failures can be entangled in ways the story hides. Finally, the story implies checking is easy; in practice, verifying claims against long passages is itself skilled work.",
+        "source_ids": [
+          "paper-2005.11401",
+          "paper-2002.08909"
+        ]
+      },
+      "news": {
+        "title": "Safeguards, science teams, and why provenance matters this month",
+        "overview": "Three recent items from AI labs touch on controlling what models can do — from blocking AI research assistance to restricting cryptanalysis — plus a new scientific research initiative. Each is a publisher claim about their own product; treat it as such and verify before relying on it.",
+        "items": [
+          {
+            "headline": "Mistral launches Discovery team for open, science-focused AI",
+            "what_happened": "Mistral AI announced Mistral Discovery, a research team combining domain scientists, AI researchers, and engineers, working with partners including CNRS, INRIA, and CERN. The post describes work on physics-aware neural architectures for simulating materials, an interactive WebGPU physics visualizer built with Mistral 5 Flash, and benchmark claims that its open-weight models lead on physics and math benchmarks such as CritPt and RiemannBench. It also reports low-cost results on competition math and plans for an open mathematical dataset.",
+            "why_it_matters": "For developers, the interesting claim is not the benchmarks but the workflow example: a PhD student going from a paper describing an algorithm to a working, interactive simulation tool using a coding assistant. That pattern — paper to prototype — is something most teams can attempt today. The benchmark tables come from the publisher itself (some via a third-party leaderboard harness, per the post), so treat the rankings as claims to reproduce, not settled facts. Analogy: this is a lab announcing a new research program, like a company opening a Bell Labs-style group — the announcement describes intent and early results, not proven, widely adopted tools.",
+            "takeaway": "Benchmark scores in a vendor blog post are marketing-adjacent claims. Before trying the models, inspect the evaluation harness details (the post names Surge Terminus 2 for one run), whether results were independently reproduced, and the contamination controls described. Note this is a December 22, 2026 announcement — recent, not breaking news today.",
+            "source_ids": [
+              "news-3e5bf4c21d68"
+            ]
+          },
+          {
+            "headline": "Anthropic expands safeguards blocking Claude's help with LLM pretraining research",
+            "what_happened": "Anthropic announced that, starting with its next Opus model, it will block user requests related to LLM pretraining (data, tokenizers, architectures, optimizers, scaling), with blocked work falling back to an earlier model. It also made training-time changes intended to slow how much each released model improves at LLM R&D. The post frames these as measures against rapid spread of \"compute multipliers\" — algorithmic improvements that reduce training compute — and cites risks including dangerous model proliferation and competitive pressure. Anthropic acknowledges the blocks are imperfect, may cause false positives, and that its internal research models are not limited this way.",
+            "why_it_matters": "If you build ML tooling or do adjacent research, requests that merely look like LLM training work could be flagged or silently routed to an older model, changing your results. The publisher states blocks will be visible and that API developers can opt in to fallback behavior — worth verifying in the actual API documentation when it ships. The post also admits a past safeguard once weakened responses without telling users, which it calls the wrong choice; that history is a reason to check how the new safeguards behave in practice rather than trusting the description.",
+            "takeaway": "Key limitation: the safeguards are classifier-like and will misfire, and Anthropic's own internal models are exempt, which the company acknowledges looks like a double standard. Before building on Claude for ML-adjacent work, inspect the published block categories, test borderline prompts, and confirm fallback visibility in your API version.",
+            "source_ids": [
+              "news-d6aa18c5f02f"
+            ]
+          },
+          {
+            "headline": "Google DeepMind adds cryptanalysis safeguards to Gemini",
+            "what_happened": "Google DeepMind announced a policy update and safeguards rolling out on its latest Gemini models (named Carbon and Neon in the post) intended to prevent using the models to break widely used cryptographic schemes or weaken hardness assumptions. The post cites recent progress in AI-assisted cryptanalysis and a December 2 government advisory urging migration to post-quantum encryption. It states defensive security work, education, and proof-checking remain supported, and acknowledges the guardrails may cause unnecessary refusals.",
+            "why_it_matters": "If you do security engineering, this matters practically: work like porting code to post-quantum cryptography is explicitly described as still allowed, but nearby requests — analyzing a cipher, discussing attack complexity — could trip a false positive. The safeguards are dual-use filters, and the publisher itself says refusals will sometimes be wrong. Analogy: it is like a bank refusing to discuss lock-picking even with locksmiths — the line between defender and attacker questions is genuinely hard to draw automatically.",
+            "takeaway": "The claim that safeguards affect \"a limited number of very specific requests\" is the publisher's expectation, not a measured rate. Before relying on Gemini for security work, test your actual workflows, check the updated Prohibited Use Policy text, and know what the refusal path looks like for your use case.",
+            "source_ids": [
+              "news-a696edd28276"
+            ]
+          }
+        ],
+        "exercise": "Pick one of the three items and spend two minutes on source-checking: open the primary link, find one quantitative claim (a benchmark score, a cost figure, a policy scope statement), and note whether the publisher names the measurement method or third-party verification. Write down one question you would need answered before depending on this product.",
+        "question": "Two of these announcements restrict what models will help with. What should a developer check before trusting a vendor's description of its own safeguards?",
+        "answer": "Check the actual policy text and documentation, test representative prompts from your real workload to measure false-positive behavior, confirm whether fallbacks or refusals are visible to users, and note that publisher claims about scope and accuracy are self-reported — independent verification is usually absent at launch."
+      },
+      "usage": {
+        "prompt_tokens": 6517,
+        "completion_tokens": 2376,
+        "total_tokens": 8893,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": null
+        }
+      },
+      "sources": [
+        {
+          "id": "paper-2005.11401",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "url": "https://arxiv.org/abs/2005.11401",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "paper-2002.08909",
+          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+          "url": "https://arxiv.org/abs/2002.08909",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "news-3e5bf4c21d68",
+          "title": "Mistral Discovery: Frontier AI in the hands of scientists",
+          "url": "https://mistral.ai/news/mistral-discovery/",
+          "publisher": "mistral.ai",
+          "published_at": "2026-12-22T12:00:42+00:00",
+          "evidence_type": "article_excerpt",
+          "discussion_points": 1597,
+          "discovery_channel": "Hacker News link to primary source",
+          "topic": "Agents"
+        },
+        {
+          "id": "news-d6aa18c5f02f",
+          "title": "Expanding our safeguards on AI research",
+          "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
+          "publisher": "www.anthropic.com",
+          "published_at": "2026-12-18T00:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "discussion_points": 828,
+          "discovery_channel": "Hacker News link to primary source",
+          "topic": "Other"
+        },
+        {
+          "id": "news-a696edd28276",
+          "title": "Dedicated cryptanalysis safeguards for Gemini",
+          "url": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/",
+          "publisher": "Google DeepMind",
+          "published_at": "2026-12-27T14:50:31+00:00",
+          "evidence_type": "article_excerpt",
+          "topic": "RAG"
+        }
+      ],
+      "id": "fd38e88984078a69"
+    },
+    {
+      "date": "2026-12-29",
+      "timezone": "America/New_York",
+      "created_at": "2026-12-29T18:54:23.581194+00:00",
+      "topic": "RAG",
+      "language": "te",
+      "concept": "Why citations need checking",
+      "news_window": "recent",
+      "source_warnings": [],
+      "router_engine": "TF-IDF + logistic regression",
+      "schema_version": 1,
+      "task": "daily_pills",
+      "status": "draft",
+      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
+      "generation_method": "fireworks",
+      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
+      "knowledge": {
+        "title": "RAG లో citations ఎందుకు తనిఖీ చేయాలి",
+        "summary": "Retrieval-Augmented Generation (RAG) ఒక model కి external documents నుంచి సమాచారం తెచ్చి, ఆ ఆధారంతో answer ఇవ్వడానికి వీలు కల్పిస్తుంది. కానీ retrieved passages ఎప్పుడూ సరైనవి కావు — అందుకే citations ని ఎప్పుడూ మనం వేరే కళ్ళతో verify చేయాలి.",
+        "story": "ఊహించండి, మీరు ఒక పెద్ద library లో పనిచేసే research assistant ని hire చేశారు. ఆ assistant చాలా వేగంగా పుస్తకాలు వెతుకుతాడు, కానీ అతనికి ఒక లోపం ఉంది — అతను వెతికిన పుస్తకం నిజంగా మీ ప్రశ్నకు సంబంధించిందో లేదో ఎప్పుడూ రెండుసార్లు ఆలోచించడు. మీరు 'భారతదేశ జనాభా ఎంత?' అని అడిగితే, అతను త్వరగా ఒక geography పుస్తకం తెచ్చి, దాని నుంచి ఏదో సంఖ్య చదివి చెబుతాడు. ఆ పుస్తకం 2011 census పుస్తకం కావచ్చు, లేదా అసలు తప్పు chapter కావచ్చు. అతను చెప్పిన సమాధానం confident గా వినిపిస్తుంది, కానీ ఆ పుస్తకం మీరే తీసుకుని చూస్తేనే నిజం తెలుస్తుంది. అదే RAG system లో జరిగేది — retriever ఒక passage తెస్తుంది, generator దాని మీద ఆధారపడి answer ఇస్తుంది, కానీ ఆ passage నిజంగా సరైనదో కాదో చెప్పేది ఎవరూ లేరు.",
+        "connection": "ఈ కథలోని భాగాలు ఇలా map అవుతాయి: వేగంగా వెతికే assistant = retriever (dense vector index నుంచి documents తెచ్చే neural retriever). అతను తెచ్చిన పుస్తకం = retrieved passage. అతని నుంచి చదివి చెప్పే సమాధానం = generator యొక్క output. మీరు పుస్తకం తీసుకుని మీరే చూడటం = citation verification. పుస్తకం పాతది కావచ్చు అనే సందేహం = index లో పాత లేదా తప్పు documents ఉండవచ్చు అనే వాస్తవం.",
+        "explanation": "RAG అనే ఆలోచన రెండు ప్రసిద్ధ research papers నుంచి వచ్చింది. REALM paper ప్రకారం, language model లోపల knowledge ని parameters లో store చేయడం వల్ల ఎక్కువ facts కోసం ఎప్పుడూ పెద్ద networks కావాలి; బదులుగా ఒక retriever తో Wikipedia లాంటి corpus నుంచి documents ని retrieve చేసుకోవడం వల్ల knowledge మరింత modular గా, interpretable గా ఉంటుంది. RAG paper ఇంకా ముందుకు వెళ్ళి, pre-trained seq2seq model (parametric memory) మరియు Wikipedia యొక్క dense vector index (non-parametric memory) ని కలిపి, generation సమయంలో retrieved passages ను వాడుతుంది. ఇక్కడే ముఖ్యమైన అంశం ఉంది: ఈ papers చెప్పేది ఏమిటంటే, retrieval వల్ల provenance (సమాధానం ఎక్కడనుంచి వచ్చింది) అనే సమస్యకి ఒక దారి దొరుకుతుంది — కానీ అది సమస్య పూర్తిగా solve అయిపోయిందని కాదు. Retriever తెచ్చే passage సరైనది అనే guarantee లేదు; అది కేవలం similarity ఆధారంగా వస్తుంది. Generator ఆ passage నుంచి తప్పుగా చదవవచ్చు, లేదా passage లో లేని విషయాన్ని కూడా కల్పించవచ్చు. అందుకే citation అనేది 'నమ్మకం కోసం చూపించే చిహ్నం' కాదు — అది మనం తనిఖీ చేయవలసిన ఒక pointer. ఒక RAG system చక్కగా citation ఇచ్చినా, ఆ citation లోని source ని చదవకుండా నమ్మడం అనేది assistant చెప్పిన సంఖ్యను పుస్తకం తీసుకుని చూడకుండా నమ్మినట్టే.",
+        "application": "మీరు ఒక developer గా మీ company యొక్క internal docs మీద RAG chatbot build చేస్తున్నారనుకోండి. Practical అయ్యే పద్ధతి: ప్రతి answer తో దానికి ఆధారమైన document name మరియు section ని చూపించండి, మరియు UI లో ఆ passage ని నేరుగా చూడగలిగే link ఇవ్వండి. Evaluation చేసేటప్పుడు, model యొక్క answer ని మాత్రమే కాదు, retrieved passages ని కూడా చూసి — answer నిజంగా ఆ passage లో ఉన్న సమాచారంతో సపోర్ట్ అవుతుందో లేదో check చేయండి. ఇలా చేయడం వల్ల retriever quality లోపాలు (తప్పు documents తెచ్చడం) మరియు generator లోపాలు (passage లో లేనిది చెప్పడం) రెండింటినీ వేరు చేసి గుర్తించగలరు.",
+        "exercise": "రెండు నిమిషాల వ్యాయామం: మీకు దగ్గర్లో ఉన్న ఏదైనా RAG demo లేదా AI chat tool తీసుకోండి (లేదా మనసులో simulate చేయండి). ఒక factual ప్రశ్న అడిగి, వచ్చే answer లో citation ఉందో చూడండి. ఉంటే, ఆ citation లోని source ని తెరిచి — answer లోని ప్రతి key claim ఆ source లో నిజంగా ఉందో లేదో ఒక్కొక్కటిగా tick చేయండి. ఏ claim అయినా source లో కనపడకపోతే, అది retriever లోపమో generator లోపమో అని మీ అంచనా రాయండి.",
+        "question": "RAG system ఒక citation ఇచ్చినప్పుడు, ఆ citation అనేది సమాధానం సరైనదని రుజువు చేస్తుందా? ఎందుకు లేదు?",
+        "answer": "కాదు. Citation అనేది కేవలం ఒక pointer — సమాధానం ఏ source ఆధారంగా వచ్చిందో చూపిస్తుంది మాత్రమే. Retriever తప్పు లేదా పాత passage ని తెచ్చి ఉండవచ్చు, లేదా generator ఆ passage లో లేని విషయాన్ని చేర్చి ఉండవచ్చు. అందుకే citation లోని source ని మనం నేరుగా చదివి, answer లోని claims ఆ source తో match అవుతున్నాయో తనిఖీ చేయాలి.",
+        "limits": "ఈ analogy కి పరిమితులు ఉన్నాయి. Library assistant ఒక పుస్తకం తెచ్చి దానినుంచి చదువుతాడు, కానీ RAG లో కొన్ని formulations ఒకే answer లో వేరు వేరు tokens కి వేరు వేరు passages ను వాడగలవు — అంటే ఒక్క answer కి ఒక్క source అని ఉండదు. అలాగే, model యొక్క parametric memory (training లో నేర్చుకున్న knowledge) కూడా answer మీద ప్రభావం చూపుతుంది, కాబట్టి 'answer పూర్తిగా retrieved passage నుంచే వచ్చింది' అనే assumption ఎప్పుడూ పూర్తిగా నిజం కాదు. చివరగా, ఈ analogy retrieval యొక్క technical వివరాలు — dense embeddings, indexing — ని సూటిగా వివరించదు.",
+        "source_ids": [
+          "paper-2005.11401",
+          "paper-2002.08909"
+        ]
+      },
+      "news": {
+        "title": "ఈ వారం AI సేఫ్గార్డ్స్ మరియు ఓపెన్ సైన్స్ వార్తలు",
+        "overview": "ఈ వారం మూడు ముఖ్యమైన developments: Mistral ఒక కొత్త scientific research team ని announce చేసింది, Anthropic LLM research మీద కొత్త safeguards ప్రకటించింది, మరియు Google DeepMind Gemini కోసం cryptanalysis safeguards ప్రవేశపెట్టింది. మూడింటిలోనూ ఒకే theme కనిపిస్తుంది: ఎవరు ఏ model ని ఏ పనికి వాడగలరు అనే access మరియు నియంత్రణ ప్రశ్న. గమనిక: ఈ items అన్నీ గత రెండు వారాల్లో publish అయినవే; publisher చెప్పిన claims మరియు నా interpretation వేరు వేరుగా ఉన్నాయి.",
+        "items": [
+          {
+            "headline": "Mistral Discovery: సైన్స్ కోసం ఒక కొత్త open research team",
+            "what_happened": "Mistral AI తన blog post ప్రకారం, Mistral Discovery అనే కొత్త research team ని launch చేసింది — domain scientists, AI researchers, engineers కలిసి పనిచేసే ఒక team. వీరి లక్ష్యాలు రెండు: భౌతిక శాస్త్రం లాంటి శాస్త్రీయ సమస్యలపై research చేయడం, మరియు ఆ సమస్యలను ఉపయోగించి open models మరియు tools ని మెరుగుపరచడం. Post ప్రకారం వారు quantum matter కోసం physics-aware neural architectures పై preprints release చేశారని, CNRS, INRIA, CERN, ASML లాంటి partners తో పనిచేస్తున్నారని, మరియు వారి models కొన్ని physics/math benchmarks లో open-weight models లో lead చేస్తున్నాయని చెబుతున్నారు. వీటిలో చాలా claims publisher చెప్పినవే; వాటిని ఇంకా స్వతంత్రంగా verify చేయాలి.",
+            "why_it_matters": "Developers కి దీని అర్థం: scientific లేదా heavy-reasoning workloads కోసం open-weight options విస్తరిస్తున్నాయి. ఒక analogy తో చెప్పాలంటే — ఇది ఒక పెద్ద telescope ని public observatory లో పెట్టడం లాంటిది; ఎవరైనా వచ్చి వాడొచ్చు, కానీ దాని క్షమత (capability) publisher చూపిన figures మీద ఆధారపడి అంచనా వేయాలి. మీ use case లో physics/math reasoning ముఖ్యమైతే, ఈ open-weight models ఒక option కావచ్చు.",
+            "takeaway": "ముఖ్యమైన పరిమితి: benchmark scores మరియు cost claims అన్నీ Mistral చెప్పినవే, వారి స్వంత harness లో లేదా వారు cite చేసిన leaderboards నుంచి వచ్చినవి. Try చేసే ముందు — మీ వంతుగా మీ సొంత tasks మీద evaluate చేయండి, మరియు open-weight release యొక్క license మరియు hardware requirements ని చూడండి.",
+            "source_ids": [
+              "news-3e5bf4c21d68"
+            ]
+          },
+          {
+            "headline": "Anthropic: LLM pretraining research మీద కొత్త safeguards",
+            "what_happened": "Anthropic యొక్క post ప్రకారం, వారి తర్వాతి Opus model నుంచి LLM pretraining (data, tokenizers, architectures, optimizers, scaling) పై పనిని block చేయబోతున్నారు. అలాగే publicly released models కి training changes చేసి, వాటి LLM R&D capabilities మెరుగవడాన్ని నెమ్మాదిస్తున్నారు. కారణంగా వారు 'compute multipliers' — training కి కావాల్సిన compute ని తగ్గించే algorithmic improvements — సులభంగా వ్యాపిస్తే వచ్చే ప్రమాదాలను చూపిస్తున్నారు. Blocks visible గా ఉంటాయని, blocked work కి పాత model కి fallback ఉంటుందని చెబుతున్నారు. వారి internal research models కి ఈ limits లేవు అని కూడా ఒప్పుకున్నారు.",
+            "why_it_matters": "Developer గా, మీరు Claude ని ML పనులకు వాడుతుంటే ఇది ముఖ్యం. సాధారణ coding, non-LLM ML work (fraud detection, recommendation systems లాంటివి) target చేయబడలేదని వారు చెబుతున్నారు, కానీ LLM training కి దగ్గరగా ఉండే పనులు తప్పుగా flag అయ్యే అవకాశం ఉందని వారే ఒప్పుకున్నారు. ఒక analogy: ఇది ఒక tool rental shop కొన్ని ప్రత్యేకమైన tools ని ఇవ్వకుండా ఉండటం లాంటిది — చాలా పనులకు ప్రభావం లేదు, కానీ ఆ నిర్దిష్ట పనులు చేసేవారికి వేరే దారి వెతకాల్సి వస్తుంది.",
+            "takeaway": "ముఖ్యమైన పరిమితి: ఈ blocks perfect కావు — legitimate work flag అయ్యే అవకాశం ఉంది, మరియు training changes యొక్క పూర్తి వివరాలు public గా లేవు. Try చేసే ముందు — మీ workflow లో ఏ భాగాలు LLM training కి దగ్గరగా ఉంటాయో అంచనా వేయండి, మరియు fallback behavior మరియు API opt-in options ని వారి documentation లో చూడండి.",
+            "source_ids": [
+              "news-d6aa18c5f02f"
+            ]
+          },
+          {
+            "headline": "Google DeepMind: Gemini కు cryptanalysis safeguards",
+            "what_happened": "Google DeepMind blog post ప్రకారం, వారు Gemini models (Carbon మరియు Neon) పై safeguards rollout చేయడం ప్రారంభించారు, తద్వారా Gemini ని widely used cryptographic schemes ని break చేయడానికి వాడకూడదు. వారి Prohibited Use Policy ని update చేస్తున్నారని, ఈ నిర్ణయానికి ముందు ఒక government advisory మరియు post-quantum encryption migration కోసం ఒక industry pledge ఉన్నాయని చెబుతున్నారు. Defensive security work, post-quantum migration, మరియు academic cryptography study కి ఈ safeguards ప్రభావం చూపకూడదని వారు చెబుతున్నారు, కానీ false positives అనివార్యమని ఒప్పుకున్నారు.",
+            "why_it_matters": "Security లేదా fintech రంగంలో పనిచేసే developers కి ఇది నేరుగా సంబంధం. మీరు Gemini ని వాడి cryptography-related code రాయించాలనుకుంటే — ఉదాహరణకు post-quantum libraries కి migration — ఈ guardrails మీ requests ని అస్సలు affect చేయకూడదని DeepMind చెబుతోంది, కానీ సరిహద్దు ఎక్కడో అనేది వాడేవారికి పూర్తిగా కనబడదు. ఒక analogy: ఇది ఒక bank లో కొన్ని తలుపులకు అదనపు security guard పెట్టడం లాంటిది — సాధారణ customers కి తేడా తెలియదు, కానీ కొన్నిసార్లు సరైన వాళ్ళు కూడా ఆగిపెట్టబడవచ్చు.",
+            "takeaway": "ముఖ్యమైన పరిమితి: dual-use guardrails లో false positives ఉంటాయని DeepMind స్వయంగా చెప్పారు, మరియు ఏ requests అసలు block అవుతాయో ఖచ్చితంగా తెలియదు. Try చేసే ముందు — మీ cryptography-related use case ని ఒక చిన్న test తో పరీక్షించండి, updated Prohibited Use Policy ని చదవండి, మరియు critical security work కి ఒక fallback tool సిద్ధంగా ఉంచండి.",
+            "source_ids": [
+              "news-a696edd28276"
+            ]
+          }
+        ],
+        "exercise": "రెండు నిమిషాల source-check వ్యాయామం: మూడు news items లో ఏదైనా ఒకటి తీసుకోండి. Publisher యొక్క original post ని తెరిచి, ఈ మూడు ప్రశ్నలకు సమాధానం రాయండి: (1) ఈ claim అనేది publisher స్వయంగా చెప్పినదా, లేదా స్వతంత్రంగా verify అయినదా? (2) ఈ feature లేదా policy ఇప్పుడు అమలులో ఉందా, లేదా భవిష్యత్తులో అమలు కాబోతున్నదా? (3) మీ సొంత workflow కి దీని ప్రభావం ఏమిటి? ఈ వ్యాయామం యొక్క లక్ష్యం — publisher claims ని మీ interpretation నుంచి వేరు చేయడం అలవాటు చేయడం.",
+        "question": "Anthropic యొక్క కొత్త safeguards ప్రకారం, ఏ రకమైన పని block చేయబడుతుంది, మరియు blocked అయినప్పుడు user కి ఏం జరుగుతుంది?",
+        "answer": "Anthropic చెప్పిన ప్రకారం, వారి తర్వాతి Opus model నుంచి LLM pretraining సంబంధిత పనులు — pretraining data, tokenizers, model architectures, optimizers, scaling — block చేయబడతాయి. Block అయినప్పుడు అది user కి visible గా ఉంటుంది మరియు blocked work ని ఒక earlier Claude model మీద కొనసాగించవచ్చు. గమనిక: ఇది Anthropic చెప్పిన వివరణ మాత్రమే; అమలు ఎలా జరుగుతుందో వాడేటప్పుడు మనం స్వయంగా గమనించాలి."
+      },
+      "usage": {
+        "prompt_tokens": 6517,
+        "completion_tokens": 10746,
+        "total_tokens": 17263,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "rejected_prediction_tokens": null,
+          "reasoning_tokens": 0
+        }
+      },
+      "sources": [
+        {
+          "id": "paper-2005.11401",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "url": "https://arxiv.org/abs/2005.11401",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "paper-2002.08909",
+          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+          "url": "https://arxiv.org/abs/2002.08909",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "news-3e5bf4c21d68",
+          "title": "Mistral Discovery: Frontier AI in the hands of scientists",
+          "url": "https://mistral.ai/news/mistral-discovery/",
+          "publisher": "mistral.ai",
+          "published_at": "2026-12-22T12:00:42+00:00",
+          "evidence_type": "article_excerpt",
+          "discussion_points": 1597,
+          "discovery_channel": "Hacker News link to primary source",
+          "topic": "Agents"
+        },
+        {
+          "id": "news-d6aa18c5f02f",
+          "title": "Expanding our safeguards on AI research",
+          "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
+          "publisher": "www.anthropic.com",
+          "published_at": "2026-12-18T00:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "discussion_points": 828,
+          "discovery_channel": "Hacker News link to primary source",
+          "topic": "Other"
+        },
+        {
+          "id": "news-a696edd28276",
+          "title": "Dedicated cryptanalysis safeguards for Gemini",
+          "url": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/",
+          "publisher": "Google DeepMind",
+          "published_at": "2026-12-27T14:50:31+00:00",
+          "evidence_type": "article_excerpt",
+          "topic": "RAG"
+        }
+      ],
+      "id": "f472205e42d45960"
     }
   ]
 }
