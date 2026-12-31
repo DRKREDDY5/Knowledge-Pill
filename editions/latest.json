@@ -1,282 +1,8 @@
 {
   "schema_version": 1,
   "task": "daily_pills_collection",
-  "updated_at": "2026-12-30T23:25:14.072661+00:00",
+  "updated_at": "2026-12-31T18:52:44.797300+00:00",
   "packets": [
-    {
-      "date": "2026-12-16",
-      "timezone": "America/New_York",
-      "created_at": "2026-12-16T05:03:45.299291+00:00",
-      "topic": "RAG",
-      "language": "en",
-      "concept": "Comparing retrieved passages",
-      "news_window": "recent",
-      "source_warnings": [
-        {
-          "publisher": "Google DeepMind",
-          "reason": "ParseError"
-        }
-      ],
-      "router_engine": "TF-IDF + logistic regression",
-      "schema_version": 1,
-      "task": "daily_pills",
-      "status": "draft",
-      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
-      "generation_method": "fireworks",
-      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
-      "knowledge": {
-        "title": "Comparing Retrieved Passages in RAG",
-        "summary": "In retrieval-augmented generation (RAG), the retriever usually returns several candidate passages rather than one. Comparing those passages — for relevance, agreement, and provenance — before or during generation is what turns a pile of search results into grounded answers. This pill explains how to compare retrieved passages and why it matters.",
-        "story": "Imagine you are a librarian helping a visitor who asks, \"When was the town library founded?\" You pull three index cards. Card A, from the town's official centennial booklet, says 1923. Card B, from a local newspaper archive, says 1924. Card C, a recent blog post, repeats 1923 but cites no source. You don't just grab the first card. You compare them: Card A is authoritative and specific; Card B disagrees, so you note the conflict; Card C adds nothing new because it merely echoes Card A. You answer \"1923, per the centennial booklet — though a 1924 newspaper account exists,\" and you mention which document each claim came from. The visitor can now judge the answer for themselves.",
-        "connection": "Each index card is a retrieved passage from a vector index. The librarian's comparison step is what a RAG system asks the generator (or a reranker) to do: weigh multiple retrieved documents against each other instead of treating retrieval as a single trusted lookup.",
-        "explanation": "The original RAG formulation (Lewis et al., 2020) combines a parametric memory — a pre-trained seq2seq model — with a non-parametric memory, a dense vector index of documents accessed by a neural retriever. The retriever returns top-k passages, and the paper compares two ways of using them: one that conditions on the same retrieved passages for the whole generated sequence, and one that can attend to different passages per token. Either way, the model must implicitly compare passages: when two retrieved documents conflict, the generator has to decide which to trust or how to hedge. REALM (Guu et al., 2020) makes a related point: retrieving documents and attending over them during pre-training, fine-tuning, and inference gives interpretability and modularity benefits — you can inspect which documents influenced an answer, much like the librarian showing her cards. Practically, comparing passages means checking three things: (1) relevance — does this passage actually address the query, or does it merely share keywords? (2) agreement — do the top passages support the same facts, or do they conflict? (3) provenance — which source is more authoritative or more recent? A reranking step can score relevance before generation; a generation prompt can be structured to ask the model to cite which passage supports each claim and to flag disagreements explicitly.",
-        "application": "In a support-chatbot over internal documentation, retrieve the top five passages, then prompt the generator with instructions like: \"Answer only from the passages; cite the document title for each claim; if passages disagree, say so and prefer the more recently dated one.\" This converts silent passage comparison into an auditable behavior, and conflicting retrievals surface as visible caveats instead of confident hallucinations.",
-        "exercise": "Take any question you might ask a RAG system (for example, about your own team's docs). Spend two minutes writing down three criteria you would use to rank two hypothetical passages that give different answers — for example, source authority, publication date, and specificity to the question. Then write one sentence you would want the model to output when the two passages conflict.",
-        "question": "In RAG, what are three things to check when comparing retrieved passages, and why does checking agreement matter especially?",
-        "answer": "Relevance (does it address the query), agreement (do passages support the same facts), and provenance (which source is authoritative or current). Agreement matters because conflicting passages mean the generator must choose or hedge; ignoring conflicts leads to confident answers that silently pick one side.",
-        "limits": "The librarian analogy understates the difficulty: models do not reliably 'compare' passages the way a careful person does — they can blend conflicting text or favor whichever passage appears first or is most fluent. Also, the cited papers evaluate on open-domain QA benchmarks with Wikipedia indexes; their results do not automatically transfer to your domain, corpus quality, or prompt design. Interpretability from retrieval is partial: seeing which passages were retrieved does not prove how the model used them.",
-        "source_ids": [
-          "paper-2005.11401",
-          "paper-2002.08909"
-        ]
-      },
-      "news": {
-        "title": "Recent AI developments: coding-agent access, capability metrics, and research year in review",
-        "overview": "Three recent items: a Google pilot connecting AI Ultra plans to third-party coding agents, an Anthropic research post on using pretraining loss to pace AI progress, and Google Research's 2026 highlights roundup. Each is summarized from the supplied excerpts; the Anthropic and Google Research items are dated earlier in December 2026, not today.",
-        "items": [
-          {
-            "headline": "Google AI Ultra subscribers can connect Gemini 4 models to third-party coding agents in a pilot",
-            "what_happened": "Google announced (Dec 9, 2026) a pilot running through January 9, 2027, letting individual Google AI Ultra subscribers connect their personal plan to listed third-party coding agents — Amp, fx from Vercel, Hermes Agent, omp, OpenClaw, OpenCode, and Pi — with a separate monthly allowance for Gemini 4 models that does not affect Antigravity, Gemini app, or AI Studio limits. The connection grants inference-only permissions and, per the post, does not expose Gmail, Drive, chats, billing, or API keys. Four model tiers are offered, from Gemini 4 Carbon for long-horizon work to Gemini 3.5 Flash-Lite for low-latency tasks. Business, Workspace, Education, Pro, and family-group accounts are excluded during the pilot.",
-            "why_it_matters": "For developers, this lowers the friction of trying frontier models inside the agent you already use rather than switching tools. Analogy: it is like your gym membership letting you into partner gyms — same subscription, different location, with its own visit cap. The allowance structure means you can experiment without touching your main quotas, and fall back to a Gemini API key with included credits if you exhaust it.",
-            "takeaway": "This is a 30-day pilot with changing limits and eligibility, not a permanent entitlement. Before connecting, verify the app is on Google's officially listed partners, check that your plan type is eligible, and read what the inference-only permission actually grants in the app's settings — and note that apps may charge separately for their own features.",
-            "source_ids": [
-              "news-24af17d4f6e9"
-            ]
-          },
-          {
-            "headline": "Anthropic shares its pretraining loss curve and argues loss alone is a flawed pacing metric",
-            "what_happened": "In a Dec 4, 2026 research post, Anthropic's Jared Kaplan responds to OpenAI's proposal that labs adopt limits based on pretraining loss. Anthropic published its own loss curve (measured on its own codebase, so not comparable across labs) and lays out three drawbacks: loss misses capability gains from large-scale RL (citing AECI scores rising sharply while loss barely moved), it can be gamed, and a loss-only limit would push labs toward more RL. Anthropic still calls loss better than training compute as a capability proxy and supports shared pacing measures.",
-            "why_it_matters": "For developers, this is a useful lesson in metric design: any single number you optimize or gate on — loss, benchmarks, compute — invites Goodharting. The same trap appears in engineering, e.g., judging a RAG system only by retrieval hit-rate while ignoring answer factuality. The post also shows labs publishing self-reported curves as a transparency gesture, which is a claim, not independent verification.",
-            "takeaway": "The data is self-reported by each lab on its own datasets and scales, and the capability index discussed is partly Anthropic's internal variant. Before drawing conclusions, inspect the figures' own caveats — non-comparable scales, internal vs. public evaluation settings, and saturated benchmarks — rather than comparing curve heights across companies.",
-            "source_ids": [
-              "news-a01aee818330"
-            ]
-          },
-          {
-            "headline": "Google Research's 2026 roundup highlights agentic science tools, brain mapping, and quantum progress",
-            "what_happened": "A Dec 15, 2026 Google Research blog post reviews the year: agentic tools like Co-Scientist and ERA (both described as published in Nature) for hypothesis generation and empirical software, Deep Review for manuscript verification used on over 16,000 conference submissions and 80,000 documents, a fruit fly brain map with over 166,000 neurons, quantum results on Willow including magic-state cultivation with a claimed 40x error reduction, and Earth AI applications in disaster assessment and disease forecasting.",
-            "why_it_matters": "For developers, the relevant thread is verification tooling: Deep Review's pattern — automated review of technical documents with citations — is conceptually close to RAG with passage comparison, where an assistant must check claims against sources rather than generate freely. Similar workflows could apply to internal doc review or code-review checklists.",
-            "takeaway": "This is a self-published year-in-review summarizing many projects; the excerpt does not include the underlying papers or benchmarks. Treat the numbers (documents reviewed, error reductions) as Google's claims, and look up the primary publications — such as the cited Nature papers — before relying on any specific capability.",
-            "source_ids": [
-              "news-2cd851f0da21"
-            ]
-          }
-        ],
-        "exercise": "Pick one item above and spend two minutes opening the primary source. For the Google pilot post, check the eligibility list and what the connection permission grants; for the Anthropic post, find one caveat the authors state about their own metric; for the Google Research roundup, identify one claim that links to a primary paper. Write down one sentence on what you could and could not verify from the excerpt alone.",
-        "question": "Why should you treat a company's own blog post or year-in-review differently from an independent evaluation, and what is one concrete thing to check before acting on it?",
-        "answer": "A company post is a claim by the party with an interest in the outcome, so it is not independent verification. Concretely, check the stated limitations and eligibility or comparability caveats — for example, whether metrics are self-reported on non-comparable scales, whether a pilot's terms can change, or whether the underlying primary source is linked and accessible."
-      },
-      "usage": {
-        "prompt_tokens": 7203,
-        "completion_tokens": 2258,
-        "total_tokens": 9461,
-        "prompt_tokens_details": {
-          "cached_tokens": 0
-        },
-        "completion_tokens_details": {
-          "accepted_prediction_tokens": null,
-          "reasoning_tokens": 26,
-          "rejected_prediction_tokens": null
-        }
-      },
-      "sources": [
-        {
-          "id": "paper-2005.11401",
-          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
-          "url": "https://arxiv.org/abs/2005.11401",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "paper-2002.08909",
-          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
-          "url": "https://arxiv.org/abs/2002.08909",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "news-24af17d4f6e9",
-          "title": "Try your Google AI Ultra plan in eligible coding agents",
-          "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/",
-          "publisher": "blog.google",
-          "published_at": "2026-12-09T00:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "discussion_points": 96,
-          "discovery_channel": "Hacker News link to primary source",
-          "topic": "Other"
-        },
-        {
-          "id": "news-a01aee818330",
-          "title": "Measuring model capabilities for pacing the frontier",
-          "url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
-          "publisher": "www.anthropic.com",
-          "published_at": "2026-12-04T00:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "discussion_points": 187,
-          "discovery_channel": "Hacker News link to primary source",
-          "topic": "Agents"
-        },
-        {
-          "id": "news-2cd851f0da21",
-          "title": "Google Research 2026: Asking bold questions, accelerating breakthroughs",
-          "url": "https://research.google/blog/asking-bold-questions-accelerating-breakthroughs/",
-          "publisher": "Google Research",
-          "published_at": "2026-12-15T20:59:02+00:00",
-          "evidence_type": "article_excerpt",
-          "topic": "RAG"
-        }
-      ],
-      "id": "43a2b91ce9400e6a"
-    },
-    {
-      "date": "2026-12-16",
-      "timezone": "America/New_York",
-      "created_at": "2026-12-16T05:03:45.299291+00:00",
-      "topic": "RAG",
-      "language": "te",
-      "concept": "Comparing retrieved passages",
-      "news_window": "recent",
-      "source_warnings": [
-        {
-          "publisher": "Google DeepMind",
-          "reason": "ParseError"
-        }
-      ],
-      "router_engine": "TF-IDF + logistic regression",
-      "schema_version": 1,
-      "task": "daily_pills",
-      "status": "draft",
-      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
-      "generation_method": "fireworks",
-      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
-      "knowledge": {
-        "title": "RAGలో వెలికితీసిన passages పోల్చడం: ఏ ఆధారాన్ని నమ్మాలి?",
-        "summary": "Retrieval-Augmented Generation (RAG) systems ఒకే ప్రశ్నకు చాలా passages ని వెలికితీస్తాయి. వీటిని ఎలా పోల్చి, ఏ సమాచారాన్ని నమ్మవచ్చో తెలుసుకోవడం ఈ పాఠం లక్ష్యం. రెండు ప్రసిద్ధ పరిశోధనా పత్రాలు — RAG (Lewis et al.) మరియు REALM — retriever ఒక దానికంటే ఎక్కువ documents ఇచ్చి, model వాటిపై attention చేసి సమాధానం ఇచ్చే విధానాన్ని వివరిస్తాయి. Comparing passages అంటే: ఒకే వాదనకు అనేక మూలాలు అంగీకరిస్తున్నాయా, విభేదిస్తున్నాయా, ఏ passage ఎక్కువ సంబంధం కలిగి ఉందో చూడటం.",
-        "story": "ఒక ఊహాజనిత కథ చెప్పాలంటే: లక్ష్మి అనే లైబ్రరీ అసిస్టెంట్ ఉన్నారనుకోండి. ఒక విద్యార్థి వచ్చి 'భారతదేశ రాజధాని ఏమిటి?' అని అడిగారు. లక్ష్మి షెల్ఫ్ నుంచి మూడు పుస్తకాలు తీశారు. మొదటి పుస్తకం 2015 నాటి భౌగోళిక అట్లాస్ — 'న్యూఢిల్లీ' అని రాసి ఉంది. రెండోది పాత చరిత్ర పుస్తకం — 'కలకత్తా' అని రాసి ఉంది (బ్రిటిష్ కాలం గురించి మాత్రమే). మూడోది వంట పుస్తకం — రాజధాని గురించి ఏమీ లేదు, కానీ 'ఢిల్లీ' అనే పదం ఒక వంటకం పేర్లో ఉంది. లక్ష్మి మూడింటినీ పోల్చి చూశారు: రెండు మూలాలు ఒకే విషయం చెబుతున్నాయా? ఏది ఎక్కువ నమ్మదగినది? ఏది ప్రశ్నకు అసలు సంబంధం? ఆమె వంట పుస్తకాన్ని వదిలేసి, అట్లాస్ ఆధారంగా సమాధానం చెప్పి, 'ఇది 2015 సమాచారం' అని చెప్పారు.",
-        "connection": "ఈ కథలోని భాగాలు RAG భాగాలకు సరిపోతాయి: విద్యార్థి ప్రశ్న = user query; లైబ్రరీ = vector index లేదా corpus; లక్ష్మి తీసుకున్న మూడు పుస్తకాలు = retriever వెలికితీసిన top-k passages; పుస్తకాలను పోల్చడం = model లోని attention మరియు relevance scoring; చివరి సమాధానం + మూలం చెప్పడం = grounded generation with provenance. వంట పుస్తకంలో 'ఢిల్లీ' అనే పదం ఉండటం = keyword match కానీ సెమాంటిక్ relevance లేకపోవడం.",
-        "explanation": "RAG పేపర్ (Lewis et al., 2020) రెండు formulations ని పోల్చింది: RAG-Sequence మొత్తం generated sequence కి ఒకే set of retrieved passages వాడుతుంది; RAG-Token ప్రతి token కి వేరు వేరు passages వాడవచ్చు. రెండూ parametric memory (seq2seq model) మరియు non-parametric memory (Wikipedia dense vector index, pre-trained neural retriever) కలిపి పనిచేస్తాయి. REALM పేపర్ (Guu et al., 2020) language model pre-training లోనే latent knowledge retriever ని చేర్చి, masked language modeling ని learning signal గా వాడి, millions of documents ద్వారా backpropagate చేసే retrieval step ని pre-train చేసింది. రెండు విధానాల్లోనూ model ఒకే సమాధానానికి అనేక documents ని attend చేస్తుంది — అంటే passages మధ్య సమాచారం ఒడంబడినట్లయితే విశ్వాసం పెరుగుతుంది, విభేదిస్తే model ఎటువంటి సమాచారాన్ని ఎంచుకుంటుందో అర్థం చేసుకోవడం ముఖ్యం. REALM ఈ విధానంతో Open-domain QA benchmarks లో మునుపటి పద్ధతుల కంటే 4–16% absolute accuracy తో మెరుగ్గా పనిచేసిందని, interpretability మరియు modularity వంటి లబ్ధాలు ఉన్నాయని నివేదించింది.",
-        "application": "ప్రాక్టికల్ గా: మీ RAG pipeline లో top-5 passages వెలికితీస్తున్నప్పుడు, సమాధానం ఇచ్చే ముందు ఆ passages లో ఒకే వాదన ఉందా లేదా చెక్ చేయండి. ఒకే విషయం పై రెండు passages విభేదిస్తే (ఉదా: వేరు వేరు తేదీలు), generation prompt లో 'మూలాలు విభేదిస్తే దాన్ని చెప్పు' అనే సూచన చేర్చండి. ఇది hallucination తగ్గించడమే కాకుండా, provenance — ఏ మూలం నుంచి సమాధానం వచ్చిందో చూపడం — మెరుగుపరుస్తుంది. ఇది RAG పేపర్ గుర్తించిన open research problem లో భాగం.",
-        "exercise": "రెండు నిమిషాల వ్యాయామం: మీ సొంత ప్రశ్న ఒకటి తీసుకోండి (ఉదా: 'మా API rate limit ఎంత?'). రెండు వేరు వేరు documentation pages లో సమాధానం వెతకండి. రెండూ ఒకటే చెప్తున్నాయా? ఒకటి పాతదా? ఒకటి వేరే context గురించి మాట్లాడుతుందా? ఒక్కో passage కి (a) సంబంధం, (b) తాజాదనం, (c) నమ్మకం అనే మూడు స్కోర్లు ఇచ్చి, ఏది నమ్ముతారో రాయండి.",
-        "question": "RAG-Sequence మరియు RAG-Token formulations మధ్య ప్రధాన తేడా ఏమిటి?",
-        "answer": "RAG-Sequence మొత్తం generated sequence కి ఒకే set of retrieved passages ని condition చేస్తుంది; RAG-Token లో ప్రతి token కి వేరు వేరు passages ని వాడుకోవచ్చు.",
-        "limits": "ఈ analogy పరిమితి: లక్ష్మి లాగే కాకుండా, LLM తనకు వెలికితీసిన passages లో ఏది నమ్మవచ్చో ఎప్పుడూ స్పష్టంగా చెప్పదు — attention weights నిర్ధారణకు సరిపోవు. అలాగే retriever తప్పు passages ఇచ్చినట్లయితే, model వాటిని పోల్చలేదు, వాటి ఆధారంగా తప్పు సమాధానం ఇవ్వవచ్చు. రెండు పేపర్ల ఫలితాలు నిర్దిష్ట benchmarks పై ఆధారపడి ఉన్నాయి; మీ domain లో అవే ఫలితాలు వస్తాయని హామీ లేదు.",
-        "source_ids": [
-          "paper-2005.11401",
-          "paper-2002.08909"
-        ]
-      },
-      "news": {
-        "title": "ఈ వారం AI వార్తలు: coding agents, model pacing, Google Research",
-        "overview": "మూడు వార్తా మూలాలు అందాయి: Google AI Ultra plan ని third-party coding agents లో వాడే pilot, Anthropic లో pretraining loss ఆధారంగా frontier pacing గురించి చర్చ, మరియు Google Research 2026 సంవత్సర సమీక్ష. ఒక్కో దాని గురించి సరళంగా, publisher claims మరియు మా వివరణను వేరు చేసి చూద్దాం.",
-        "items": [
-          {
-            "headline": "Google AI Ultra subscribers కి third-party coding agents లో Gemini 4 access",
-            "what_happened": "Google blog (Dec 9, 2026) ప్రకారం, Google AI Ultra subscribers తమ personal plan తో Amp, fx from Vercel, Hermes Agent, omp, OpenClaw, OpenCode, మరియు Pi వంటి eligible third-party coding agents లో Gemini 4 models ని ప్రయత్నించేందుకు ఒక pilot ప్రారంభించింది. ఇది Jan 9, 2027 వరకు నడుస్తుంది. Subscribers కి ప్రత్యేక monthly allowance వస్తుంది; ఇది Google Antigravity, Gemini app, లేదా Google AI Studio usage limits పై ప్రభావం చూపదట. Connection inference-only permissions మాత్రమే ఇస్తుంది — Gmail, Drive, Cloud Billing లేదా API keys కి access లేదట. నాలుగు models అందుబాటులో ఉన్నాయి: Gemini 4 Neon, Carbon, Hydrogen, మరియు Gemini 3.5 Flash-Lite. Individual subscribers మరియు family plan managers మాత్రమే eligible; Workspace, Education, Business accounts మరియు AI Pro/Plus plans pilot లో చేరవు.",
-            "why_it_matters": "Developer కోసం అర్థం: మీరు ఇప్పటికే Ultra plan కలిగి ఉంటే, కొత్త API billing ఏర్పాటు చేయకుండానే మీకు ఇష్టమైన coding agent లో Gemini 4 models ప్రయత్నించవచ్చు. ఇది ఒక subscription bundling అనుభవం — ఒక సాధారణ analogy చెప్పాలంటే, ఒకే gym membership తో అనేక branch locations వాడగలగడం లాంటిది, కానీ ప్రతి branch కి ప్రత్యేక పరిమితి ఉన్నట్లు.",
-            "takeaway": "పరిమితి: ఇది 30-రోజుల pilot; supported apps, models, limits మారవచ్చని Google స్వయంగా చెప్పింది. ప్రయత్నించే ముందు: మీ plan type eligible అవుతుందో, మీరు వాడే app Google అధికారిక జాబితాలో ఉందో, మరియు sign-in screen పై partner app పేరు కనిపిస్తుందో తనిఖీ చేయండి. Unofficial plugins వాడటం Terms of Service ఉల్లంఘన కావచ్చు. Allowance అయిపోతే API key connect చేయాల్సి ఉంటుంది.",
-            "source_ids": [
-              "news-24af17d4f6e9"
-            ]
-          },
-          {
-            "headline": "Anthropic: pretraining loss తో frontier pacing గురించి చర్చ",
-            "what_happened": "Anthropic research post (Jared Kaplan, Dec 4, 2026) OpenAI Chief Scientist మునుపు ప్రచురించిన pretraining loss trend కి స్పందనగా Anthropic సొంత loss curve ని ప్రచురించింది. Publisher claim: pretraining loss (perplexity) raw LLM ల టెక్స్ట్ compression సామర్థ్యాన్ని కొలుస్తుంది, RL stage పై ఆధారపడదు, మరియు forecasting tool గా ఉపయోగపడుతుంది. కానీ pacing limit గా వాడితే మూడు లోపాలు ఉన్నాయి: RL తెచ్చిన capability gains loss లో కనిపించవు (GPT-4o, o1, o3 ల AECI scores పెరిగాయి కానీ loss దాదాపు స్థిరంగా ఉంది); loss ని game చేయవచ్చు; loss-only limit labs ని ఎక్కువ RL వైపు నెట్టవచ్చు. Anthropic తన ఈ ఏడాది frontier Claude models చాలా వరకు 1e26 FLOPs కంటే తక్కువ compute తో train చేసినట్టు పేర్కొంది.",
-            "why_it_matters": "Developer దృష్టికోణం నుంచి ఇది నేరుగా ఉపయోగకరమైన పాఠం: ఒక్క metric ఏ model quality ని పూర్తిగా కొలవదు. మీ సొంత RAG లేదా agent evaluations లో కూడా ఇదే వర్తిస్తుంది — retrieval score బాగుండగా end-to-end answer quality దెబ్బతినవచ్చు. Analogy: పాఠశాలలో ఒక్క సబ్జెక్టు marks చూసి విద్యార్థి మొత్తం సామర్థ్యాన్ని అంచనా వేయకూడనిది.",
-            "takeaway": "పరిమితి: ఇది పరిశోధనా చర్చ; loss curves ల సంఖ్యలు ప్రతి lab సొంత dataset/codebase పై కొలిచినవి, కాబట్టి labs మధ్య నేరుగా పోల్చలేమని పోస్ట్ స్వయంగా స్పష్టంగా చెప్పింది. చదివే ముందు: figures లో ఏవి internal models, ఏవి released models, మరియు AECI benchmarks saturate అవుతున్నాయనే గమనికను గమనించండి. Hacker News discussion count (187) ఒక discovery signal మాత్రమే; పోస్ట్ ఖచ్చితత్వానికి రుజువు కాదు.",
-            "source_ids": [
-              "news-a01aee818330"
-            ]
-          },
-          {
-            "headline": "Google Research 2026 సంవత్సర సమీక్ష: Co-Scientist, ERA, Deep Review మరియు quantum progress",
-            "what_happened": "Google Research blog (Dec 15, 2026) 2026 highlights ని సమీక్షించింది. Publisher claims ప్రకారం: Co-Scientist (Gemini ఆధారిత multi-agent system, Nature లో ప్రచురితమైనది) hypotheses ని generate, evaluate, refine చేస్తుంది; ERA scientists కి expert-level empirical software రాయడంలో సహాయపడుతుంది; Deep Review 16,000+ manuscripts కి pre-submission feedback ఇచ్చి, 80,000+ documents review చేసిందట. అలాగే పురుగు (fruit fly) బ్రెయిన్ map (166,000+ neurons), Willow processor పై quantum contextuality demonstration మరియు magic state cultivation తో 40x error తగ్గింపు, MIT లో on-premises quantum computer, మరియు 2029 నాటికి post-quantum cryptography migration లక్ష్యం వంటి అంశాలు ఉన్నాయి.",
-            "why_it_matters": "RAG దృష్టికోణం నుంచి Deep Review ఆసక్తికరం: ఇది technical documents ని verify చేయడం — అంటే వెలికితీసిన సమాచారాన్ని పోల్చి, విభేదాలను గుర్తించే పనినే పెద్ద ఎత్తున చేసే tool. Developer కోసం concrete use case: legal లేదా finance knowledge documents పై verification workflows ని నిర్మించాల్సిన అవసరం ఉన్నవారికి ఇది ఒక pattern చూపుతుంది.",
-            "takeaway": "పరిమితి: ఇది సంస్థ స్వయంగా రాసిన సంవత్సరాలోకి సమీక్ష — promotional tone సహజం; ఫలితాలు (ఉదా: 80,000 documents) స్వతంత్రంగా verify చేయబడలేదు. ప్రయత్నించే ముందు: Deep Review లేదా ERA యొక్క అసలు Nature publications మరియు tool availability/regions ని నేరుగా తనిఖీ చేయండి. సమీక్షలోని ఒక్కో claim ఒక్కో maturity level కలిగి ఉండవచ్చు.",
-            "source_ids": [
-              "news-2cd851f0da21"
-            ]
-          }
-        ],
-        "exercise": "రెండు నిమిషాల source-check వ్యాయామం: మూడు వార్తా మూలాల్లో ఒకదాన్ని ఎంచుకోండి. అసలు link తెరిచి, ఈ ప్రశ్నలకు సమాధానం ఇవ్వండి: (1) ఇది publisher స్వయంగా చెప్పుకున్న claim ఆ, లేదా స్వతంత్ర evaluation? (2) ఏ dates, limits, eligibility conditions స్పష్టంగా ఉన్నాయి? (3) ఏదైనా పోల్చదగిన సంఖ్యలు (benchmarks, usage counts) ఉన్నాయా, వాటి పద్ధతి వివరించబడిందా? మీ నిర్ణయాన్ని ఒక వాక్యంలో రాయండి.",
-        "question": "Anthropic పోస్ట్ ప్రకారం, pretraining loss ని ఒకే pacing limit గా వాడకూడదనడానికి ముఖ్య కారణం ఏమిటి?",
-        "answer": "RL వంటి post-pretraining దశలు loss లో మార్పు లేకుండానే capability ని చాలా పెంచగలవు — ఉదాహరణకు o3 loss GPT-4.5 కంటే ఎక్కువగా ఉన్నా AECI score మాత్రం చాలా ఎక్కువ. అందుకే loss ఒక్కటే capability ని పూర్తిగా ప్రతిబింబించదు."
-      },
-      "usage": {
-        "prompt_tokens": 7203,
-        "completion_tokens": 10011,
-        "total_tokens": 17214,
-        "prompt_tokens_details": {
-          "cached_tokens": 0
-        },
-        "completion_tokens_details": {
-          "accepted_prediction_tokens": null,
-          "reasoning_tokens": 27,
-          "rejected_prediction_tokens": null
-        }
-      },
-      "sources": [
-        {
-          "id": "paper-2005.11401",
-          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
-          "url": "https://arxiv.org/abs/2005.11401",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "paper-2002.08909",
-          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
-          "url": "https://arxiv.org/abs/2002.08909",
-          "publisher": "arXiv",
-          "published_at": null,
-          "evidence_type": "paper_abstract"
-        },
-        {
-          "id": "news-24af17d4f6e9",
-          "title": "Try your Google AI Ultra plan in eligible coding agents",
-          "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/",
-          "publisher": "blog.google",
-          "published_at": "2026-12-09T00:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "discussion_points": 96,
-          "discovery_channel": "Hacker News link to primary source",
-          "topic": "Other"
-        },
-        {
-          "id": "news-a01aee818330",
-          "title": "Measuring model capabilities for pacing the frontier",
-          "url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
-          "publisher": "www.anthropic.com",
-          "published_at": "2026-12-04T00:00:00+00:00",
-          "evidence_type": "article_excerpt",
-          "discussion_points": 187,
-          "discovery_channel": "Hacker News link to primary source",
-          "topic": "Agents"
-        },
-        {
-          "id": "news-2cd851f0da21",
-          "title": "Google Research 2026: Asking bold questions, accelerating breakthroughs",
-          "url": "https://research.google/blog/asking-bold-questions-accelerating-breakthroughs/",
-          "publisher": "Google Research",
-          "published_at": "2026-12-15T20:59:02+00:00",
-          "evidence_type": "article_excerpt",
-          "topic": "RAG"
-        }
-      ],
-      "id": "3c5b7ac81dc21203"
-    },
     {
       "date": "2026-12-17",
       "timezone": "America/New_York",
@@ -4000,6 +3726,280 @@
         }
       ],
       "id": "c4a76b861804a543"
+    },
+    {
+      "date": "2026-12-31",
+      "timezone": "America/New_York",
+      "created_at": "2026-12-31T18:51:05.491400+00:00",
+      "topic": "RAG",
+      "language": "en",
+      "concept": "Writing a useful retrieval query",
+      "news_window": "recent",
+      "source_warnings": [
+        {
+          "publisher": "Google DeepMind",
+          "reason": "ParseError"
+        }
+      ],
+      "router_engine": "TF-IDF + logistic regression",
+      "schema_version": 1,
+      "task": "daily_pills",
+      "status": "draft",
+      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
+      "generation_method": "fireworks",
+      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
+      "knowledge": {
+        "title": "Writing a Useful Retrieval Query",
+        "summary": "RAG systems combine a retriever (a non-parametric memory, like a dense vector index) with a generator (parametric memory). The retriever can only fetch what your query describes, so query quality is the first lever you control. This pill teaches how to write retrieval queries that actually surface the right passages.",
+        "story": "Priya runs a small hardware library in a coastal town. A customer walks in and says, 'That thing I read about, you know, the problem with the boats?' Priya stares blankly. The customer tries again: 'Something about barnacles?' Still nothing — half the shop is about boats. Finally the customer says, 'An article about anti-fouling coatings for wooden hulls in salt water.' Priya walks straight to the right shelf. Same shop, same stock. The only thing that changed was the question. Her neighbor's shop has a different problem: he indexes everything by the first word on the cover, so asking for 'boats' gets you every book starting with 'B'. His customers learn to ask using words that match how the shelf is organized, not how they think.",
+        "connection": "Priya's shop is the retrieval corpus; her skill at interpreting a vague request is what a neural retriever approximates. The neighbor's shop is a naive keyword index. The customer's three attempts are three queries against the same index: the first two fail not because the answer is missing, but because the query doesn't describe the answer. In RAG, the retriever scores passages against your query — if the query lacks the distinguishing terms of the target passage ('anti-fouling coatings', 'salt water'), relevant passages lose to superficially similar ones.",
+        "explanation": "The original RAG paper (Lewis et al.) frames the system as two memories: a pre-trained seq2seq generator (parametric memory) and a dense vector index of Wikipedia accessed by a pre-trained neural retriever (non-parametric memory). REALM similarly adds a latent knowledge retriever to language model pre-training, retrieving and attending over documents. Both papers show that retrieval quality drives downstream answer quality — REALM reports large accuracy gains on open-domain QA by retrieving better documents. The practical implication for developers: the retriever matches your query against passage representations. A useful query (1) names the specific entities and concepts of the answer, not the question's framing; (2) includes domain vocabulary that appears in the corpus; (3) is specific enough to separate the target passage from near-misses; and (4) when you control the pipeline, can be rewritten or expanded (e.g., by an LLM) before retrieval, because the phrasing a user types is rarely the phrasing the documents use.",
+        "application": "In a support-chatbot over internal docs, don't retrieve with 'How do I fix the error?' Retrieve with 'OAuth token refresh 401 invalid_grant retry' — the terms the troubleshooting page actually contains. Concretely: log failed retrievals, inspect what the top-k passages were, and either rewrite queries with domain keywords, generate multiple query variants and merge results, or improve chunk metadata so passages are findable by the words users naturally use.",
+        "exercise": "Take one real question your users ask. Write three retrieval queries for it: (1) the user's phrasing verbatim, (2) the phrasing you'd use to describe the answer document, (3) a keyword-only version. If you have an index handy, run all three and compare the top-5 passages. Two minutes.",
+        "question": "In RAG, why can a correct answer exist in your corpus but still never reach the generator?",
+        "answer": "Because retrieval is a similarity match between the query and passage representations. If the query doesn't contain the terms or concepts that distinguish the target passage, other passages score higher and the answer is never fetched — the non-parametric memory is only as good as the query pointed at it.",
+        "limits": "The library analogy understates dense retrieval: vector search can match on meaning, not just words, so exact keyword overlap matters less than the story suggests. It also overstates the librarian's judgment — a retriever has no conversation to clarify a vague query. And better queries can't fix a corpus that lacks the answer, or chunks that split context across boundaries.",
+        "source_ids": [
+          "paper-2005.11401",
+          "paper-2002.08909"
+        ]
+      },
+      "news": {
+        "title": "Recent developments: open science AI, research safeguards, and search-data privacy",
+        "overview": "Three recent items relevant to developers: Mistral's new scientific research team, Anthropic's expanded safeguards on AI research use, and Google's critique of the EU search data sharing mandate. Each is summarized from the publisher's own claims, with interpretation clearly separated.",
+        "items": [
+          {
+            "headline": "Mistral launches Mistral Discovery, a research team for open scientific AI",
+            "what_happened": "Mistral announced (December 22, 2026) a new internal team, Mistral Discovery, combining domain scientists, AI researchers, and engineers. Per the company, it has two missions: collaborative fundamental research with partners such as CNRS, INRIA, and CERN, and using hard scientific problems to shape open-weight models. The post claims its Mistral 5 Flash and Nano models lead open-weight models on physics and math benchmarks like CritPt and RiemannBench, cites competition results (e.g., IMO and Putnam scores at low cost per run), and describes physics-oriented projects including neural architectures for material simulation and a CERN statement of intent for a model trained on simulated LHC collisions.",
+            "why_it_matters": "For developers, the concrete angle is open-weight models small enough to run on academic hardware — the post claims Nano can do research-grade math reasoning on a single laptop. Analogy: instead of renting a supercomputer by the hour, it's like having a decent workshop tool at home — slower than the industrial line, but always available and inspectable. If you work in simulation-heavy domains, released methodologies, datasets, and thinking traces could let you reproduce and extend their results.",
+            "takeaway": "These are publisher claims: benchmark names, scores, and cost figures come from Mistral's own post and a leaderboard snapshot, not independent verification. Before trying it, inspect the actual model weights and license, the referenced preprints and benchmark harnesses, and whether the claimed results reproduce on your hardware and tasks.",
+            "source_ids": [
+              "news-3e5bf4c21d68"
+            ]
+          },
+          {
+            "headline": "Anthropic expands safeguards on Claude for AI research",
+            "what_happened": "Anthropic announced (December 18, 2026) that starting with its next Opus model it will block requests related to LLM pretraining — data, tokenizers, architectures, optimizers, and scaling — with blocked work falling back to an earlier model. It also made training-time changes intended to slow how much each released model improves at LLM R&D. The company frames the motivation around 'compute multipliers' (algorithmic improvements that reduce compute needs), risks of capability loops and proliferation, and acknowledges the blocks are imperfect, may flag legitimate work, and that internal research models lack these limits. It also admits a June safeguard initially degraded responses invisibly, calling that a mistake.",
+            "why_it_matters": "If you build on Claude for ML-adjacent tooling, some requests near LLM training topics may visibly fall back to an older model, changing behavior mid-product. Anthropic states coding and non-LLM ML work (e.g., fraud detection, recommendation systems) is not targeted. Analogy: it's like a cloud provider rate-limiting a specific API category — your app still runs, but one class of calls behaves differently, and you need to detect and handle that fallback.",
+            "takeaway": "The stated rationale and internal evaluation results are Anthropic's own claims; the training changes are not externally inspectable. Before relying on Claude in ML workflows, read the full policy, test your actual prompts against the next Opus release, and build for visible fallback (the API opt-in) rather than assuming uniform model behavior.",
+            "source_ids": [
+              "news-d6aa18c5f02f"
+            ]
+          },
+          {
+            "headline": "Google Research argues the EU search data sharing mandate risks user privacy",
+            "what_happened": "A Google Research post (December 18, 2026) describes the company's evaluation of the European Commission's Digital Markets Act mandate requiring Google to share Europeans' search data (queries, results, clicks, metadata) with other search engines under specified anonymization measures. Google's paper, 'How Not to Anonymize Search Logs,' claims the measures are insufficient: it reports that most search events would be shared with verbatim query text, that queries containing personal information pass per-word popularity filters, and demonstrates re-identification, location inference (e.g., an off-the-shelf AI model pinpointing local-intent searches in Ireland with median error around 2.9 km), and sessionization attacks. Google says it cannot change the scheme without the Commission revising it.",
+            "why_it_matters": "For developers, this is a case study in why ad-hoc anonymization fails against modern attacks — relevant to any pipeline that shares logs, including RAG systems that log user queries. The recurring lesson: individual fields can be common while combinations are unique, and AI tools make re-identification cheap. If you ship query logs or analytics, prefer well-studied frameworks like differential privacy over word-level filters.",
+            "takeaway": "This is Google criticizing a regulation it must comply with — an interested party, though it cites independent corroboration (Sánchez et al., 2026). Before forming a view, read the Commission's decision and Google's paper, check whether the reported attack numbers depend on assumptions you'd accept, and note the excerpt here is partial, not the full paper.",
+            "source_ids": [
+              "news-64e711f047d9"
+            ]
+          }
+        ],
+        "exercise": "Pick one of the three items and spend two minutes opening the primary source. Identify one claim that is the publisher's own evaluation versus one that references external evidence (a paper, a partner announcement, or a regulator decision). Note which claims you could independently verify.",
+        "question": "The Google Research post criticizes the EU mandate's anonymization. Why should you still verify its claims independently before citing them?",
+        "answer": "Google is the company required to share the data and has a commercial interest in the mandate being changed; its analysis is a publisher claim. It does cite independent corroboration and a peer paper, but the specific attack figures and assumptions should be checked against the full paper and the Commission's decision before treating them as established fact."
+      },
+      "usage": {
+        "prompt_tokens": 8127,
+        "completion_tokens": 2288,
+        "total_tokens": 10415,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "reasoning_tokens": 32,
+          "rejected_prediction_tokens": null
+        }
+      },
+      "sources": [
+        {
+          "id": "paper-2005.11401",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "url": "https://arxiv.org/abs/2005.11401",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "paper-2002.08909",
+          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+          "url": "https://arxiv.org/abs/2002.08909",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "news-3e5bf4c21d68",
+          "title": "Mistral Discovery: Frontier AI in the hands of scientists",
+          "url": "https://mistral.ai/news/mistral-discovery/",
+          "publisher": "mistral.ai",
+          "published_at": "2026-12-22T12:00:42+00:00",
+          "evidence_type": "article_excerpt",
+          "discussion_points": 1597,
+          "discovery_channel": "Hacker News link to primary source",
+          "topic": "Agents"
+        },
+        {
+          "id": "news-d6aa18c5f02f",
+          "title": "Expanding our safeguards on AI research",
+          "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
+          "publisher": "www.anthropic.com",
+          "published_at": "2026-12-18T00:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "discussion_points": 828,
+          "discovery_channel": "Hacker News link to primary source",
+          "topic": "Other"
+        },
+        {
+          "id": "news-64e711f047d9",
+          "title": "Why Europe’s search data sharing mandate puts users’ privacy at risk",
+          "url": "https://research.google/blog/why-europes-search-data-sharing-mandate-puts-users-privacy-at-risk/",
+          "publisher": "Google Research",
+          "published_at": "2026-12-18T22:05:00+00:00",
+          "evidence_type": "article_excerpt",
+          "topic": "RAG"
+        }
+      ],
+      "id": "e7f02073022551cc"
+    },
+    {
+      "date": "2026-12-31",
+      "timezone": "America/New_York",
+      "created_at": "2026-12-31T18:51:05.491400+00:00",
+      "topic": "RAG",
+      "language": "te",
+      "concept": "Writing a useful retrieval query",
+      "news_window": "recent",
+      "source_warnings": [
+        {
+          "publisher": "Google DeepMind",
+          "reason": "ParseError"
+        }
+      ],
+      "router_engine": "TF-IDF + logistic regression",
+      "schema_version": 1,
+      "task": "daily_pills",
+      "status": "draft",
+      "writer_model": "accounts/fireworks/models/glm-5p3-flash",
+      "generation_method": "fireworks",
+      "duration_note": "5–10 minutes per pill is a target including the exercise; actual reading time varies.",
+      "knowledge": {
+        "title": "ఉపయోగకరమైన retrieval query రాయడం: RAG విజయానికి మొదటి మెట్టు",
+        "summary": "RAG (Retrieval-Augmented Generation) systems లో మోడల్ ఎంత మంచిదైనా, retrieve చేసే query బలహీనంగా ఉంటే ఫలితం బలహీనంగానే ఉంటుంది. ఈ పిల్ల్‌లో query రూపకల్పన ఎందుకు ముఖ్యమో, దాన్ని ఎలా మెరుగుద్దామో ఒక కథ ద్వారా నేర్చుకుంటాం.",
+        "story": "ఊహించండి: లైబ్రరీలో ఒక అసిస్టెంట్ ఉన్నారు, ఆయన అపారమైన జ్ఞాపకశక్తి కలిగి ఉన్నారు కానీ పుస్తకాలు వెతకడంలో మీరు చెప్పే వాక్యం మీద మాత్రమే ఆధారపడతారు. మీరు 'ఆరోగ్యం గురించి ఏదైనా చెప్పండి' అని అంటే, ఆయన మొదటి అర్ధం వచ్చిన పుస్తకాన్ని తీసుకువస్తారు — బహుశా వంట పుస్తకం కావచ్చు. కానీ మీరు 'టైప్ 2 డయాబెటీస్ ఉన్నవారికి తేలికపాటి వ్యాయామాలు' అని ఖచ్చితంగా అంటే, ఆయన సరైన అధ్యాయాన్ని తీసుకువస్తారు. ఇక్కడ అసిస్టెంట్ తెలివి కాదు, మీ ప్రశ్న స్పష్టతే ఫలితాన్ని నిర్ణయిస్తుంది. ఒక రోజు మీ స్నేహితుడు అడిగాడు: 'మా ఊరిలో పాత కథలు' అని — అసిస్టెంట్ ఏం తీసుకురావాలో తెలియక ఖాళీ చేతులతో నిలబడ్డాడు. మీరు దాన్ని 'నల్గొండ జిల్లా ప్రజల పాటలు, 1950–1970' అని విడదీయగానే సరైన పుస్తకం దొరికింది.",
+        "connection": "ఈ కథలోని భాగాలు RAG లోని భాగాలకు సరిపోతాయి: అసిస్టెంట్ = retriever (ఒక pre-trained neural retriever, సాధారణంగా dense vector index మీద పనిచేసేది); లైబ్రరీ = non-parametric memory (డాక్యుమెంట్ల index); మీ ప్రశ్న = retrieval query; అసిస్టెంట్ తెచ్చిన పుస్తకాలు చదివి సమాధానం చెప్పడం = generator (seq2seq మోడల్) ఆ పాసేజీలను condition చేసి టెక్స్ట్ రాయడం. RAG పేపర్ ప్రకారం, parametric memory (మోడల్ వెయిట్స్) మరియు non-parametric memory (index) కలిపి పనిచేస్తాయి — కానీ index నుంచి ఏమి వస్తుందో query నిర్ణయిస్తుంది.",
+        "explanation": "Retrieval query అంటే ఏమిటంటే: యూజర్ అడిగే ప్రశ్నను retriever అర్థం చేసుకోగల రూపంలోకి మార్చడం. Dense retrievers ప్రశ్నను vector గా మార్చి, డాక్యుమెంట్ vectors తో సారూప్యత (similarity) పోలుస్తాయి. అందుకే query లో ఉండని సమాచారం — సంవత్సరం, పేరు, ప్రాంతం, టెక్నికల్ term — retrieve కాదు. ఉపయోగకరమైన query సాధారణంగా: (1) ముఖ్యమైన keywords మాత్రమే కలిగి ఉంటుంది, filler వాక్యాలు తగ్గిస్తాయి; (2) డాక్యుమెంట్లలో ఉపయోగించే పదాలతో సరిపోలుతుంది (యూజర్ 'పగిలిన స్క్రీన్' అని అడిగితే డాక్యుమెంట్ 'display panel replacement' అని ఉండవచ్చు); (3) ఒక్క ప్రశ్నలో అనేక వేర్వేరు అంశాలు కలపకూడదు — విడివిడిగా retrieve చేయడం మెరుగు; (4) అవసరమైతే query rewriting లేదా multi-query approach వాడవచ్చు. REALM పేపర్ చూపినట్లుగా, retriever ను pre-training లోనే కలపడం వల్ల మోడల్ ఎక్కువ ఖచ్చితత్వంతో డాక్యుమెంట్లను కనుగొనగలదు — కానీ inference సమయంలో మనం ఇచ్చే query ఇప్పటికీ మొదటి అడుగు.",
+        "application": "ప్రాక్టికల్‌గా: మీ కంపెనీ internal docs మీద RAG chatbot నిర్మిస్తున్నారని ఊహించండి. యూజర్ 'ఇది ఎందుకు పని చేయడం లేదు?' అని అడిగితే, ఆ వాక్యాన్ని అలాగే retriever కి పంపకూడదు. దీనికి బదులుగా ఒక చిన్న LLM step ద్వారా దాన్ని rewrite చేయండి: 'payment API timeout error 504' లాంటి keyword-rich query గా. అలాగే మీ డాక్యుమెంట్లలో ఉపయోగించే పదజాలాన్ని (terminology) అర్థం చేసుకుని, యూజర్ పదాలను డాక్యుమెంట్ పదాలకు map చేసే సింపుల్ synonym list కూడా చాలా ఫలితాన్ని మెరుగుపరుస్తుంది. Retrieval ఫలితాలను క్రమం తప్పక చూసి (inspect), ఏ queries fail అవుతున్నాయో log చేయడం ముఖ్యం.",
+        "exercise": "రెండు నిమిషాల వ్యాయామం: ఈ బలహీన query ను మెరుగుపరచండి — 'మా యాప్ లో జరిగిన ఆ పెద్ద సమస్య గురించి ఏం చేయాలి?' దీన్ని మూడు ఖచ్చితమైన queries గా విడగొట్టండి, ప్రతి దానిలో ఒక నిర్దిష్ట అంశం (ఉదా: 'checkout payment failure error codes', 'API rate limit incident 2025', 'customer refund process') మాత్రమే ఉండేలా. ఏ పదాలు మీ డాక్యుమెంట్లలో నిజంగా కనిపిస్తాయో ఊహించి చూడండి.",
+        "question": "Dense vector retriever ఉపయోగించే RAG system లో, యూజర్ ప్రశ్నను అలాగే పంపడం కంటే query rewriting ఎందుకు సహాయపడుతుంది?",
+        "answer": "Dense retriever ప్రశ్నను vector గా మార్చి డాక్యుమెంట్ vectors తో సారూప్యత పోలుస్తుంది కాబట్టి, query లో లేని keywords లేదా డాక్యుమెంట్లలో వాడే టెక్నికల్ పదాలు లేకపోతే సరైన డాక్యుమెంట్లు retrieve కావు. Query rewriting యూజర్ మాటలను డాక్యుమెంట్ పదాలకు దగ్గరగా మార్చి, ఒకే ప్రశ్నలో కలిపిన బహుళ అంశాలను విడదీస్తుంది కాబట్టి retrieval ఖచ్చితత్వం మెరుగుతుంది.",
+        "limits": "ఈ అనలాగీ పరిమితులు: లైబ్రరీ అసిస్టెంట్ మాట్లాడి సర్దుకోగలడు, కానీ నిజమైన retriever అంత సౌకష్యంగా ఉండదు — అది కేవలం similarity మీద ఆధారపడుతుంది. అలాగే కథలో పుస్తకం 'సరైనది' అని స్పష్టంగా తెలుస్తుంది, కానీ నిజమైన RAG లో retrieval quality ని కొలవడం కష్టం మరియు మంచి query తెచ్చినా డాక్యుమెంట్ index లో ఆ సమాచారమే లేకపోతే ఏమీ చేయలేం. చివరగా, ఇది పూర్తి RAG పైప్‌లైన్ (chunking, ranking, generation) లో ఒక భాగం మాత్రమే.",
+        "source_ids": [
+          "paper-2005.11401",
+          "paper-2002.08909"
+        ]
+      },
+      "news": {
+        "title": "ఈ వారం AI వార్తలు: సైన్స్ మోడల్స్, పరిశోధనపై ఆంక్షలు, సెర్చ్ డేటా గోప్యత",
+        "overview": "ఇటీవలి రోజుల్లో మూడు ముఖ్యమైన అభివృద్ధులు: Mistral సైన్స్-ఫోకస్డ్ రీసెర్చ్ టీమ్ ప్రకటన, Anthropic తన మోడల్స్‌పై LLM పరిశోధనకు వేసిన ఆంక్షలు, మరియు Google Research ఐరోపా సెర్చ్ డేటా షేరింగ్ నియమాలపై విశ్లేషణ. ప్రతి అంశాన్ని ప్రచురించిన వారి క్లెయిమ్స్ మరియు మా విశ్లేషణగా విభజించాం.",
+        "items": [
+          {
+            "headline": "Mistral Discovery: సైన్స్ కోసం కొత్త ఓపెన్ AI రీసెర్చ్ టీమ్",
+            "what_happened": "Mistral AI డిసెంబర్ 22, 2026 న ప్రకటించిన బ్లాగ్ ప్రకారం, Mistral Discovery అనే కొత్త రీసెర్చ్ టీమ్‌ను ప్రారంభించింది — డజను శాస్త్రవేత్తలతో మొదలై, CNRS, INRIA, CERN వంటి భాగస్వామ్యాలతో భౌతిక శాస్త్ర సిమ్యులేషన్లు, ఓపెన్ మోడల్స్, ఓపెన్ డేటాసెట్లపై పని చేయడమే లక్ష్యం. కంపెనీ తన చిన్న మోడల్స్ (Mistral 5 Flash, Nano) physics మరియు math benchmarks లో open-weight విభాగంలో ముందంజలో ఉన్నాయని, IMO లో Flash 42/42 స్కోరు చేసిందని చెబుతోంది.",
+            "why_it_matters": "డెవలపర్ దృష్టితో చూస్తే, ఇది రెండు సంకేతాలను ఇస్తుంది: ఒకటి — చిన్న, తక్కువ ఖర్చుతో పరిశోధన-స్థాయి reasoning అందుబాటులోకి వస్తే, మీ laptop లో లేదా చిన్న budget లో సైన్స్/మ్యాథ్ టాస్క్‌లను prototype చేయవచ్చు. రెండు — ఓపెన్ weights, datasets, thinking traces release చేస్తే మీరు వాటిని inspect చేసి, మీ workflows కి అనుగుణంగా extend చేయగలరు. ఒక స్పష్టమైన analogy: ఇది ఒక కొత్త ల్యాబ్ ఇన్‌స్ట్రుమెంట్ లాంటిది — పని ఆటోమేట్ చేయడం కంటే, కొలవగలిగే/అర్థం చేసుకోగలిగే సామర్థ్యాన్ని పెంచడం.",
+            "takeaway": "ఇది ఒక కంపెనీ ప్రకటన — benchmark స్కోర్లు మరియు '7x చిన్నది' వంటి క్లెయిమ్స్ publisher చెప్పినవే, మేము స్వతంత్రంగా ధృవీకరించలేదు. దీన్ని try చేసే ముందు: మీ వాడుక కేసుకు సంబంధించిన benchmark పద్ధతులు (harness, contamination checks) ఏమిటో, ఓపెన్ weights నిజంగా అందుబాటులో ఉన్నాయో లేదో, license నియమాలు ఏమిటో చూడండి.",
+            "source_ids": [
+              "news-3e5bf4c21d68"
+            ]
+          },
+          {
+            "headline": "Anthropic: Claude మోడల్స్‌పై LLM ప్రీట్రైనింగ్ పరిశోధనకు ఆంక్షలు",
+            "what_happened": "Anthropic డిసెంబర్ 18, 2026 న ప్రచురించిన పోస్ట్ ప్రకారం, వారి తర్వాతి Opus మోడల్ నుంచి LLM pretraining (డేటా, tokenizers, architectures, optimizers, scaling) పరిశోధనను block చేయనున్నట్లు తెలిపింది. బ్లాక్‌లు యూజర్‌కి కనిపిస్తాయి మరియు పాత మోడల్‌కి fallback అవుతాయి. అలాగే కొత్త మోడల్స్ LLM R&D లో వేగంగా మెరుగుపరచకుండా training changes చేసినట్లు చెబుతోంది. కారణంగా 'compute multipliers' — తక్కువ compute తో శక్తివంతమైన మోడల్స్ నిర్మించే algorithmic ఆవిష్కరణలు — సులభంగా వెలికితీయబడి వ్యాపించే ప్రమాదాన్ని పేర్కొంది.",
+            "why_it_matters": "డెవలపర్లకు నేరుగా ప్రభావం: మీరు Claude తో ML లేదా coding పనులు చేస్తుంటే, LLM training కి సంబంధించని పనులు (financial models, recommendation systems, fraud prevention) target చేయబడవని కంపెనీ చెబుతోంది — కానీ LLM training పనులు తప్పుగా flag కావచ్చని కూడా ఒప్పుకుంది. ఇది ఒక స్పష్టమైన analogy: ఒక లైబ్రరీ కొన్ని అధ్యాయాలను 'ఇది మీ ప్రశ్నకు సంబంధించినది కాదు' అని ముందుగానే తీసేయడం లాంటిది — పుస్తకం మిగతా పని చేస్తుంది, కానీ కొన్ని ప్రశ్నలకు పరిమితి ఉంటుంది.",
+            "takeaway": "ఇది కంపెనీ తన విధానాన్ని వివరించే పోస్ట్ — ఆంక్షల ప్రభావం మరియు ఖచ్చితత్వం పైన పేర్కొన్న internal evaluations publisher చెప్పినవే. దీన్ని పరిగణించే ముందు: మీ workflow లో ఏ రకమైన పనులు block కావచ్చు, fallback లో ఏ పాత మోడల్ వస్తుంది, API లో opt-in ఎలా పనిచేస్తుందో వంటి వివరాలు అధికారిక docs లో ధృవీకరించండి. అలాగే internal research models కి ఈ పరిమితులు లేవని ఒప్పుకున్న అసమతుల్యతను గుర్తించండి.",
+            "source_ids": [
+              "news-d6aa18c5f02f"
+            ]
+          },
+          {
+            "headline": "Google Research: ఐరోపా సెర్చ్ డేటా షేరింగ్ నియమాలు గోప్యతా ప్రమాదకరమని విశ్లేషణ",
+            "what_happened": "Google Research డిసెంబర్ 18, 2026 న ప్రచురించిన బ్లాగ్ ప్రకారం, Digital Markets Act కింద European Commission నిర్దేశించిన search data anonymization measures సరిపోవని వారి పేపర్ ('How Not to Anonymize Search Logs') కనుగొన్నట్లు చెబుతోంది. వాదన: ప్రతి పదం విడిగా popularity check చేయడం వల్ల సాధారణ పదాలతో రాసిన వ్యక్తిగత queries అలాగే release అవుతున్నాయి; metadata తో కలిపి వ్యక్తులను re-identify చేయవచ్చు; AI సాయంతో స్థాన సమాచారాన్ని సగటు 2.9 km లోపు ఖచ్చితంగా ఊహించగలరని కూడా పేర్కొంది.",
+            "why_it_matters": "RAG మరియు search systems నిర్మించే డెవలపర్లకు ఇది నేరుగా సంబంధించిన పాఠం: query logs అంటే అర్థం లేని టెక్స్ట్ కాదు — అవి వ్యక్తుల గురించి సున్నితమైన సమాచారం. మీరు retrieval logs, analytics, లేదా fine-tuning data కోసం user queries ని నిల్వ చేస్తుంటే, సాధారణ word-level filters సరిపోవు; sessionization మరియు external dataset joins వంటి attack surfaces ని కూడా ఆలోచించాలి. ఒక analogy: ప్రతి ఇటుక సాధారణమైనా, వాటిని ఒకే విధంగా పేర్చితే ఇల్లు ఎవరిదో కనిపిస్తుంది.",
+            "takeaway": "ఇది Google అనే ఒక పక్షం వైపు నుంచి వచ్చిన విశ్లేషణ — Google కు ఈ నియమాల నుంచి వ్యాపారపరమైన ఆసక్తి ఉందని గుర్తించాలి, అయినా వాదనలోని technical points (word-level checks సరిపోవడం) స్వతంత్ర పరిశోధకుల పనులతో కూడా మోసగించని విషయం. దీన్ని అర్థం చేసుకునే ముందు: అసలు paper పద్ధతులు, Commission నిర్దేశించిన స్పెసిఫికేషన్లు, మరియు ఇతర పరిశోధకుల స్పందనలు చూడండి — ఒక కంపెనీ విశ్లేషణనే తుది నిర్ధారణగా తీసుకోవద్దు.",
+            "source_ids": [
+              "news-64e711f047d9"
+            ]
+          }
+        ],
+        "exercise": "రెండు నిమిషాల source-check వ్యాయామం: మూడు వార్తా అంశాల్లో ఒకదాన్ని ఎంచుకుని, అసలు source ని తెరవండి. ఈ మూడు ప్రశ్నలకు సమాధానం ఇవ్వండి: (1) ఈ కంటెంట్ publisher తన గురించే చెబుతున్నారా, లేదా స్వతంత్ర ధృవీకరణ ఉందా? (2) ఏ benchmark లేదా evaluation పద్ధతులు పేర్కొన్నారు, వాటిని ఎవరు నడిపారు? (3) ప్రకటనలో ఏ పరిమితులు లేదా ఒప్పుకున్న లోపాలు స్వయంగా రాసారు? ఈ వ్యాయామం మీకు publisher claims మరియు ధృవీకరించబడిన వాస్తవాల మధ్య తేడాను పట్టుకోవడం నేర్పుతుంది.",
+        "question": "Anthropic ప్రకటించిన ఆంక్షలు ఏ రకమైన పరిశోధనను target చేస్తున్నాయి, ఏవి target చేయవు?",
+        "answer": "Anthropic ప్రకారం, తర్వాతి Opus మోడల్ నుంచి LLM pretraining పరిశోధన — డేటా, tokenizers, model architectures, optimizers, scaling — block చేయబడుతుంది. దీనికి బదులుగా LLM కాని మోడల్స్ (financial models, recommendation systems, fraud prevention) పై coding మరియు machine-learning పనులు target చేయబడవు; అలాగే ఎక్కువ భాగం RL మరియు kernel work కూడా block కాదని కంపెనీ చెబుతోంది. బ్లాక్‌లు పూర్తి ఖచ్చితత్వంతో ఉండవని, కొన్ని చట్టబద్ధమైన పనులు కూడా flag కావచ్చని వారు ఒప్పుకున్నారు."
+      },
+      "usage": {
+        "prompt_tokens": 8127,
+        "completion_tokens": 12733,
+        "total_tokens": 20860,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "reasoning_tokens": 33,
+          "rejected_prediction_tokens": null
+        }
+      },
+      "sources": [
+        {
+          "id": "paper-2005.11401",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "url": "https://arxiv.org/abs/2005.11401",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "paper-2002.08909",
+          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+          "url": "https://arxiv.org/abs/2002.08909",
+          "publisher": "arXiv",
+          "published_at": null,
+          "evidence_type": "paper_abstract"
+        },
+        {
+          "id": "news-3e5bf4c21d68",
+          "title": "Mistral Discovery: Frontier AI in the hands of scientists",
+          "url": "https://mistral.ai/news/mistral-discovery/",
+          "publisher": "mistral.ai",
+          "published_at": "2026-12-22T12:00:42+00:00",
+          "evidence_type": "article_excerpt",
+          "discussion_points": 1597,
+          "discovery_channel": "Hacker News link to primary source",
+          "topic": "Agents"
+        },
+        {
+          "id": "news-d6aa18c5f02f",
+          "title": "Expanding our safeguards on AI research",
+          "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
+          "publisher": "www.anthropic.com",
+          "published_at": "2026-12-18T00:00:00+00:00",
+          "evidence_type": "article_excerpt",
+          "discussion_points": 828,
+          "discovery_channel": "Hacker News link to primary source",
+          "topic": "Other"
+        },
+        {
+          "id": "news-64e711f047d9",
+          "title": "Why Europe’s search data sharing mandate puts users’ privacy at risk",
+          "url": "https://research.google/blog/why-europes-search-data-sharing-mandate-puts-users-privacy-at-risk/",
+          "publisher": "Google Research",
+          "published_at": "2026-12-18T22:05:00+00:00",
+          "evidence_type": "article_excerpt",
+          "topic": "RAG"
+        }
+      ],
+      "id": "a2b4820286c25f88"
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "task": "ai_headlines",
-  "checked_at": "2026-12-30T23:23:52.397480+00:00",
+  "checked_at": "2026-12-31T18:51:05.491400+00:00",
   "items": [
     {
       "id": "news-3e5bf4c21d68",
@@ -16,13 +16,6 @@
       "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
       "publisher": "www.anthropic.com",
       "published_at": "2026-12-18T00:00:00+00:00"
-    },
-    {
-      "id": "news-a696edd28276",
-      "title": "Dedicated cryptanalysis safeguards for Gemini",
-      "url": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/",
-      "publisher": "Google DeepMind",
-      "published_at": "2026-12-27T14:50:31+00:00"
     },
     {
       "id": "news-7d56e53af66c",
@@ -60,13 +53,6 @@
       "published_at": "2026-12-22T15:57:40+00:00"
     },
     {
-      "id": "news-3df0162a4f68",
-      "title": "Bringing real-time security oversight to AI agents",
-      "url": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/",
-      "publisher": "Google DeepMind",
-      "published_at": "2026-12-22T14:02:46+00:00"
-    },
-    {
       "id": "news-bcb138e27759",
       "title": "An update on OpenAI’s approach to safety cases",
       "url": "https://openai.com/index/openai-safety-cases-update",
@@ -86,6 +72,20 @@
       "url": "https://openai.com/index/voyager",
       "publisher": "OpenAI",
       "published_at": "2026-12-21T14:00:00+00:00"
+    },
+    {
+      "id": "news-446ffdd3202a",
+      "title": "GPT-Ada helps physicists make progress on decades-old problems",
+      "url": "https://openai.com/index/gpt-ada-physics",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-21T06:00:00+00:00"
+    },
+    {
+      "id": "news-7686e777aa82",
+      "title": "The next generation of game development",
+      "url": "https://openai.com/index/next-generation-game-development",
+      "publisher": "OpenAI",
+      "published_at": "2026-12-21T05:44:00+00:00"
     }
   ]
 }
