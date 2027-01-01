@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "task": "ai_headlines",
-  "checked_at": "2026-12-31T18:51:05.491400+00:00",
+  "checked_at": "2027-01-01T18:53:13.222694+00:00",
   "items": [
     {
       "id": "news-3e5bf4c21d68",
@@ -11,11 +11,11 @@
       "published_at": "2026-12-22T12:00:42+00:00"
     },
     {
-      "id": "news-d6aa18c5f02f",
-      "title": "Expanding our safeguards on AI research",
-      "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
-      "publisher": "www.anthropic.com",
-      "published_at": "2026-12-18T00:00:00+00:00"
+      "id": "news-bd9980bea664",
+      "title": "Agentic Resource Discovery 1.0 and Banyan: Connecting Agents to the World's Open Data",
+      "url": "https://huggingface.co/blog/agentic-resource-discovery",
+      "publisher": "Hugging Face",
+      "published_at": "2026-12-31T00:00:00+00:00"
     },
     {
       "id": "news-7d56e53af66c",
